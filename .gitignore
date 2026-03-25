@@ -1,0 +1,19 @@
+# Large export files
+daily_exports/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Sensitive credentials - NEVER push these
+.env
+credentials.json
+offlineo2d-65cf302f94fb.json
+
+# Logs and temporary files
+logs/
+*.log
+
+# Uploads
+uploads/

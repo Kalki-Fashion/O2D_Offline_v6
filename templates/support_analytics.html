@@ -1,0 +1,883 @@
+{% extends "base.html" %}
+
+{% block title %}Support Ticket Analytics Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .analytics-container {
+        padding: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        width: 100%;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 20px;
+        margin-bottom: 20px;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .dashboard-title {
+        font-size: 32px;
+        font-weight: bold;
+        color: #667eea;
+        margin: 0;
+    }
+
+    .tab-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .tab-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        background: #f0f0f0;
+        color: #333;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+        background: #667eea;
+        color: white;
+    }
+
+    .tab-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border-left: 5px solid #667eea;
+    }
+
+    .stat-card.critical {
+        border-left-color: #dc3545;
+    }
+
+    .stat-card.success {
+        border-left-color: #28a745;
+    }
+
+    .stat-card.warning {
+        border-left-color: #ffc107;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #333;
+        margin: 10px 0;
+    }
+
+    .stat-label {
+        font-size: 14px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .chart-container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .chart-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+    }
+
+    .two-col-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 20px;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .analytics-table {
+        width: 100%;
+        border-collapse: collapse;
+        padding: 20px;
+    }
+
+    .analytics-table th {
+        background: #f8f9fa;
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #ddd;
+    }
+
+    .analytics-table td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .analytics-table tr:hover {
+        background: #f9f9f9;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .badge-success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-danger {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .badge-warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .badge-info {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .export-btn {
+        padding: 10px 20px;
+        background: #28a745;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .export-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+    }
+
+    .promise-date-form {
+        display: flex;
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .promise-date-input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    .promise-date-btn {
+        padding: 10px 20px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .loading {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+    }
+
+    .error-msg {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        border-left: 4px solid #721c24;
+    }
+
+    .success-msg {
+        background: #d4edda;
+        color: #155724;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        border-left: 4px solid #155724;
+    }
+</style>
+
+<div class="analytics-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">📊 Support Ticket Analytics</h1>
+        <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="overview">Overview</button>
+            <button class="tab-btn" data-tab="store">Store-wise</button>
+            <button class="tab-btn" data-tab="doer">Doer-wise</button>
+            <button class="tab-btn" data-tab="raiser">Raiser-wise</button>
+            <button class="tab-btn" data-tab="trends">Trends</button>
+            <button class="tab-btn" data-tab="sla">SLA</button>
+        </div>
+    </div>
+
+    <!-- Overview Tab -->
+    <div id="overview" class="tab-content active">
+        <!-- Overall Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Tickets</div>
+                <div class="stat-value" id="total-tickets">0</div>
+            </div>
+            <div class="stat-card critical">
+                <div class="stat-label">Open Tickets</div>
+                <div class="stat-value" id="open-tickets">0</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-label">In Progress</div>
+                <div class="stat-value" id="progress-tickets">0</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-label">Resolved</div>
+                <div class="stat-value" id="resolved-tickets">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Resolution Time (hrs)</div>
+                <div class="stat-value" id="avg-resolution">0</div>
+            </div>
+            <div class="stat-card critical">
+                <div class="stat-label">Overdue Tickets</div>
+                <div class="stat-value" id="overdue-tickets">0</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="two-col-grid">
+            <div class="chart-container">
+                <div class="chart-title">Status Breakdown</div>
+                <canvas id="statusChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">Priority Distribution</div>
+                <canvas id="priorityChart"></canvas>
+            </div>
+        </div>
+
+        <div class="two-col-grid">
+            <div class="chart-container">
+                <div class="chart-title">Category Breakdown</div>
+                <canvas id="categoryChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">Ticket Trend (30 days)</div>
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Store-wise Tab -->
+    <div id="store" class="tab-content">
+        <div class="table-responsive">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Store</th>
+                        <th>Total Tickets</th>
+                        <th>Open</th>
+                        <th>In Progress</th>
+                        <th>Resolved</th>
+                        <th>Closed</th>
+                        <th>Avg Resolution (hrs)</th>
+                        <th>Urgent Count</th>
+                        <th>High Priority</th>
+                    </tr>
+                </thead>
+                <tbody id="store-table-body">
+                    <tr><td colspan="9" class="loading">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Doer-wise Tab -->
+    <div id="doer" class="tab-content">
+        <div class="table-responsive">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Assignee Name</th>
+                        <th>Role</th>
+                        <th>Store</th>
+                        <th>Assigned Count</th>
+                        <th>Open</th>
+                        <th>In Progress</th>
+                        <th>Resolved</th>
+                        <th>Closed</th>
+                        <th>Avg Resolution (hrs)</th>
+                        <th>Overdue</th>
+                        <th>Urgent Count</th>
+                    </tr>
+                </thead>
+                <tbody id="doer-table-body">
+                    <tr><td colspan="11" class="loading">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Raiser-wise Tab -->
+    <div id="raiser" class="tab-content">
+        <div class="table-responsive">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Raiser Name</th>
+                        <th>Store</th>
+                        <th>Created Count</th>
+                        <th>Open</th>
+                        <th>In Progress</th>
+                        <th>Resolved</th>
+                        <th>Closed</th>
+                        <th>Urgent Count</th>
+                        <th>Bug Count</th>
+                        <th>Technical Count</th>
+                    </tr>
+                </thead>
+                <tbody id="raiser-table-body">
+                    <tr><td colspan="10" class="loading">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Trends Tab -->
+    <div id="trends" class="tab-content">
+        <div class="chart-container">
+            <div class="chart-title">Daily Ticket Trends (30 days)</div>
+            <canvas id="detailedTrendChart"></canvas>
+        </div>
+    </div>
+
+    <!-- SLA Tab -->
+    <div id="sla" class="tab-content">
+        <div class="stats-grid">
+            <div class="stat-card success">
+                <div class="stat-label">SLA Compliance</div>
+                <div class="stat-value" id="sla-compliance">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total with Promise Date</div>
+                <div class="stat-value" id="sla-total">0</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-label">SLA Met</div>
+                <div class="stat-value" id="sla-met">0</div>
+            </div>
+            <div class="stat-card critical">
+                <div class="stat-label">SLA Breached</div>
+                <div class="stat-value" id="sla-breached">0</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-label">Pending</div>
+                <div class="stat-value" id="sla-pending">0</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-title">SLA Performance</div>
+            <canvas id="slaChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Export Button -->
+    <div style="margin-top: 30px; text-align: right;">
+        <button class="export-btn" onclick="exportAnalytics()">📥 Export as CSV</button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    let charts = {};
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadOverviewStats();
+        loadCategoryBreakdown();
+        loadPriorityBreakdown();
+        loadTicketTrend();
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                switchTab(this.dataset.tab);
+            });
+        });
+    });
+
+    function switchTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        // Remove active class from all buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        // Show selected tab
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+
+        // Load data for specific tab
+        if (tabName === 'store') {
+            loadStoreWiseStats();
+        } else if (tabName === 'doer') {
+            loadDoerWiseStats();
+        } else if (tabName === 'raiser') {
+            loadRaiserWiseStats();
+        } else if (tabName === 'trends') {
+            loadDetailedTrend();
+        } else if (tabName === 'sla') {
+            loadSLAPerformance();
+        }
+    }
+
+    async function loadOverviewStats() {
+        try {
+            const response = await fetch('/analytics/api/stats/overview');
+            const data = await response.json();
+
+            if (data.success) {
+                const stats = data.stats;
+                document.getElementById('total-tickets').textContent = stats.total;
+                document.getElementById('open-tickets').textContent = stats.open;
+                document.getElementById('progress-tickets').textContent = stats.in_progress;
+                document.getElementById('resolved-tickets').textContent = stats.resolved;
+                document.getElementById('avg-resolution').textContent = stats.avg_resolution_time;
+                document.getElementById('overdue-tickets').textContent = stats.overdue;
+            }
+        } catch (error) {
+            console.error('Error loading overview stats:', error);
+        }
+    }
+
+    async function loadStoreWiseStats() {
+        try {
+            const response = await fetch('/analytics/api/stats/store-wise');
+            const data = await response.json();
+
+            if (data.success) {
+                const tbody = document.getElementById('store-table-body');
+                tbody.innerHTML = '';
+
+                data.store_stats.forEach(store => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong>${store.store || 'N/A'}</strong></td>
+                            <td>${store.ticket_count}</td>
+                            <td><span class="badge badge-danger">${store.open_count || 0}</span></td>
+                            <td><span class="badge badge-warning">${store.in_progress_count || 0}</span></td>
+                            <td><span class="badge badge-success">${store.resolved_count || 0}</span></td>
+                            <td>${store.closed_count || 0}</td>
+                            <td>${store.avg_resolution_hours || 0}</td>
+                            <td><span class="badge badge-danger">${store.urgent_count || 0}</span></td>
+                            <td><span class="badge badge-warning">${store.high_priority_count || 0}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+        } catch (error) {
+            console.error('Error loading store-wise stats:', error);
+        }
+    }
+
+    async function loadDoerWiseStats() {
+        try {
+            const response = await fetch('/analytics/api/stats/doer-wise');
+            const data = await response.json();
+
+            if (data.success) {
+                const tbody = document.getElementById('doer-table-body');
+                tbody.innerHTML = '';
+
+                data.doer_stats.forEach(doer => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong>${doer.name || 'Unassigned'}</strong></td>
+                            <td><span class="badge badge-info">${doer.role}</span></td>
+                            <td>${doer.store || 'N/A'}</td>
+                            <td>${doer.assigned_count || 0}</td>
+                            <td><span class="badge badge-danger">${doer.open_count || 0}</span></td>
+                            <td><span class="badge badge-warning">${doer.in_progress_count || 0}</span></td>
+                            <td><span class="badge badge-success">${doer.resolved_count || 0}</span></td>
+                            <td>${doer.closed_count || 0}</td>
+                            <td>${doer.avg_resolution_hours || 0}</td>
+                            <td><span class="badge badge-danger">${doer.overdue_count || 0}</span></td>
+                            <td><span class="badge badge-danger">${doer.urgent_count || 0}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+        } catch (error) {
+            console.error('Error loading doer-wise stats:', error);
+        }
+    }
+
+    async function loadRaiserWiseStats() {
+        try {
+            const response = await fetch('/analytics/api/stats/raiser-wise');
+            const data = await response.json();
+
+            if (data.success) {
+                const tbody = document.getElementById('raiser-table-body');
+                tbody.innerHTML = '';
+
+                data.raiser_stats.forEach(raiser => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong>${raiser.name}</strong></td>
+                            <td>${raiser.store || 'N/A'}</td>
+                            <td>${raiser.created_count}</td>
+                            <td><span class="badge badge-danger">${raiser.open_count || 0}</span></td>
+                            <td><span class="badge badge-warning">${raiser.in_progress_count || 0}</span></td>
+                            <td><span class="badge badge-success">${raiser.resolved_count || 0}</span></td>
+                            <td>${raiser.closed_count || 0}</td>
+                            <td><span class="badge badge-danger">${raiser.urgent_count || 0}</span></td>
+                            <td><span class="badge badge-info">${raiser.bug_count || 0}</span></td>
+                            <td><span class="badge badge-info">${raiser.technical_count || 0}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+        } catch (error) {
+            console.error('Error loading raiser-wise stats:', error);
+        }
+    }
+
+    async function loadCategoryBreakdown() {
+        try {
+            const response = await fetch('/analytics/api/stats/category-breakdown');
+            const data = await response.json();
+
+            if (data.success) {
+                const categories = data.categories;
+                const labels = categories.map(c => c.category);
+                const counts = categories.map(c => c.count);
+                const colors = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'];
+
+                const ctx = document.getElementById('categoryChart').getContext('2d');
+                if (charts['categoryChart']) charts['categoryChart'].destroy();
+                charts['categoryChart'] = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: counts,
+                            backgroundColor: colors
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error loading category breakdown:', error);
+        }
+    }
+
+    async function loadPriorityBreakdown() {
+        try {
+            const response = await fetch('/analytics/api/stats/priority-breakdown');
+            const data = await response.json();
+
+            if (data.success) {
+                const priorities = data.priorities;
+                const labels = priorities.map(p => p.priority.toUpperCase());
+                const counts = priorities.map(p => p.count);
+                const colors = ['#dc3545', '#fd7e14', '#ffc107', '#28a745'];
+
+                const ctx = document.getElementById('priorityChart').getContext('2d');
+                if (charts['priorityChart']) charts['priorityChart'].destroy();
+                charts['priorityChart'] = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: counts,
+                            backgroundColor: colors
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error loading priority breakdown:', error);
+        }
+    }
+
+    async function loadTicketTrend() {
+        try {
+            const response = await fetch('/analytics/api/stats/trend');
+            const data = await response.json();
+
+            if (data.success) {
+                const trends = data.trend;
+                const labels = trends.map(t => t.date);
+                const created = trends.map(t => t.created_count);
+                const resolved = trends.map(t => t.resolved_count);
+
+                const ctx = document.getElementById('trendChart').getContext('2d');
+                if (charts['trendChart']) charts['trendChart'].destroy();
+                charts['trendChart'] = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Created',
+                                data: created,
+                                borderColor: '#667eea',
+                                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Resolved',
+                                data: resolved,
+                                borderColor: '#28a745',
+                                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error loading ticket trend:', error);
+        }
+    }
+
+    async function loadDetailedTrend() {
+        try {
+            const response = await fetch('/analytics/api/stats/trend');
+            const data = await response.json();
+
+            if (data.success) {
+                const trends = data.trend;
+                const labels = trends.map(t => t.date);
+                const created = trends.map(t => t.created_count);
+                const resolved = trends.map(t => t.resolved_count);
+                const closed = trends.map(t => t.closed_count);
+
+                const ctx = document.getElementById('detailedTrendChart').getContext('2d');
+                if (charts['detailedTrendChart']) charts['detailedTrendChart'].destroy();
+                charts['detailedTrendChart'] = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Created',
+                                data: created,
+                                backgroundColor: '#667eea'
+                            },
+                            {
+                                label: 'Resolved',
+                                data: resolved,
+                                backgroundColor: '#28a745'
+                            },
+                            {
+                                label: 'Closed',
+                                data: closed,
+                                backgroundColor: '#6c757d'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error loading detailed trend:', error);
+        }
+    }
+
+    async function loadSLAPerformance() {
+        try {
+            const response = await fetch('/analytics/api/stats/sla-performance');
+            const data = await response.json();
+
+            if (data.success) {
+                const sla = data.sla;
+                document.getElementById('sla-compliance').textContent = (sla.sla_compliance_percent || 0) + '%';
+                document.getElementById('sla-total').textContent = sla.total_with_promise || 0;
+                document.getElementById('sla-met').textContent = sla.met || 0;
+                document.getElementById('sla-breached').textContent = sla.breached || 0;
+                document.getElementById('sla-pending').textContent = sla.pending || 0;
+
+                // SLA Chart
+                const ctx = document.getElementById('slaChart').getContext('2d');
+                if (charts['slaChart']) charts['slaChart'].destroy();
+                charts['slaChart'] = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Met', 'Breached', 'Pending'],
+                        datasets: [{
+                            data: [sla.met || 0, sla.breached || 0, sla.pending || 0],
+                            backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error loading SLA performance:', error);
+        }
+    }
+
+    async function exportAnalytics() {
+        try {
+            const response = await fetch('/analytics/api/stats/export?format=csv');
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'support_analytics_' + new Date().toISOString().split('T')[0] + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error exporting analytics:', error);
+            alert('Failed to export analytics');
+        }
+    }
+
+    // Create status breakdown chart
+    const statusCtx = document.getElementById('statusChart');
+    if (statusCtx) {
+        fetch('/analytics/api/stats/overview')
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    const stats = data.stats;
+                    const ctx = statusCtx.getContext('2d');
+                    charts['statusChart'] = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Open', 'In Progress', 'Waiting', 'Resolved', 'Closed'],
+                            datasets: [{
+                                label: 'Tickets',
+                                data: [stats.open, stats.in_progress, stats.waiting, stats.resolved, stats.closed],
+                                backgroundColor: ['#dc3545', '#ffc107', '#0dcaf0', '#28a745', '#6c757d']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SC Lead Tracker — KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --nav-gradient:     linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius:    10px;
+            --shadow:           0 5px 15px rgba(0,0,0,0.2);
+        }
+        html, body { height:100%; overflow-x:hidden; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; background:#f5f7fa; margin:0; padding:0; }
+
+        /* NAVBAR */
+        .navbar-custom { background:var(--nav-gradient); box-shadow:var(--shadow); padding:0.25rem 1rem; }
+        .navbar-custom .container-fluid { display:flex; justify-content:space-between; align-items:center; }
+        .navbar-left  { display:flex; align-items:center; gap:0.75rem; flex:1; }
+        .navbar-center{ display:flex; justify-content:center; flex:2; }
+        .navbar-right { display:flex; justify-content:flex-end; align-items:center; flex:1; }
+        .navbar-brand { font-weight:700; font-size:1.5rem; color:#1c1c1c !important; text-shadow:0 0 5px rgba(255,255,255,0.7); margin:0; text-decoration:none; }
+        .store-badge  { background:var(--primary-gradient); color:white !important; padding:0.25rem 0.6rem; border-radius:12px; font-size:0.75rem; font-weight:600; white-space:nowrap; }
+        .nav-link     { color:rgba(255,255,255,0.8) !important; font-weight:500; padding:0.3rem 0.8rem !important; margin:0 0.4rem; border-radius:var(--border-radius); transition:all 0.3s; white-space:nowrap; }
+        .nav-link:hover,.nav-link.active { background:rgba(255,255,255,0.2); color:white !important; }
+        .navbar-toggler { border:1px solid rgba(255,255,255,0.3); }
+        .navbar-toggler-icon { filter:brightness(0) invert(1); }
+
+        .main-content { padding:1rem; }
+
+        /* STAT CARDS */
+        .stat-cards { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+        .stat-card {
+            background:white; border-radius:var(--border-radius); box-shadow:var(--shadow);
+            padding:1rem 1.5rem; flex:1; min-width:150px;
+            display:flex; align-items:center; gap:1rem;
+        }
+        .stat-card .icon { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:white; flex-shrink:0; }
+        .stat-card .icon.blue   { background:var(--primary-gradient); }
+        .stat-card .icon.green  { background:linear-gradient(135deg,#11998e,#38ef7d); }
+        .stat-card .icon.orange { background:linear-gradient(135deg,#f7971e,#ffd200); }
+        .stat-card .icon.purple { background:linear-gradient(135deg,#8e2de2,#4a00e0); }
+        .stat-card .val { font-size:1.5rem; font-weight:700; color:#333; }
+        .stat-card .lbl { font-size:0.75rem; color:#6c757d; font-weight:500; }
+
+        /* TOOLBAR */
+        .toolbar { background:white; border-radius:var(--border-radius); box-shadow:var(--shadow); padding:0.75rem 1rem; margin-bottom:1rem; display:flex; flex-direction:column; gap:0.6rem; }
+        .toolbar-row { display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; }
+        .toolbar-row.actions { padding-top:0.45rem; border-top:1px solid #f0f0f0; justify-content:flex-start; }
+        .toolbar .search-wrap { position:relative; flex:1; min-width:200px; max-width:320px; }
+        .toolbar .search-wrap input { width:100%; border:2px solid #e9ecef; border-radius:20px; padding:0.45rem 2.5rem 0.45rem 1rem; font-size:0.88rem; outline:none; transition:border-color .2s; }
+        .toolbar .search-wrap input:focus { border-color:#667eea; }
+        .toolbar .search-wrap .si { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:#667eea; font-size:0.85rem; }
+        .toolbar select, .toolbar input[type="date"] { border:2px solid #e9ecef; border-radius:8px; padding:0.4rem 0.6rem; font-size:0.83rem; background:white; outline:none; cursor:pointer; transition:border-color .2s; }
+        .toolbar select:focus, .toolbar input[type="date"]:focus { border-color:#667eea; }
+        .filter-label { font-size:0.75rem; color:#888; font-weight:600; white-space:nowrap; }
+        .btn-fms { border:none; border-radius:8px; padding:0.45rem 0.9rem; font-size:0.82rem; font-weight:600; cursor:pointer; transition:all 0.2s; white-space:nowrap; text-decoration:none; display:inline-flex; align-items:center; gap:0.3rem; }
+        .btn-fms:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+        .btn-add    { background:var(--primary-gradient); color:white; }
+        .btn-sync   { background:linear-gradient(135deg,#11998e,#38ef7d); color:#333; }
+        .btn-export { background:linear-gradient(135deg,#2193b0,#6dd5ed); color:white; }
+        .btn-clear  { background:#e9ecef; color:#555; }
+
+        /* TABLE WRAPPER */
+        .table-card { background:white; border-radius:var(--border-radius); box-shadow:var(--shadow); overflow:hidden; }
+        .table-scroll { overflow-x:auto; overflow-y:auto; max-height:calc(100vh - 360px); }
+
+        table.sc-table { border-collapse:separate; border-spacing:0; font-size:0.78rem; min-width:2800px; width:100%; }
+        table.sc-table thead th {
+            background:#1c1c1c; color:#fff;
+            padding:0.55rem 0.5rem; text-align:left;
+            white-space:nowrap; border-bottom:2px solid #444;
+            position:sticky; top:0; z-index:5; user-select:none;
+        }
+        /* Column group colours */
+        table.sc-table thead th.cg1 { background:#1a1a2e; } /* Lead Info */
+        table.sc-table thead th.cg2 { background:#16213e; } /* Contact */
+        table.sc-table thead th.cg3 { background:#0f3460; } /* SC Assignment */
+        table.sc-table thead th.cg4 { background:#1b4332; } /* Call Info */
+        table.sc-table thead th.cg5 { background:#3d0000; } /* Followup */
+        table.sc-table thead th.cg6 { background:#2d1b4e; } /* Purchase */
+        table.sc-table thead th.cg7 { background:#1c1c1c; } /* Actions */
+
+        table.sc-table tbody tr { transition:background .15s; }
+        table.sc-table tbody tr:hover td { background:#f0f4ff !important; }
+        table.sc-table tbody tr:nth-child(even) td { background:#fafafa; }
+        table.sc-table tbody tr:nth-child(odd)  td { background:#fff; }
+        table.sc-table td { padding:0.4rem 0.5rem; border-bottom:1px solid #e9ecef; white-space:nowrap; vertical-align:middle; max-width:200px; overflow:hidden; text-overflow:ellipsis; }
+        table.sc-table td.text-cell { max-width:180px; white-space:normal; font-size:0.75rem; line-height:1.3; }
+
+        /* Sticky columns */
+        .sticky-col { position:sticky; z-index:2; }
+        thead th.sticky-col { z-index:6; }
+        .sticky-1 { left:0;    min-width:44px;  max-width:44px;  }
+        .sticky-2 { left:44px; min-width:130px; max-width:130px; }
+        .sticky-3 { left:174px; min-width:110px; max-width:110px; box-shadow:3px 0 6px rgba(0,0,0,0.08); }
+        tbody td.sticky-col { background:white; }
+        tbody tr:nth-child(even) td.sticky-col { background:#fafafa; }
+        tbody tr:hover td.sticky-col { background:#f0f4ff !important; }
+
+        /* ── GOOGLE SHEETS STYLE ── */
+        td[data-editable]:not(.editing) { cursor:cell !important; }
+        td[data-editable].editing { cursor:text !important; }
+        .cell-selected {
+            outline: 2px solid #1a73e8 !important;
+            outline-offset: -1px;
+            background: rgba(26,115,232,0.06) !important;
+            position: relative; z-index: 3;
+        }
+        td.cell-selected.sticky-col { background: rgba(26,115,232,0.08) !important; }
+        .row-gs-active > td { background: #f0f4ff !important; }
+        .row-gs-active > td.sticky-col { background: #e8eeff !important; }
+        .gs-copy-flash { animation: gsCopyFlash 0.35s ease; }
+        @keyframes gsCopyFlash {
+            0%   { background: rgba(26,115,232,0.25) !important; }
+            100% { background: rgba(26,115,232,0.06) !important; }
+        }
+        .gs-toast-mini {
+            position:fixed; bottom:5rem; right:1.5rem; z-index:9999;
+            background:#333; color:white; padding:0.35rem 0.85rem;
+            border-radius:6px; font-size:0.78rem; font-weight:600;
+            animation:slideIn 0.2s ease; pointer-events:none;
+        }
+
+        /* Row purchased / connected highlight */
+        tr.row-purchased { background:linear-gradient(to right,rgba(40,167,69,0.06),transparent) !important; }
+        tr.row-purchased td { border-left:none; }
+        tr.row-purchased td:first-child { border-left:4px solid #28a745; }
+        tr.row-connected td:first-child  { border-left:4px solid #667eea; }
+        tr.row-interested td:first-child { border-left:4px solid #fd7e14; }
+
+        /* BADGES */
+        .badge-yn  { padding:2px 8px; border-radius:10px; font-size:0.7rem; font-weight:700; }
+        .badge-yn.yes { background:#d4edda; color:#155724; }
+        .badge-yn.no  { background:#f8d7da; color:#721c24; }
+        .badge-yn.na  { background:#e9ecef; color:#6c757d; }
+        .badge-resp { padding:2px 8px; border-radius:10px; font-size:0.7rem; font-weight:600; }
+        .badge-resp.interested     { background:#d4edda; color:#155724; }
+        .badge-resp.not-interested { background:#f8d7da; color:#721c24; }
+        .badge-resp.other          { background:#fff3cd; color:#856404; }
+        .badge-ch  { padding:2px 8px; border-radius:10px; font-size:0.7rem; font-weight:600; background:#e2e3f0; color:#383d6e; }
+        .badge-30d      { background:#d1ecf1; color:#0c5460; border-radius:8px; padding:2px 7px; font-size:0.68rem; font-weight:700; }
+        .badge-30d-exp  { background:#f8d7da; color:#721c24; border-radius:8px; padding:2px 7px; font-size:0.68rem; font-weight:700; }
+        .badge-30d-win  { background:#d4edda; color:#155724; border-radius:8px; padding:2px 7px; font-size:0.68rem; font-weight:700; }
+
+        /* ROW ACTION BUTTONS */
+        .row-action { border:none; background:none; cursor:pointer; padding:2px 5px; border-radius:4px; font-size:0.8rem; }
+        .row-action.view  { color:#667eea; }
+        .row-action.view:hover  { background:#e8d5f5; }
+        .row-action.call  { color:#11998e; }
+        .row-action.call:hover  { background:#d4edda; }
+        .row-action.hist  { color:#8e2de2; }
+        .row-action.hist:hover  { background:#ede8ff; }
+
+        /* INLINE EDIT */
+        td[data-editable]:hover { cursor:pointer; outline:2px dashed #667eea; outline-offset:-2px; border-radius:3px; }
+        td[data-editable].editing { padding:0 !important; }
+        td[data-editable].editing input, td[data-editable].editing select { width:100%; height:100%; border:2px solid #667eea; border-radius:0; padding:0.3rem 0.4rem; font-size:0.78rem; background:#fff8e1; outline:none; }
+
+        /* PAGINATION */
+        .pagination-bar { display:flex; align-items:center; justify-content:space-between; padding:0.6rem 1rem; border-top:1px solid #e9ecef; flex-wrap:wrap; gap:.5rem; }
+        .pagination-bar .info { font-size:0.82rem; color:#6c757d; }
+        .page-btns { display:flex; gap:.25rem; align-items:center; }
+        .page-btn { border:1px solid #dee2e6; background:white; border-radius:6px; padding:0.25rem 0.6rem; font-size:0.8rem; cursor:pointer; transition:all .15s; }
+        .page-btn:hover { background:#667eea; color:white; border-color:#667eea; }
+        .page-btn.active { background:var(--primary-gradient); color:white; border-color:#667eea; font-weight:700; }
+        .page-btn:disabled { opacity:.4; cursor:not-allowed; }
+        .per-page-sel { border:1px solid #dee2e6; border-radius:6px; padding:0.2rem 0.4rem; font-size:0.8rem; }
+
+        /* LOADING OVERLAY */
+        #tableLoader { position:absolute; inset:0; background:rgba(255,255,255,0.75); display:none; align-items:center; justify-content:center; z-index:20; border-radius:var(--border-radius); }
+        #tableLoader.show { display:flex; }
+
+        /* TOAST */
+        .toast-container { position:fixed; bottom:1.5rem; right:1.5rem; z-index:9999; }
+        .fms-toast { background:#333; color:white; padding:0.7rem 1.2rem; border-radius:8px; margin-top:0.4rem; font-size:0.85rem; box-shadow:var(--shadow); animation:slideIn .3s ease; }
+        .fms-toast.success { background:#155724; }
+        .fms-toast.error   { background:#721c24; }
+        .fms-toast.warning { background:#856404; }
+        @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+        /* DETAIL MODAL */
+        .modal-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.55rem 1rem; }
+        .modal-detail-grid .full-width { grid-column:1 / -1; }
+        .detail-group { background:#f8f9ff; border-radius:8px; padding:0.5rem 0.8rem; }
+        .detail-label { font-size:0.7rem; color:#6c757d; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin-bottom:1px; }
+        .detail-value { font-size:0.85rem; color:#333; font-weight:500; word-break:break-word; }
+        .detail-value.highlight { color:#667eea; font-weight:700; }
+        .section-title { font-size:0.73rem; font-weight:700; text-transform:uppercase; color:#667eea; letter-spacing:.05em; margin:0.6rem 0 0.3rem; padding-bottom:4px; border-bottom:1px solid #e9ecef; grid-column:1 / -1; }
+        .call-log-entry { background:#f8f9ff; border-radius:8px; padding:0.6rem 0.8rem; margin-bottom:0.5rem; border-left:3px solid #667eea; font-size:0.8rem; }
+        .call-log-entry .cl-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem; }
+        .call-log-entry .cl-sc   { font-weight:700; color:#333; }
+        .call-log-entry .cl-date { font-size:0.72rem; color:#6c757d; }
+        .call-log-entry .cl-meta { display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.2rem; }
+        .cl-badge { display:inline-flex; align-items:center; gap:3px; padding:1px 7px; border-radius:10px; font-size:0.68rem; font-weight:600; }
+        .cl-badge.type-call  { background:#dbeafe; color:#1e40af; }
+        .cl-badge.type-wa    { background:#dcfce7; color:#15803d; }
+        .cl-badge.type-email { background:#fef3c7; color:#92400e; }
+        .cl-badge.type-visit { background:#fde8ff; color:#6b21a8; }
+        .cl-badge.outcome-connected  { background:#d1fae5; color:#065f46; }
+        .cl-badge.outcome-interested { background:#bbf7d0; color:#14532d; }
+        .cl-badge.outcome-callback   { background:#fef9c3; color:#713f12; }
+        .cl-badge.outcome-notconn    { background:#fee2e2; color:#7f1d1d; }
+        .cl-badge.outcome-notint     { background:#f3f4f6; color:#374151; }
+        .cl-badge.outcome-voicemail  { background:#ede9fe; color:#4c1d95; }
+        .cl-badge.duration           { background:#e0e7ff; color:#3730a3; }
+
+        /* Column legend */
+        .col-legend { display:flex; flex-wrap:wrap; gap:0.4rem; padding:0.4rem 1rem; border-bottom:1px solid #e9ecef; font-size:0.72rem; }
+        .col-legend span { display:flex; align-items:center; gap:4px; }
+        .col-legend .dot { width:10px; height:10px; border-radius:2px; display:inline-block; }
+
+        /* AUTO DIALER TOGGLE */
+        .btn-dialer {
+            border: none; border-radius: 8px; padding: 0.45rem 1rem;
+            font-size: 0.82rem; font-weight: 700; cursor: pointer;
+            transition: all 0.25s; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .btn-dialer.off {
+            background: #e9ecef; color: #555;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .btn-dialer.on {
+            background: linear-gradient(135deg,#11998e,#38ef7d);
+            color: #1a3d32;
+            box-shadow: 0 3px 10px rgba(17,153,142,0.4);
+            animation: dialerPulse 2s infinite;
+        }
+        .btn-dialer:disabled { opacity: 0.5; cursor: not-allowed; }
+        @keyframes dialerPulse {
+            0%,100% { box-shadow: 0 3px 10px rgba(17,153,142,0.4); }
+            50%      { box-shadow: 0 3px 18px rgba(17,153,142,0.75); }
+        }
+        .dialer-badge {
+            display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+            background: #555; flex-shrink: 0;
+        }
+        .dialer-badge.on { background: #0f5738; animation: badgeBlink 1.4s infinite; }
+        @keyframes badgeBlink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        /* SC CALL STATS PANEL */
+        .sc-stats-panel {
+            background: white; border-radius: var(--border-radius); box-shadow: var(--shadow);
+            margin-bottom: 1rem; overflow: hidden;
+        }
+        .sc-stats-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.6rem 1rem; background: #1c1c1c; color: white; cursor: pointer;
+            font-size: 0.82rem; font-weight: 600;
+        }
+        .sc-stats-header:hover { background: #333; }
+        .sc-stats-body { padding: 0.75rem 1rem; display: none; }
+        .sc-stats-body.open { display: block; }
+        .sc-stats-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+        .sc-stats-table th {
+            background: #f5f7fa; color: #555; font-weight: 700; text-align: center;
+            padding: 0.4rem 0.6rem; border-bottom: 2px solid #e9ecef; white-space: nowrap;
+        }
+        .sc-stats-table th:first-child { text-align: left; }
+        .sc-stats-table td {
+            padding: 0.35rem 0.6rem; text-align: center; border-bottom: 1px solid #f0f0f0;
+        }
+        .sc-stats-table td:first-child { text-align: left; font-weight: 600; color: #333; }
+        .sc-stats-table tr:hover td { background: #f0f4ff; }
+        .sc-stats-table tfoot td {
+            background: #1c1c1c; color: white; font-weight: 700; border: none;
+        }
+        .stat-pill {
+            display: inline-block; padding: 1px 7px; border-radius: 10px;
+            font-size: 0.7rem; font-weight: 700;
+        }
+        .pill-conn   { background: #d1fae5; color: #065f46; }
+        .pill-int    { background: #bbf7d0; color: #14532d; }
+        .pill-cb     { background: #fef9c3; color: #713f12; }
+        .pill-nc     { background: #fee2e2; color: #7f1d1d; }
+        .pill-ni     { background: #f3f4f6; color: #374151; }
+        .pill-vm     { background: #ede9fe; color: #4c1d95; }
+
+        /* AUTO DIALER OVERLAY (shown when dialer picks next lead) */
+        #dialerOverlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+            z-index: 10000; display: none; align-items: center; justify-content: center;
+        }
+        #dialerOverlay.show { display: flex; }
+        .dialer-card {
+            background: white; border-radius: 16px; padding: 2rem 2.5rem;
+            text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            min-width: 320px;
+        }
+        .dialer-card .d-icon {
+            font-size: 3rem; color: #11998e; margin-bottom: 0.5rem;
+            animation: dialerPulse 1.2s infinite;
+        }
+        .dialer-card .d-name { font-size: 1.2rem; font-weight: 700; color: #333; margin-bottom: 0.2rem; }
+        .dialer-card .d-phone { font-size: 1rem; color: #667eea; font-weight: 600; margin-bottom: 1rem; }
+        .dialer-card .d-countdown { font-size: 0.85rem; color: #6c757d; margin-bottom: 1rem; }
+        .dialer-card .d-skip { border: none; border-radius: 8px; background: #e9ecef; color: #555; padding: 0.5rem 1.2rem; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+        .dialer-card .d-skip:hover { background: #dee2e6; }
+
+        /* ── Column Filters ── */
+        .cf-btn { background:none; border:none; cursor:pointer; padding:0 2px; color:rgba(255,255,255,0.4); font-size:0.62rem; line-height:1; vertical-align:middle; transition:color .15s; }
+        .cf-btn:hover, .cf-btn.cf-active { color:#ffd200; }
+        .cf-panel { position:fixed; background:#fff; border:1px solid #d0d7de; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.18); z-index:10000; width:210px; font-family:inherit; }
+        .cf-panel-head { padding:8px 10px 6px; border-bottom:1px solid #eee; }
+        .cf-panel-search { width:100%; border:1px solid #ddd; border-radius:5px; padding:5px 8px; font-size:0.78rem; outline:none; box-sizing:border-box; }
+        .cf-panel-search:focus { border-color:#667eea; }
+        .cf-panel-links { margin-top:4px; font-size:0.7rem; }
+        .cf-panel-links a { color:#667eea; text-decoration:none; margin-right:6px; }
+        .cf-panel-list { max-height:200px; overflow-y:auto; padding:4px 0; }
+        .cf-panel-item { display:flex; align-items:center; gap:6px; padding:4px 10px; cursor:pointer; }
+        .cf-panel-item:hover { background:#f4f6ff; }
+        .cf-panel-item input[type=checkbox] { cursor:pointer; accent-color:#667eea; flex-shrink:0; }
+        .cf-panel-item label { cursor:pointer; user-select:none; margin:0; font-size:0.78rem; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px; }
+        .cf-panel-foot { padding:6px 10px; border-top:1px solid #eee; display:flex; gap:6px; justify-content:flex-end; }
+        .cf-panel-foot button { border:none; border-radius:5px; padding:4px 12px; font-size:0.72rem; cursor:pointer; font-weight:600; }
+        .cf-btn-apply { background:#667eea; color:#fff; }
+        .cf-btn-apply:hover { background:#5a6fd6; }
+        .cf-btn-clear { background:#e9ecef; color:#555; }
+        .cf-btn-clear:hover { background:#dee2e6; }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <div class="navbar-left">
+            <a class="navbar-brand" href="/">KALKI</a>
+            <span class="store-badge">
+                <i class="fas fa-map-marker-alt fa-xs me-1"></i>{{ user_store|upper }}
+            </span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-center">
+                <ul class="navbar-nav">
+                    {% if user_role not in ('crm',) %}
+                    <li class="nav-item"><a class="nav-link" href="/asp-app"><i class="fas fa-funnel-dollar me-1"></i>FMS Leads</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a class="nav-link active" href="/asp-app/sc-leads"><i class="fas fa-user-tie me-1"></i>SC Tracker</a></li>
+                    {% if user_role not in ('crm',) %}
+                    <li class="nav-item"><a class="nav-link" href="/asp-app/analytics"><i class="fas fa-chart-line me-1"></i>SC Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/asp-app/call-tracker"><i class="fas fa-phone-volume me-1"></i>ASP Dashboard</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i>{{ user_name }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid main-content">
+
+    <!-- Page Header -->
+    <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-user-tie me-2 text-primary"></i>SC Lead Tracker</h5>
+            <small class="text-muted">Leads assigned to Sales Consultants — Purchase attributed if connected call + visit within 30 days</small>
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+            <!-- Auto Dialer Toggle — only admin/manager can toggle -->
+            <button class="btn-dialer off" id="dialerToggleBtn"
+                onclick="toggleDialer()"
+                {% if user_role not in ('admin','manager') %}
+                    disabled title="Only Admin or Manager can enable/disable Auto Dialer"
+                {% else %}
+                    title="Auto Dialer: automatically calls next lead after each call log"
+                {% endif %}>
+                <span class="dialer-badge" id="dialerBadge"></span>
+                <i class="fas fa-robot"></i>
+                <span id="dialerBtnLabel">Auto Dialer: OFF</span>
+            </button>
+            <button class="btn-fms" style="background:#f0f4ff;color:#667eea;font-weight:600;" onclick="toggleScStats()">
+                <i class="fas fa-chart-bar me-1"></i>SC Stats
+            </button>
+            <button class="btn-fms btn-sync" onclick="syncPurchase()">
+                <i class="fas fa-sync-alt"></i>Sync O2D Purchase
+            </button>
+            <button class="btn-fms btn-export" onclick="exportCSV()">
+                <i class="fas fa-file-csv"></i>Export CSV
+            </button>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stat-cards" id="statCards">
+        <div class="stat-card">
+            <div class="icon blue"><i class="fas fa-user-tie"></i></div>
+            <div><div class="val" id="kpiTotal">{{ total }}</div><div class="lbl">Total Assigned</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="icon purple"><i class="fas fa-phone-alt"></i></div>
+            <div><div class="val" id="kpiConnected">{{ total_connected }}</div><div class="lbl">Connected Calls</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="icon green"><i class="fas fa-shopping-bag"></i></div>
+            <div><div class="val" id="kpiPurchased">{{ total_purchased }}</div><div class="lbl">Purchases Made</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="icon orange"><i class="fas fa-rupee-sign"></i></div>
+            <div><div class="val" id="kpiValue">₹{{ "{:,.0f}".format(total_value) }}</div><div class="lbl">Total Purchase Value</div></div>
+        </div>
+    </div>
+
+    <!-- SC Call Stats Panel -->
+    <div class="sc-stats-panel" id="scStatsPanel" style="display:none;">
+        <div class="sc-stats-header" onclick="toggleScStats()">
+            <span><i class="fas fa-chart-bar me-2"></i>SC Call Statistics</span>
+            <div class="d-flex align-items-center gap-3">
+                <span class="filter-label" style="color:#aaa;">Store:</span>
+                <select id="scStatStore" style="background:#2a2a2a;color:#ddd;border:1px solid #555;border-radius:6px;padding:0.25rem 0.5rem;font-size:0.78rem;" onclick="event.stopPropagation()" onchange="loadScStats()">
+                    <option value="">All Stores</option>
+                    {% for s in stores_list %}<option value="{{ s }}">{{ s.title() }}</option>{% endfor %}
+                </select>
+                <span class="filter-label" style="color:#aaa;">From:</span>
+                <input type="date" id="scStatFrom" style="background:#2a2a2a;color:#ddd;border:1px solid #555;border-radius:6px;padding:0.25rem 0.5rem;font-size:0.78rem;" onclick="event.stopPropagation()" onchange="loadScStats()">
+                <span class="filter-label" style="color:#aaa;">To:</span>
+                <input type="date" id="scStatTo" style="background:#2a2a2a;color:#ddd;border:1px solid #555;border-radius:6px;padding:0.25rem 0.5rem;font-size:0.78rem;" onclick="event.stopPropagation()" onchange="loadScStats()">
+                <i class="fas fa-chevron-up" id="scStatsChevron"></i>
+            </div>
+        </div>
+        <div class="sc-stats-body open" id="scStatsBody">
+            <div class="text-center py-3 text-muted" id="scStatsLoading">
+                <i class="fas fa-spinner fa-spin me-2"></i>Loading SC stats…
+            </div>
+            <table class="sc-stats-table" id="scStatsTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>SC Name</th>
+                        <th>Total Assigned Lead</th>
+                        <th>Total Called</th>
+                        <th>Connected</th>
+                        <th>Interested</th>
+                        <th>Callback</th>
+                        <th>Not Connected</th>
+                        <th>Not Interested</th>
+                        <th>Voicemail</th>
+                        <th>Avg Duration</th>
+                        <th>Total Duration</th>
+                        <th>Connect Rate</th>
+                        <th>Visit Count</th>
+                        <th>Visit %</th>
+                        <th>Purchased</th>
+                        <th>Purchased %</th>
+                        <th>Amount (₹)</th>
+                        <th>AOV (₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="scStatsTbody"></tbody>
+                <tfoot id="scStatsFoot"></tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Auto Dialer Overlay -->
+    <div id="dialerOverlay">
+        <div class="dialer-card">
+            <div class="d-icon"><i class="fas fa-phone-volume"></i></div>
+            <div class="d-name" id="dialerLeadName">—</div>
+            <div class="d-phone" id="dialerLeadPhone">—</div>
+            <div class="d-countdown" id="dialerCountdown">Opening call log in 3s…</div>
+            <button class="d-skip" onclick="dialerSkip()"><i class="fas fa-forward me-1"></i>Skip / Log Manually</button>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="toolbar-row">
+            <div class="search-wrap">
+                <input type="text" id="searchInput" placeholder="Search name, phone, SC…" oninput="debounceSearch()">
+                <i class="fas fa-search si"></i>
+            </div>
+            <span class="filter-label">SC:</span>
+            <select id="f-sc" onchange="applyFilters()">
+                <option value="">All SCs</option>
+                {% for sc in sc_list %}<option value="{{ sc }}">{{ sc }}</option>{% endfor %}
+            </select>
+            <span class="filter-label">Store:</span>
+            <select id="f-store" onchange="applyFilters()">
+                <option value="">All Stores</option>
+                {% for s in stores_list %}<option value="{{ s }}">{{ s.title() }}</option>{% endfor %}
+            </select>
+            <span class="filter-label">Response:</span>
+            <select id="f-response" onchange="applyFilters()">
+                <option value="">All</option>
+                <option value="Interested">Interested</option>
+                <option value="Not Interested">Not Interested</option>
+                <option value="Callback">Callback</option>
+                <option value="Voicemail">Voicemail</option>
+                <option value="Connected">Connected</option>
+            </select>
+            <span class="filter-label">From:</span>
+            <input type="date" id="f-date-from" onchange="applyFilters()">
+            <span class="filter-label">To:</span>
+            <input type="date" id="f-date-to" onchange="applyFilters()">
+            <button class="btn-fms" id="btnMoreClient" onclick="toggleMoreClient()" title="Show only More Client SPOC Status">
+                <i class="fas fa-user-plus me-1"></i>More Client
+            </button>
+            <button class="btn-fms btn-clear" onclick="setYesterday()" title="View yesterday's leads">
+                <i class="fas fa-calendar-day me-1"></i>Yesterday
+            </button>
+            <button class="btn-fms btn-clear" onclick="clearFilters()"><i class="fas fa-times me-1"></i>Clear</button>
+        </div>
+        <div class="toolbar-row actions">
+            <span class="filter-label me-1">Rows per page:</span>
+            <select class="per-page-sel" id="per-page" onchange="applyFilters()">
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="200">200</option>
+            </select>
+            <span id="tblInfo" class="filter-label ms-3"></span>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card" style="position:relative;">
+        <div id="tableLoader"><i class="fas fa-spinner fa-spin fa-2x" style="color:#667eea;"></i></div>
+
+        <!-- Column group legend -->
+        <div class="col-legend">
+            <span><span class="dot" style="background:#1a1a2e;"></span> Lead Info</span>
+            <span><span class="dot" style="background:#16213e;"></span> Contact</span>
+            <span><span class="dot" style="background:#0f3460;"></span> SC Assignment</span>
+            <span><span class="dot" style="background:#1b4332;"></span> Call Info</span>
+            <span><span class="dot" style="background:#3d0000;"></span> Follow-up</span>
+            <span><span class="dot" style="background:#2d1b4e;"></span> Purchase</span>
+            <span style="margin-left:auto;font-size:0.72rem;color:#6c757d;font-style:italic;">Double-click editable cells to edit</span>
+        </div>
+
+        <div class="table-scroll">
+            <table class="sc-table" id="sc-table">
+                <thead>
+                    <tr>
+                        <!-- Actions (first) -->
+                        <th class="cg7" style="min-width:80px;">Action</th>
+                        <!-- Lead Info -->
+                        <th class="cg1 sticky-col sticky-1">#</th>
+                        <th class="cg1">Lead Date</th>
+                        <th class="cg1">Leads Owner <button class="cf-btn" data-cf="leads_owner" onclick="ColFilter.toggle('leads_owner',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="cg1">Lead Source <button class="cf-btn" data-cf="lead_source" onclick="ColFilter.toggle('lead_source',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="cg1">Store <button class="cf-btn" data-cf="store" onclick="ColFilter.toggle('store',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <!-- Contact -->
+                        <th class="cg2 sticky-col sticky-2">Name</th>
+                        <th class="cg2 sticky-col sticky-3">Phone</th>
+                        <!-- SC Assignment -->
+                        <th class="cg3">Assigned To CRM <button class="cf-btn" data-cf="assigned_to_crm" onclick="ColFilter.toggle('assigned_to_crm',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="cg3">Assign Date</th>
+                        <!-- Call Info -->
+                        <th class="cg4">Channel <button class="cf-btn" data-cf="channel" onclick="ColFilter.toggle('channel',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="cg4">Calling Date</th>
+                        <th class="cg4">Response Summary <button class="cf-btn" data-cf="response_summary" onclick="ColFilter.toggle('response_summary',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="cg4">Connected@</th>
+                        <!-- Follow-up -->
+                        <th class="cg5">Appt. Date</th>
+                        <th class="cg5">Remarks</th>
+                        <!-- 30-Day & SPOC -->
+                        <th class="cg6">30-Day Status</th>
+                        <th class="cg6" style="min-width:110px;">SPOC Status <button class="cf-btn" data-cf="spoc_status" onclick="ColFilter.toggle('spoc_status',this);event.stopPropagation();" title="Filter">▾</button></th>
+                    </tr>
+                </thead>
+                <tbody id="sc-tbody">
+                    <tr><td colspan="19" style="text-align:center;padding:2rem;color:#6c757d;"><i class="fas fa-spinner fa-spin me-2"></i>Loading…</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination-bar">
+            <span class="info" id="pg-info"></span>
+            <div class="page-btns">
+                <button class="page-btn" id="btn-prev" onclick="changePage(-1)"><i class="fas fa-chevron-left"></i></button>
+                <span class="page-btn active" id="pg-num">1</span>
+                <button class="page-btn" id="btn-next" onclick="changePage(1)"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /main-content -->
+
+<!-- ═══════════════════ DETAIL MODAL ═══════════════════ -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header" style="background:var(--primary-gradient);color:white;">
+                <h6 class="modal-title fw-bold"><i class="fas fa-user me-2"></i><span id="dmTitle">Lead Details</span></h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-3">
+                <!-- Status pills -->
+                <div id="dmStatusPills" class="mb-3 d-flex gap-2 flex-wrap"></div>
+                <!-- Detail grid -->
+                <div class="modal-detail-grid" id="dmGrid"></div>
+                <!-- Call History -->
+                <div class="mt-3">
+                    <div class="section-title" style="display:block;border-bottom:1px solid #e9ecef;padding-bottom:4px;">
+                        <i class="fas fa-history me-1"></i>Call History
+                    </div>
+                    <div id="dmCallHistory" style="margin-top:0.5rem;">
+                        <div style="color:#6c757d;font-size:0.82rem;text-align:center;padding:1rem;">
+                            <i class="fas fa-spinner fa-spin me-1"></i>Loading call history…
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <a id="dmEditLink" href="#" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-external-link-alt me-1"></i>Open in FMS Leads
+                </a>
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SC list for call log modal -->
+<script id="sc-list-data" type="application/json">{{ sc_list | tojson }}</script>
+
+<script>
+/* ─── STATE ─────────────────────────────── */
+let currentPage = 1;
+let totalRows   = 0;
+let _searchTimer = null;
+const SC_LIST = JSON.parse(document.getElementById('sc-list-data').textContent);
+let _callLogModal, _callHistModal;
+
+/* ── AUTO DIALER STATE ────────────────────── */
+let dialerEnabled    = {{ 'true' if dialer_enabled else 'false' }};
+let dialerPageRows   = [];   // rows from the last loadData() call
+let dialerCurLeadId  = null; // lead_id currently being logged
+let _dialerTimer     = null;
+let _dialerCountdown = 0;
+const USER_ROLE      = {{ user_role | tojson }};
+
+/* ─── TOAST ──────────────────────────────── */
+function showToast(msg, type='success') {
+    const c = document.getElementById('toastContainer');
+    const d = document.createElement('div');
+    d.className = `fms-toast ${type}`;
+    d.textContent = msg;
+    c.appendChild(d);
+    setTimeout(() => d.remove(), 3500);
+}
+
+/* ─── HTML ESCAPE ────────────────────────── */
+function escHtml(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ══ COLUMN FILTER MODULE ══════════════════════════════════════ */
+const ColFilter = (() => {
+    const _f = {};
+    let _rows = [], _panel = null, _curKey = null, _cb = null;
+
+    function init(cb) {
+        _cb = cb;
+        document.addEventListener('click', e => {
+            if (_panel && !_panel.contains(e.target) && !e.target.classList.contains('cf-btn'))
+                _close();
+        });
+    }
+    function setRows(rows) { _rows = rows; }
+
+    function toggle(key, btn) {
+        if (_curKey === key) { _close(); return; }
+        _close();
+        _curKey = key;
+        const vals = [...new Set(_rows.map(r => {
+            const v = r[key]; return (v == null || v === '') ? '(Empty)' : String(v);
+        }))].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
+        _panel = _build(key, vals);
+        document.body.appendChild(_panel);
+        const rect = btn.getBoundingClientRect();
+        const pw = 210;
+        let left = rect.left;
+        if (left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
+        _panel.style.top  = (rect.bottom + window.scrollY + 4) + 'px';
+        _panel.style.left = Math.max(4, left) + 'px';
+    }
+
+    function _build(key, vals) {
+        const sel = _f[key] || new Set();
+        const div = document.createElement('div');
+        div.className = 'cf-panel';
+        const items = vals.map(v => {
+            const e = v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            const chk = (sel.size === 0 || sel.has(v)) ? ' checked' : '';
+            return `<label class="cf-panel-item"><input type="checkbox" value="${e}"${chk}><span>${e}</span></label>`;
+        }).join('');
+        div.innerHTML = `
+            <div class="cf-panel-head">
+                <input class="cf-panel-search" type="text" placeholder="Search values…" oninput="ColFilter._srch(this)">
+                <div class="cf-panel-links">
+                    <a href="#" onclick="ColFilter._all(true);return false">Select All</a>
+                    <a href="#" onclick="ColFilter._all(false);return false">Clear All</a>
+                </div>
+            </div>
+            <div class="cf-panel-list" id="_cfList">${items}</div>
+            <div class="cf-panel-foot">
+                <button class="cf-btn-clear" onclick="ColFilter._clr('${key}')">Reset</button>
+                <button class="cf-btn-apply" onclick="ColFilter._apl('${key}')">Apply</button>
+            </div>`;
+        return div;
+    }
+
+    function _srch(inp) {
+        const q = inp.value.toLowerCase();
+        document.querySelectorAll('#_cfList .cf-panel-item').forEach(el => {
+            el.style.display = el.querySelector('span').textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+    function _all(checked) {
+        document.querySelectorAll('#_cfList input[type=checkbox]').forEach(cb => cb.checked = checked);
+    }
+    function _apl(key) {
+        const all = document.querySelectorAll('#_cfList input[type=checkbox]');
+        const chk = [...all].filter(cb => cb.checked).map(cb => cb.value);
+        if (chk.length === 0 || chk.length === all.length) delete _f[key];
+        else _f[key] = new Set(chk);
+        _close(); _updBtn(key); if (_cb) _cb();
+    }
+    function _clr(key) {
+        delete _f[key]; _close(); _updBtn(key); if (_cb) _cb();
+    }
+    function _updBtn(key) {
+        document.querySelectorAll(`.cf-btn[data-cf="${key}"]`).forEach(b => b.classList.toggle('cf-active', !!_f[key]));
+    }
+    function _close() { if (_panel) { _panel.remove(); _panel = null; } _curKey = null; }
+
+    function filter(rows) {
+        const keys = Object.keys(_f);
+        if (!keys.length) return rows;
+        return rows.filter(r => keys.every(k => {
+            const v = (r[k] == null || r[k] === '') ? '(Empty)' : String(r[k]);
+            return _f[k].has(v);
+        }));
+    }
+    function clearAll() {
+        Object.keys(_f).forEach(k => delete _f[k]);
+        document.querySelectorAll('.cf-btn').forEach(b => b.classList.remove('cf-active'));
+        if (_cb) _cb();
+    }
+
+    return { init, setRows, toggle, filter, clearAll, _srch, _all, _apl, _clr };
+})();
+
+/* ─── FILTERS ────────────────────────────── */
+let moreClientActive = false;
+let yesterdayActive  = false;
+
+function getFilters() {
+    return {
+        search      : document.getElementById('searchInput').value.trim(),
+        sc          : document.getElementById('f-sc').value,
+        store       : document.getElementById('f-store').value,
+        response    : document.getElementById('f-response').value,
+        date_from   : document.getElementById('f-date-from').value,
+        date_to     : document.getElementById('f-date-to').value,
+        per_page    : document.getElementById('per-page').value,
+        spoc_status : moreClientActive ? 'More Client' : '',
+        yesterday   : yesterdayActive ? '1' : '',
+    };
+}
+function applyFilters() { currentPage = 1; loadData(); }
+function debounceSearch() {
+    clearTimeout(_searchTimer);
+    _searchTimer = setTimeout(applyFilters, 400);
+}
+function clearFilters() {
+    document.getElementById('searchInput').value = '';
+    ['f-sc','f-store','f-response'].forEach(id => document.getElementById(id).value = '');
+    ['f-date-from','f-date-to'].forEach(id => document.getElementById(id).value = '');
+    moreClientActive = false;
+    _updateMoreClientBtn();
+    yesterdayActive = false;
+    _updateYesterdayBtn();
+    applyFilters();
+}
+function toggleMoreClient() {
+    moreClientActive = !moreClientActive;
+    _updateMoreClientBtn();
+    applyFilters();
+}
+function _updateMoreClientBtn() {
+    const btn = document.getElementById('btnMoreClient');
+    if (moreClientActive) {
+        btn.style.background = 'linear-gradient(135deg,#8e2de2,#4a00e0)';
+        btn.style.color = 'white';
+    } else {
+        btn.style.background = '';
+        btn.style.color = '';
+    }
+}
+function setYesterday() {
+    yesterdayActive = !yesterdayActive;
+    _updateYesterdayBtn();
+    applyFilters();
+}
+
+function _updateYesterdayBtn() {
+    const btn = document.querySelector('[onclick="setYesterday()"]');
+    if (!btn) return;
+    btn.style.background = yesterdayActive ? 'linear-gradient(135deg,#f7971e,#ffd200)' : '';
+    btn.style.color       = yesterdayActive ? '#333' : '';
+}
+function changePage(dir) {
+    const pp = parseInt(document.getElementById('per-page').value);
+    const maxPage = Math.ceil(totalRows / pp) || 1;
+    currentPage = Math.max(1, Math.min(currentPage + dir, maxPage));
+    loadData();
+}
+
+/* ─── LOAD DATA ──────────────────────────── */
+function loadData() {
+    const f = getFilters();
+    const params = new URLSearchParams({
+        page: currentPage, per_page: f.per_page,
+        search: f.search, sc: f.sc, store: f.store,
+        response: f.response, date_from: f.date_from, date_to: f.date_to,
+        spoc_status: f.spoc_status, yesterday: f.yesterday,
+    });
+    const loader = document.getElementById('tableLoader');
+    loader.classList.add('show');
+
+    fetch('/asp-app/api/sc-leads/data?' + params)
+        .then(r => r.json())
+        .then(d => {
+            loader.classList.remove('show');
+            if (!d.success) { showToast(d.error || 'Error loading data', 'error'); return; }
+            totalRows = d.total;
+            dialerPageRows = d.rows;   // keep for auto-dialer navigation
+            renderTable(d.rows);
+            updatePagination(d);
+        })
+        .catch(e => { loader.classList.remove('show'); showToast('Network error: ' + e, 'error'); });
+}
+
+/* ═══════════════════════════════════════════
+   AUTO DIALER ENGINE
+═══════════════════════════════════════════ */
+function applyDialerUI() {
+    const btn   = document.getElementById('dialerToggleBtn');
+    const badge = document.getElementById('dialerBadge');
+    const label = document.getElementById('dialerBtnLabel');
+    if (!btn) return;
+    if (dialerEnabled) {
+        btn.className = 'btn-dialer on';
+        badge.className = 'dialer-badge on';
+        label.textContent = 'Auto Dialer: ON';
+    } else {
+        btn.className = 'btn-dialer off';
+        badge.className = 'dialer-badge';
+        label.textContent = 'Auto Dialer: OFF';
+    }
+}
+
+function toggleDialer() {
+    const newState = !dialerEnabled;
+    fetch('/asp-app/api/dialer/toggle', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ enabled: newState })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) {
+            dialerEnabled = d.enabled;
+            applyDialerUI();
+            showToast('Auto Dialer ' + (dialerEnabled ? 'ENABLED' : 'DISABLED'), dialerEnabled ? 'success' : 'warning');
+        } else {
+            showToast(d.error || 'Failed to toggle dialer', 'error');
+        }
+    })
+    .catch(() => showToast('Network error', 'error'));
+}
+
+/* Called from submitCallLog — find next lead in page and auto-dial */
+function dialerAdvance(justLoggedLeadId, rows) {
+    if (!dialerEnabled) return;
+    rows = rows || dialerPageRows;
+    const idx = rows.findIndex(r => String(r.id) === String(justLoggedLeadId));
+    const next = rows.slice(idx + 1).find(r => r.phone && r.phone.trim());
+    if (!next) {
+        showToast('Auto Dialer: No more leads with phone on this page', 'warning');
+        return;
+    }
+    dialerCurLeadId = next.id;
+    document.getElementById('dialerLeadName').textContent  = next.name  || '(No Name)';
+    document.getElementById('dialerLeadPhone').textContent = next.phone || '—';
+    document.getElementById('dialerOverlay').classList.add('show');
+
+    // Initiate phone call
+    const a = document.createElement('a');
+    a.href = 'tel:' + next.phone.trim();
+    a.click();
+
+    _dialerCountdown = 4;
+    clearInterval(_dialerTimer);
+    _dialerTimer = setInterval(() => {
+        _dialerCountdown--;
+        const el = document.getElementById('dialerCountdown');
+        if (el) el.textContent = `Opening call log in ${_dialerCountdown}s…`;
+        if (_dialerCountdown <= 0) {
+            clearInterval(_dialerTimer);
+            document.getElementById('dialerOverlay').classList.remove('show');
+            openCallLogDirect(next.id, next.name, next.phone, next.assigned_to_crm || '');
+        }
+    }, 1000);
+}
+
+function dialerSkip() {
+    clearInterval(_dialerTimer);
+    document.getElementById('dialerOverlay').classList.remove('show');
+    if (dialerCurLeadId) {
+        const row = dialerPageRows.find(r => String(r.id) === String(dialerCurLeadId));
+        if (row) openCallLogDirect(row.id, row.name, row.phone, row.assigned_to_crm || '');
+    }
+}
+
+/* ═══════════════════════════════════════════
+   SC CALL STATS PANEL
+═══════════════════════════════════════════ */
+let scStatsOpen = false;
+
+function toggleScStats() {
+    scStatsOpen = !scStatsOpen;
+    const panel   = document.getElementById('scStatsPanel');
+    const body    = document.getElementById('scStatsBody');
+    const chevron = document.getElementById('scStatsChevron');
+    if (scStatsOpen) {
+        panel.style.display = 'block';
+        body.classList.add('open');
+        chevron.className = 'fas fa-chevron-up';
+        loadScStats();
+    } else {
+        body.classList.remove('open');
+        chevron.className = 'fas fa-chevron-down';
+        setTimeout(() => { if (!scStatsOpen) panel.style.display = 'none'; }, 300);
+    }
+}
+
+function loadScStats() {
+    const store    = document.getElementById('scStatStore')?.value || '';
+    const dateFrom = document.getElementById('scStatFrom')?.value  || '';
+    const dateTo   = document.getElementById('scStatTo')?.value    || '';
+    const loading  = document.getElementById('scStatsLoading');
+    const table    = document.getElementById('scStatsTable');
+    if (loading) loading.style.display = 'block';
+    if (table)   table.style.display   = 'none';
+
+    const params = new URLSearchParams({ store, date_from: dateFrom, date_to: dateTo });
+    fetch('/asp-app/api/sc-call-stats?' + params)
+        .then(r => r.json())
+        .then(d => {
+            if (loading) loading.style.display = 'none';
+            if (!d.success) { showToast(d.error || 'Error loading SC stats', 'error'); return; }
+            renderScStats(d.rows);
+            if (table) table.style.display = 'table';
+        })
+        .catch(() => { if (loading) loading.style.display = 'none'; });
+}
+
+function renderScStats(rows) {
+    const tbody = document.getElementById('scStatsTbody');
+    const tfoot = document.getElementById('scStatsFoot');
+    if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="18" class="text-center text-muted py-3">No call data found</td></tr>';
+        tfoot.innerHTML = '';
+        return;
+    }
+    let tot = { assigned:0, calls:0, conn:0, int:0, cb:0, nc:0, ni:0, vm:0, dur:0, visits:0, purchases:0, revenue:0 };
+    tbody.innerHTML = rows.map(r => {
+        const assigned  = +r.total_assigned || 0;
+        const calls     = +r.total_calls    || 0;
+        const visits    = +r.visits         || 0;
+        const purchases = +r.purchases      || 0;
+        const revenue   = +r.revenue        || 0;
+        const connRate  = calls     ? Math.round(+r.connected / calls * 100) : 0;
+        const visitPct  = calls ? (visits    / calls * 100).toFixed(1) : '0.0';
+        const purchPct  = calls ? (purchases / calls * 100).toFixed(1) : '0.0';
+        const aov       = purchases ? Math.round(revenue / purchases) : 0;
+        const durMin    = Math.round(+r.total_duration || 0);
+        tot.assigned += assigned; tot.calls += calls;
+        tot.conn  += +r.connected||0;  tot.int  += +r.interested||0;
+        tot.cb    += +r.callback||0;   tot.nc   += +r.not_connected||0;
+        tot.ni    += +r.not_interested||0; tot.vm += +r.voicemail||0;
+        tot.dur   += durMin;
+        tot.visits += visits; tot.purchases += purchases; tot.revenue += revenue;
+        return `<tr>
+            <td>${escHtml(r.sc_name || '—')}</td>
+            <td><strong>${assigned}</strong></td>
+            <td>${calls}</td>
+            <td><span class="stat-pill pill-conn">${r.connected||0}</span></td>
+            <td><span class="stat-pill pill-int">${r.interested||0}</span></td>
+            <td><span class="stat-pill pill-cb">${r.callback||0}</span></td>
+            <td><span class="stat-pill pill-nc">${r.not_connected||0}</span></td>
+            <td><span class="stat-pill pill-ni">${r.not_interested||0}</span></td>
+            <td><span class="stat-pill pill-vm">${r.voicemail||0}</span></td>
+            <td>${r.avg_duration || '0'} min</td>
+            <td>${durMin} min</td>
+            <td><strong>${connRate}%</strong></td>
+            <td>${visits}</td>
+            <td>${visitPct}%</td>
+            <td>${purchases}</td>
+            <td>${purchPct}%</td>
+            <td>₹${revenue.toLocaleString('en-IN')}</td>
+            <td>₹${aov.toLocaleString('en-IN')}</td>
+        </tr>`;
+    }).join('');
+    const totRate    = tot.calls     ? Math.round((tot.conn + tot.int) / tot.calls * 100) : 0;
+    const totVisitPct = tot.calls ? (tot.visits    / tot.calls * 100).toFixed(1) : '0.0';
+    const totPurchPct = tot.calls ? (tot.purchases / tot.calls * 100).toFixed(1) : '0.0';
+    const totAov      = tot.purchases ? Math.round(tot.revenue / tot.purchases) : 0;
+    tfoot.innerHTML = `<tr>
+        <td>TOTAL</td>
+        <td>${tot.assigned}</td>
+        <td>${tot.calls}</td>
+        <td>${tot.conn}</td>
+        <td>${tot.int}</td>
+        <td>${tot.cb}</td>
+        <td>${tot.nc}</td>
+        <td>${tot.ni}</td>
+        <td>${tot.vm}</td>
+        <td>—</td>
+        <td>${tot.dur} min</td>
+        <td>${totRate}%</td>
+        <td>${tot.visits}</td>
+        <td>${totVisitPct}%</td>
+        <td>${tot.purchases}</td>
+        <td>${totPurchPct}%</td>
+        <td>₹${tot.revenue.toLocaleString('en-IN')}</td>
+        <td>₹${totAov.toLocaleString('en-IN')}</td>
+    </tr>`;
+}
+
+/* ─── 30-DAY BADGE ───────────────────────── */
+function daysBetween(d1, d2) {
+    if (!d1 || !d2) return null;
+    return Math.round((new Date(d2) - new Date(d1)) / 86400000);
+}
+function thirtyDayBadge(row) {
+    if (!row.connected_at || !row.calling_date) return '<span style="color:#bbb;font-size:0.72rem;">—</span>';
+    if (row.purchase_made === 'Y' && row.purchase_date) {
+        const days = daysBetween(row.calling_date, row.purchase_date);
+        if (days !== null && days <= 30)
+            return `<span class="badge-30d-win">✔ ${days}d (≤30d)</span>`;
+        return `<span class="badge-30d-exp">✘ ${days ?? '?'}d (>30d)</span>`;
+    }
+    const today   = new Date().toISOString().split('T')[0];
+    const elapsed = daysBetween(row.calling_date, today);
+    if (elapsed !== null) {
+        const rem = 30 - elapsed;
+        if (rem > 0) return `<span class="badge-30d">${rem}d left</span>`;
+        return `<span class="badge-30d-exp">Window expired</span>`;
+    }
+    return '<span style="color:#bbb;font-size:0.72rem;">—</span>';
+}
+
+/* ─── RENDER TABLE ───────────────────────── */
+let _lastRows = [];
+function renderTable(rows) {
+    _lastRows = rows;
+    ColFilter.setRows(rows);
+    rows = ColFilter.filter(rows);
+    const tbody = document.getElementById('sc-tbody');
+    if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="19" style="text-align:center;padding:2.5rem;color:#6c757d;font-size:0.9rem;"><i class="fas fa-search me-2"></i>No records found</td></tr>';
+        return;
+    }
+
+    const pp   = parseInt(document.getElementById('per-page').value);
+    const base = (currentPage - 1) * pp;
+
+    const _html = rows.map((r, i) => {
+        let rowCls = '';
+        if (r.purchase_made === 'Y') rowCls = 'row-purchased';
+        else if (r.connected_at)      rowCls = 'row-connected';
+        else if (r.response_summary === 'Interested') rowCls = 'row-interested';
+
+        // Badges
+        const respCls    = r.response_summary === 'Interested'     ? 'interested'
+                         : r.response_summary === 'Not Interested' ? 'not-interested' : 'other';
+        const respBadge  = r.response_summary
+            ? `<span class="badge-resp ${respCls}">${escHtml(r.response_summary)}</span>`
+            : '<span style="color:#bbb;">—</span>';
+        const chBadge = r.channel ? `<span class="badge-ch">${escHtml(r.channel)}</span>` : '<span style="color:#bbb;">—</span>';
+
+        return `<tr class="${rowCls}" data-id="${r.id}" data-row='${JSON.stringify(r).replace(/'/g,"&#39;")}'>
+            <td style="white-space:nowrap;text-align:center;">
+                <button class="row-action view"  onclick="openDetail(this)"  title="View Details"><i class="fas fa-eye"></i></button>
+                <button class="row-action call"  onclick="openCallLog(this)" title="Log a Call"><i class="fas fa-phone-alt"></i></button>
+                <button class="row-action hist"  onclick="openHistory(this)" title="Call History"><i class="fas fa-history"></i></button>
+            </td>
+            <td class="sticky-col sticky-1" style="color:#6c757d;font-size:0.72rem;">${base + i + 1}</td>
+            <td>${escHtml(r.lead_date ?? '—')}</td>
+            <td>${escHtml(r.leads_owner ?? '—')}</td>
+            <td>${escHtml(r.lead_source ?? '—')}</td>
+            <td>${escHtml(r.store ?? '—')}</td>
+            <td class="sticky-col sticky-2" style="font-weight:600;">${escHtml(r.name ?? '—')}</td>
+            <td class="sticky-col sticky-3">${r.phone ? `
+                <span style="font-family:monospace;">${escHtml(r.phone)}</span>
+                <a href="tel:${escHtml(r.phone)}"
+                   onclick="scheduleCallLog(event,'${r.id}',${JSON.stringify(r.name||'')},${JSON.stringify(r.phone||'')},${JSON.stringify(r.assigned_to_crm||'')})"
+                   style="color:#11998e;margin-left:5px;font-size:0.8rem;" title="Call & auto-open log">
+                    <i class="fas fa-phone-alt"></i>
+                </a>` : '—'}</td>
+            <td style="font-weight:600;color:#667eea;">${escHtml(r.assigned_to_crm ?? '—')}</td>
+            <td data-editable data-field="assign_date">${escHtml(r.assign_date ?? '—')}</td>
+            <td data-editable data-field="channel">${chBadge}</td>
+            <td data-editable data-field="calling_date">${escHtml(r.calling_date ?? '—')}</td>
+            <td data-editable data-field="response_summary">${respBadge}</td>
+            <td data-editable data-field="connected_at">${escHtml(r.connected_at ?? '—')}</td>
+            <td data-editable data-field="appointment_date">${escHtml(r.appointment_date ?? '—')}</td>
+            <td data-editable data-field="remarks" class="text-cell">${escHtml(r.remarks ?? '—')}</td>
+            <td>${thirtyDayBadge(r)}</td>
+            <td>${r.spoc_status ? `<span style="font-size:0.75rem;padding:2px 7px;border-radius:8px;background:#e8d5f5;color:#8e2de2;">${escHtml(r.spoc_status)}</span>` : '<span style="color:#bbb;">—</span>'}</td>
+        </tr>`;
+    }).join('');
+
+    tbody.innerHTML = _html;
+    gsRestoreSelection();
+}
+
+/* ─── PAGINATION ──────────────────────────── */
+function updatePagination(d) {
+    const pp   = parseInt(d.per_page);
+    const from = (d.page - 1) * pp + 1;
+    const to   = Math.min(d.page * pp, d.total);
+    document.getElementById('tblInfo').textContent = `Showing ${from}–${to} of ${d.total.toLocaleString()} leads`;
+    document.getElementById('pg-info').textContent = `Page ${d.page} of ${Math.ceil(d.total / pp) || 1}`;
+    document.getElementById('pg-num').textContent  = d.page;
+    document.getElementById('btn-prev').disabled   = !d.has_prev;
+    document.getElementById('btn-next').disabled   = !d.has_next;
+}
+
+/* ─── GOOGLE SHEETS ENGINE ───────────────── */
+let gsSelected = null;
+let gsSelState = null;
+let gsEditing  = false;
+
+function gsSelect(td) {
+    if (gsEditing && gsSelected !== td) return;
+    if (gsSelected) {
+        gsSelected.classList.remove('cell-selected');
+        gsSelected.closest('tr')?.classList.remove('row-gs-active');
+    }
+    gsSelected = td;
+    gsSelState = td ? { id: td.closest('tr')?.dataset.id, field: td.dataset.field } : null;
+    if (td) {
+        td.classList.add('cell-selected');
+        td.closest('tr')?.classList.add('row-gs-active');
+        td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+}
+
+function gsClearSelection() {
+    if (gsSelected) {
+        gsSelected.classList.remove('cell-selected');
+        gsSelected.closest('tr')?.classList.remove('row-gs-active');
+    }
+    gsSelected = null;
+    gsSelState = null;
+}
+
+function gsRestoreSelection() {
+    if (!gsSelState || gsEditing) return;
+    const tr = document.querySelector(`tr[data-id="${gsSelState.id}"]`);
+    if (!tr) return;
+    const td = tr.querySelector(`td[data-field="${gsSelState.field}"]`);
+    if (td && 'editable' in td.dataset) {
+        gsSelected = td;
+        td.classList.add('cell-selected');
+        tr.classList.add('row-gs-active');
+    }
+}
+
+function gsNavigate(dir) {
+    if (!gsSelected) return;
+    const tr    = gsSelected.closest('tr');
+    const tbody = tr?.closest('tbody');
+    if (!tbody) return;
+    const rows = Array.from(tbody.rows);
+    const rIdx = rows.indexOf(tr);
+    const cIdx = gsSelected.cellIndex;
+    let target = null;
+
+    if (dir === 'down') {
+        for (let r = rIdx + 1; r < rows.length; r++) {
+            const c = rows[r].cells[cIdx];
+            if (c && 'editable' in c.dataset) { target = c; break; }
+        }
+    } else if (dir === 'up') {
+        for (let r = rIdx - 1; r >= 0; r--) {
+            const c = rows[r].cells[cIdx];
+            if (c && 'editable' in c.dataset) { target = c; break; }
+        }
+    } else if (dir === 'right') {
+        const cells = Array.from(tr.cells);
+        for (let i = cIdx + 1; i < cells.length; i++) {
+            if ('editable' in cells[i].dataset) { target = cells[i]; break; }
+        }
+        if (!target && rows[rIdx + 1]) {
+            const nx = Array.from(rows[rIdx + 1].cells).find(c => 'editable' in c.dataset);
+            if (nx) target = nx;
+        }
+    } else if (dir === 'left') {
+        const cells = Array.from(tr.cells);
+        for (let i = cIdx - 1; i >= 0; i--) {
+            if ('editable' in cells[i].dataset) { target = cells[i]; break; }
+        }
+        if (!target && rows[rIdx - 1]) {
+            const pc = Array.from(rows[rIdx - 1].cells).filter(c => 'editable' in c.dataset);
+            if (pc.length) target = pc[pc.length - 1];
+        }
+    }
+    if (target) gsSelect(target);
+}
+
+function gsMiniToast(msg) {
+    const t = document.createElement('div');
+    t.className = 'gs-toast-mini';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1800);
+}
+
+// Global keyboard handler
+document.addEventListener('keydown', e => {
+    if (document.querySelector('.modal.show')) return;
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA') && !gsEditing) return;
+    if (gsEditing) return;
+    if (!gsSelected) return;
+
+    switch (e.key) {
+        case 'ArrowUp':    e.preventDefault(); gsNavigate('up');    break;
+        case 'ArrowDown':  e.preventDefault(); gsNavigate('down');  break;
+        case 'ArrowLeft':  e.preventDefault(); gsNavigate('left');  break;
+        case 'ArrowRight': e.preventDefault(); gsNavigate('right'); break;
+        case 'Tab':
+            e.preventDefault();
+            e.shiftKey ? gsNavigate('left') : gsNavigate('right');
+            break;
+        case 'Enter': case 'F2':
+            e.preventDefault();
+            startEdit(gsSelected);
+            break;
+        case 'Escape':
+            e.preventDefault();
+            gsClearSelection();
+            break;
+        case 'Delete': case 'Backspace':
+            if (gsSelected) {
+                e.preventDefault();
+                const rowId = gsSelected.closest('tr')?.dataset.id;
+                const field = gsSelected.dataset.field;
+                if (rowId && field) {
+                    fetch('/asp-app/api/sc-leads/save', {
+                        method:'POST', headers:{'Content-Type':'application/json'},
+                        body: JSON.stringify({id: rowId, field, value: ''})
+                    }).then(() => { gsSelected.innerHTML = ''; });
+                }
+            }
+            break;
+        default:
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+                const txt = gsSelected.innerText.trim();
+                navigator.clipboard?.writeText(txt).catch(() => {});
+                gsSelected.classList.add('gs-copy-flash');
+                setTimeout(() => gsSelected?.classList.remove('gs-copy-flash'), 350);
+                gsMiniToast('Copied!');
+                break;
+            }
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                startEdit(gsSelected, e.key);
+            }
+    }
+});
+
+/* ─── INLINE EDITING ─────────────────────── */
+const DATE_FIELDS   = new Set(['assign_date','calling_date','appointment_date','purchase_date']);
+const YN_FIELDS     = new Set(['visit_done','purchase_made']);
+const CHANNEL_OPTS  = ['','Call','WhatsApp','Email','In-Store Visit'];
+const RESP_OPTS     = ['','Interested','Not Interested','Callback','Voicemail','Connected','Not Connected'];
+
+function startEdit(td, initialChar = '') {
+    if (!td || td.classList.contains('editing')) return;
+    if (!('editable' in td.dataset)) return;
+    const field  = td.dataset.field;
+    const rowId  = td.closest('tr').dataset.id;
+    const oldHtml= td.innerHTML;
+    const rawVal = td.textContent.trim().replace('₹','').replace(/,/g,'');
+    gsEditing = true;
+    gsSelect(td);
+    let input;
+
+    if (YN_FIELDS.has(field)) {
+        input = document.createElement('select');
+        ['','Y','N'].forEach(v => {
+            const o = document.createElement('option');
+            o.value = v; o.textContent = v || '—';
+            if (rawVal === v) o.selected = true;
+            input.appendChild(o);
+        });
+    } else if (field === 'channel') {
+        input = document.createElement('select');
+        CHANNEL_OPTS.forEach(v => {
+            const o = document.createElement('option');
+            o.value = v; o.textContent = v || '—';
+            if (rawVal === v || (rawVal === '—' && v === '')) o.selected = true;
+            input.appendChild(o);
+        });
+    } else if (field === 'response_summary') {
+        input = document.createElement('select');
+        RESP_OPTS.forEach(v => {
+            const o = document.createElement('option');
+            o.value = v; o.textContent = v || '—';
+            if (rawVal === v) o.selected = true;
+            input.appendChild(o);
+        });
+    } else if (DATE_FIELDS.has(field)) {
+        input = document.createElement('input');
+        input.type  = 'date';
+        input.value = (rawVal && rawVal !== '—') ? rawVal : '';
+    } else {
+        input = document.createElement('input');
+        input.type  = 'text';
+        input.value = initialChar || ((rawVal !== '—') ? rawVal : '');
+        input.style.minWidth = '90px';
+    }
+
+    td.classList.add('editing');
+    td.innerHTML = '';
+    td.appendChild(input);
+    input.focus();
+    if (input.tagName === 'INPUT' && input.type === 'text' && !initialChar) input.select();
+    if (input.tagName === 'INPUT' && initialChar) input.setSelectionRange(input.value.length, input.value.length);
+
+    let _committed = false;
+    let _navDir    = null;
+
+    function commitSave() {
+        if (_committed) return;
+        _committed = true;
+        input.removeEventListener('blur', commitSave);
+        const val = input.value.trim();
+        td.classList.remove('editing');
+        td.innerHTML = val;
+        gsEditing = false;
+
+        fetch('/asp-app/api/sc-leads/save', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id: rowId, field, value: val})
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (!d.success) { showToast(d.error || 'Save failed', 'error'); td.innerHTML = oldHtml; }
+            else { loadData(); }
+        })
+        .catch(() => { td.innerHTML = oldHtml; showToast('Network error', 'error'); });
+
+        const dir = _navDir; _navDir = null;
+        if (dir) gsNavigate(dir); else gsSelect(td);
+    }
+
+    function cancelSave() {
+        if (_committed) return;
+        _committed = true;
+        input.removeEventListener('blur', commitSave);
+        td.classList.remove('editing');
+        td.innerHTML = oldHtml;
+        gsEditing = false;
+        gsSelect(td);
+    }
+
+    input.addEventListener('blur', commitSave);
+    input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            e.preventDefault(); _navDir = 'down'; input.blur();
+        } else if (e.key === 'Tab') {
+            e.preventDefault(); _navDir = e.shiftKey ? 'left' : 'right'; input.blur();
+        } else if (e.key === 'Escape') {
+            e.preventDefault(); cancelSave();
+        }
+    });
+}
+
+function reAttachEdit(td) { /* no-op — delegation handles it */ }
+
+/* ─── DETAIL MODAL ────────────────────────── */
+function openDetail(btn) {
+    const tr  = btn.closest('tr');
+    const row = JSON.parse(tr.dataset.row.replace(/&#39;/g,"'"));
+    const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+
+    document.getElementById('dmTitle').textContent = row.name || 'Lead Details';
+    document.getElementById('dmEditLink').href = '/asp-app';
+
+    // Status pills
+    const pills = [];
+    if (row.purchase_made === 'Y') pills.push('<span class="badge bg-success me-1"><i class="fas fa-check me-1"></i>Purchased</span>');
+    if (row.visit_done    === 'Y') pills.push('<span class="badge bg-primary me-1"><i class="fas fa-store me-1"></i>Visited Store</span>');
+    if (row.connected_at)          pills.push('<span class="badge bg-info me-1"><i class="fas fa-phone me-1"></i>Connected</span>');
+    if (row.response_summary === 'Interested') pills.push('<span class="badge" style="background:#d4edda;color:#155724;"><i class="fas fa-thumbs-up me-1"></i>Interested</span>');
+    document.getElementById('dmStatusPills').innerHTML = pills.join('') || '<span class="text-muted" style="font-size:0.8rem;">No status flags</span>';
+
+    // Detail grid
+    const val = (v, cls='') => v ? `<span class="${cls}">${escHtml(v)}</span>` : '<span style="color:#bbb;">—</span>';
+    document.getElementById('dmGrid').innerHTML = `
+        <div class="section-title"><i class="fas fa-info-circle me-1"></i>Lead Information</div>
+        <div class="detail-group"><div class="detail-label">Lead Date</div><div class="detail-value">${val(row.lead_date)}</div></div>
+        <div class="detail-group"><div class="detail-label">Leads Owner</div><div class="detail-value">${val(row.leads_owner)}</div></div>
+        <div class="detail-group"><div class="detail-label">Lead Source</div><div class="detail-value">${val(row.lead_source)}</div></div>
+        <div class="detail-group"><div class="detail-label">Store</div><div class="detail-value">${val(row.store)}</div></div>
+
+        <div class="section-title"><i class="fas fa-user me-1"></i>Customer Contact</div>
+        <div class="detail-group"><div class="detail-label">Name</div><div class="detail-value highlight">${val(row.name)}</div></div>
+        <div class="detail-group"><div class="detail-label">Phone</div><div class="detail-value" style="font-family:monospace;">${val(row.phone)}</div></div>
+
+        <div class="section-title"><i class="fas fa-user-tie me-1"></i>SC Assignment</div>
+        <div class="detail-group"><div class="detail-label">Assigned To CRM</div><div class="detail-value highlight">${val(row.assigned_to_crm)}</div></div>
+        <div class="detail-group"><div class="detail-label">Assign Date</div><div class="detail-value">${val(row.assign_date)}</div></div>
+
+        <div class="section-title"><i class="fas fa-phone-alt me-1"></i>Call Details</div>
+        <div class="detail-group"><div class="detail-label">Channel</div><div class="detail-value">${val(row.channel)}</div></div>
+        <div class="detail-group"><div class="detail-label">Calling Date</div><div class="detail-value">${val(row.calling_date)}</div></div>
+        <div class="detail-group"><div class="detail-label">Response Summary</div><div class="detail-value">${val(row.response_summary)}</div></div>
+        <div class="detail-group"><div class="detail-label">Connected At</div><div class="detail-value">${val(row.connected_at)}</div></div>
+
+        <div class="section-title"><i class="fas fa-calendar me-1"></i>Follow-up</div>
+        <div class="detail-group"><div class="detail-label">Appointment Date</div><div class="detail-value">${val(row.appointment_date)}</div></div>
+        <div class="detail-group"><div class="detail-label">Visit Done</div><div class="detail-value">${row.visit_done === 'Y' ? '<span class="badge-yn yes">Y</span>' : row.visit_done === 'N' ? '<span class="badge-yn no">N</span>' : '—'}</div></div>
+        <div class="detail-group full-width"><div class="detail-label">Remarks</div><div class="detail-value">${val(row.remarks)}</div></div>
+
+        <div class="section-title"><i class="fas fa-shopping-bag me-1"></i>Purchase</div>
+        <div class="detail-group"><div class="detail-label">Purchase Made</div><div class="detail-value">${row.purchase_made === 'Y' ? '<span class="badge-yn yes">Y</span>' : row.purchase_made === 'N' ? '<span class="badge-yn no">N</span>' : '—'}</div></div>
+        <div class="detail-group"><div class="detail-label">Bill Value</div><div class="detail-value highlight">${row.bill_value ? '₹' + parseFloat(row.bill_value).toLocaleString('en-IN') : '—'}</div></div>
+        <div class="detail-group"><div class="detail-label">Purchase Date</div><div class="detail-value">${val(row.purchase_date)}</div></div>
+        <div class="detail-group"><div class="detail-label">30-Day Attribution</div><div class="detail-value">${thirtyDayBadge(row)}</div></div>
+    `;
+
+    // Load call history
+    document.getElementById('dmCallHistory').innerHTML = '<div style="color:#6c757d;font-size:0.82rem;text-align:center;padding:1rem;"><i class="fas fa-spinner fa-spin me-1"></i>Loading…</div>';
+    fetch(`/asp-app/api/call-logs/${tr.dataset.id}`)
+        .then(r => r.json())
+        .then(d => {
+            if (!d.success || !d.logs.length) {
+                document.getElementById('dmCallHistory').innerHTML = '<div style="color:#aaa;font-size:0.8rem;text-align:center;padding:0.75rem;">No call logs recorded for this lead.</div>';
+                return;
+            }
+            const TYPE_CLS = {'Call':'type-call','WhatsApp':'type-wa','Email':'type-email','In-Store Visit':'type-visit'};
+            const OUT_CLS  = {'Connected':'outcome-connected','Interested':'outcome-interested','Callback':'outcome-callback',
+                              'Not Connected':'outcome-notconn','Not Interested':'outcome-notint','Voicemail':'outcome-voicemail'};
+            document.getElementById('dmCallHistory').innerHTML = d.logs.map(l => `
+                <div class="call-log-entry">
+                    <div class="cl-header">
+                        <span class="cl-sc"><i class="fas fa-user-tie me-1" style="color:#667eea;"></i>${escHtml(l.sc_name)}</span>
+                        <span class="cl-date">${escHtml(l.call_date)}</span>
+                    </div>
+                    <div class="cl-meta">
+                        ${l.call_type ? `<span class="cl-badge ${TYPE_CLS[l.call_type]||''}"><i class="fas fa-phone fa-xs me-1"></i>${escHtml(l.call_type)}</span>` : ''}
+                        ${l.outcome   ? `<span class="cl-badge ${OUT_CLS[l.outcome]||''}">${escHtml(l.outcome)}</span>` : ''}
+                        ${l.talk_duration_minutes ? `<span class="cl-badge duration"><i class="fas fa-clock fa-xs me-1"></i>${l.talk_duration_minutes}min</span>` : ''}
+                    </div>
+                    ${l.notes ? `<div style="margin-top:0.3rem;font-size:0.77rem;color:#555;">${escHtml(l.notes)}</div>` : ''}
+                </div>
+            `).join('');
+        })
+        .catch(() => {
+            document.getElementById('dmCallHistory').innerHTML = '<div style="color:#dc3545;font-size:0.8rem;text-align:center;padding:.75rem;">Failed to load call history.</div>';
+        });
+
+    modal.show();
+}
+
+/* ─── SYNC PURCHASE ──────────────────────── */
+function syncPurchase() {
+    if (!confirm('Check O2D database for purchases within 30 days of connected calls?\n\nThis will auto-update Purchase Made, Amount and Purchase Date.')) return;
+    const btn = document.querySelector('.btn-sync');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>Syncing…';
+
+    fetch('/asp-app/api/sc-leads/sync-purchase', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({})
+    })
+    .then(r => r.json())
+    .then(d => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sync-alt"></i>Sync O2D Purchase';
+        if (d.success) { showToast(`Checked ${d.checked} leads — ${d.updated} purchases updated`, 'success'); loadData(); }
+        else showToast(d.error || 'Sync failed', 'error');
+    })
+    .catch(e => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sync-alt"></i>Sync O2D Purchase';
+        showToast('Network error: ' + e, 'error');
+    });
+}
+
+/* ─── EXPORT CSV ─────────────────────────── */
+function exportCSV() {
+    const f = getFilters();
+    const params = new URLSearchParams({
+        search: f.search, sc: f.sc, store: f.store,
+        response: f.response, date_from: f.date_from, date_to: f.date_to,
+    });
+    window.location.href = '/asp-app/api/sc-leads/export?' + params;
+}
+
+/* ─── CALL LOG MODAL ─────────────────────── */
+
+/* Called from the phone ☎ icon — starts the call AND opens modal after short delay */
+let _autoCallTimer = null;
+function scheduleCallLog(event, leadId, name, phone, assignedSC) {
+    // Let the tel: link fire (initiates the actual call)
+    clearTimeout(_autoCallTimer);
+    _autoCallTimer = setTimeout(() => {
+        openCallLogDirect(leadId, name, phone, assignedSC);
+    }, 1200); // 1.2s — enough time for the dialer to open
+}
+
+/* Open log modal directly without a button context */
+function openCallLogDirect(leadId, name, phone, assignedSC) {
+    document.getElementById('cl_lead_id').value              = leadId;
+    document.getElementById('cl_client_display').textContent = name || '(No Name)';
+    document.getElementById('cl_phone_display').textContent  = phone || '—';
+    document.getElementById('cl_call_date').value            = new Date().toISOString().slice(0,10);
+    document.getElementById('cl_duration').value             = '';
+    document.getElementById('cl_notes').value                = '';
+    document.getElementById('cl_outcome').value              = '';
+    document.getElementById('cl_call_type').value            = 'Call';
+    document.querySelectorAll('.outcome-btn').forEach(b => b.style.borderColor = 'transparent');
+    document.getElementById('cl_sc_name').innerHTML =
+        '<option value="">— Select SC —</option>' +
+        SC_LIST.map(s => `<option value="${escHtml(s)}"${s === assignedSC ? ' selected' : ''}>${escHtml(s)}</option>`).join('');
+    _callLogModal.show();
+}
+
+/* Called from the row action ☎ button */
+function openCallLog(btn) {
+    const tr  = btn.closest('tr');
+    const row = JSON.parse(tr.dataset.row.replace(/&#39;/g, "'"));
+    dialerCurLeadId = tr.dataset.id;
+    openCallLogDirect(tr.dataset.id, row.name, row.phone, row.assigned_to_crm || '');
+}
+
+function submitCallLog() {
+    const leadId  = document.getElementById('cl_lead_id').value;
+    const scName  = document.getElementById('cl_sc_name').value.trim();
+    const outcome = document.getElementById('cl_outcome').value;
+    if (!scName)  { showToast('Please select an SC', 'warning'); return; }
+    if (!outcome) { showToast('Please select an outcome', 'warning'); return; }
+
+    const btn = document.getElementById('clSaveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…';
+
+    fetch('/asp-app/api/call-logs/add', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            lead_id              : parseInt(leadId),
+            sc_name              : scName,
+            client_name          : document.getElementById('cl_client_display').textContent,
+            client_phone         : document.getElementById('cl_phone_display').textContent,
+            call_type            : document.getElementById('cl_call_type').value,
+            call_date            : document.getElementById('cl_call_date').value,
+            talk_duration_minutes: parseFloat(document.getElementById('cl_duration').value) || 0,
+            outcome              : outcome,
+            notes                : document.getElementById('cl_notes').value.trim(),
+        })
+    })
+    .then(r => r.json())
+    .then(d => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save me-1"></i>Save Call Log';
+        if (d.success) {
+            showToast('Call logged!', 'success');
+            _callLogModal.hide();
+            const snapshotRows = dialerPageRows.slice(); // capture before loadData updates them
+            const justLogged   = leadId;
+            loadData();   // auto-refresh table
+            if (dialerEnabled) {
+                dialerAdvance(justLogged, snapshotRows);
+            }
+        } else showToast('Error: ' + (d.error || 'Save failed'), 'error');
+    })
+    .catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save me-1"></i>Save Call Log';
+        showToast('Network error', 'error');
+    });
+}
+
+/* ─── CALL HISTORY MODAL ─────────────────── */
+function openHistory(btn) {
+    const tr  = btn.closest('tr');
+    const row = JSON.parse(tr.dataset.row.replace(/&#39;/g, "'"));
+    document.getElementById('chClientName').textContent = row.name || `Lead #${tr.dataset.id}`;
+    document.getElementById('callHistoryBody').innerHTML =
+        '<div class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Loading…</div>';
+    _callHistModal.show();
+
+    fetch(`/asp-app/api/call-logs/${tr.dataset.id}`)
+        .then(r => r.json())
+        .then(d => {
+            if (!d.success) {
+                document.getElementById('callHistoryBody').innerHTML =
+                    `<div class="text-danger p-3">Error: ${escHtml(d.error)}</div>`;
+                return;
+            }
+            if (!d.logs.length) {
+                document.getElementById('callHistoryBody').innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-phone-slash fa-3x mb-3 d-block opacity-25"></i>
+                        No call logs yet for this lead.<br>
+                        <small>Click <i class="fas fa-phone-alt text-success"></i> on the row to log one.</small>
+                    </div>`;
+                return;
+            }
+            const TYPE_CLS = {'Call':'type-call','WhatsApp':'type-wa','Email':'type-email','In-Store Visit':'type-visit'};
+            const OUT_CLS  = {'Connected':'outcome-connected','Interested':'outcome-interested','Callback':'outcome-callback',
+                              'Not Connected':'outcome-notconn','Not Interested':'outcome-notint','Voicemail':'outcome-voicemail'};
+            const totalMin   = d.logs.reduce((s,l) => s + (parseFloat(l.talk_duration_minutes)||0), 0);
+            const totalCalls = d.logs.length;
+            let html = `<div class="d-flex gap-3 mb-3 p-3 rounded" style="background:#f8f9ff;font-size:0.82rem;">
+                <span><strong>${totalCalls}</strong> call${totalCalls!==1?'s':''}</span>
+                <span>•</span>
+                <span><strong>${totalMin.toFixed(1)}</strong> min total talk time</span>
+            </div>`;
+            html += d.logs.map(l => `
+                <div class="call-log-entry">
+                    <div class="cl-header">
+                        <span class="cl-sc"><i class="fas fa-user-tie me-1 text-muted"></i>${escHtml(l.sc_name)}</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="cl-date">${escHtml(l.call_date||'')} &nbsp; ${escHtml(l.created_at||'')}</span>
+                            <button class="btn btn-sm p-0" style="border:none;background:none;color:#dc3545;font-size:0.7rem;"
+                                    onclick="deleteCallLog(${l.id}, this.closest('.call-log-entry'))" title="Delete">
+                                <i class="fas fa-times-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="cl-meta">
+                        ${l.call_type ? `<span class="cl-badge ${TYPE_CLS[l.call_type]||'type-call'}">${escHtml(l.call_type)}</span>` : ''}
+                        ${l.outcome   ? `<span class="cl-badge ${OUT_CLS[l.outcome]||''}">${escHtml(l.outcome)}</span>` : ''}
+                        ${l.talk_duration_minutes>0 ? `<span class="cl-badge duration"><i class="fas fa-clock me-1"></i>${l.talk_duration_minutes}m</span>` : ''}
+                    </div>
+                    ${l.notes ? `<div class="mt-1 text-muted" style="font-size:0.75rem;">${escHtml(l.notes)}</div>` : ''}
+                </div>`).join('');
+            document.getElementById('callHistoryBody').innerHTML = html;
+        })
+        .catch(() => {
+            document.getElementById('callHistoryBody').innerHTML =
+                '<div class="text-danger p-3">Network error loading call logs.</div>';
+        });
+}
+
+function deleteCallLog(logId, entryEl) {
+    if (!confirm('Delete this call log?')) return;
+    fetch('/asp-app/api/call-logs/delete', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id: logId})
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) { entryEl.remove(); showToast('Deleted', 'success'); }
+        else showToast('Delete failed: ' + d.error, 'error');
+    });
+}
+
+/* ─── INIT ───────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+    _callLogModal  = new bootstrap.Modal(document.getElementById('callLogModal'));
+    _callHistModal = new bootstrap.Modal(document.getElementById('callHistoryModal'));
+
+    // Outcome button selection
+    document.querySelectorAll('.outcome-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.outcome-btn').forEach(b => b.style.borderColor = 'transparent');
+            btn.style.borderColor = '#374151';
+            document.getElementById('cl_outcome').value = btn.dataset.val;
+        });
+    });
+
+    ColFilter.init(() => renderTable(_lastRows));
+    applyDialerUI();
+    loadData();
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') applyFilters();
+    });
+
+    // ── Google Sheets event delegation ──────────────────
+    const tbody = document.getElementById('sc-tbody');
+    if (tbody) {
+        tbody.addEventListener('click', e => {
+            if (gsEditing) return;
+            const td = e.target.closest('td[data-editable]');
+            if (td) gsSelect(td);
+            else if (!e.target.closest('button')) gsClearSelection();
+        });
+        tbody.addEventListener('dblclick', e => {
+            const td = e.target.closest('td[data-editable]');
+            if (td) startEdit(td);
+        });
+    }
+    document.addEventListener('click', e => {
+        if (tbody && !tbody.contains(e.target) && !gsEditing) gsClearSelection();
+    }, true);
+});
+</script>
+
+<!-- ═══════════════════════ LOG CALL MODAL ═══════════════════════ -->
+<div class="modal fade" id="callLogModal" tabindex="-1">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background:linear-gradient(135deg,#11998e,#38ef7d);color:white;">
+                <h6 class="modal-title"><i class="fas fa-phone-alt me-2"></i>Log a Call / Interaction</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="cl_lead_id">
+                <div class="row g-2">
+                    <div class="col-12">
+                        <div class="d-flex gap-2 align-items-center p-2 rounded" style="background:#f8f9ff;border:1px solid #e9ecef;">
+                            <i class="fas fa-user-circle text-primary fa-lg"></i>
+                            <div>
+                                <div id="cl_client_display" class="fw-bold" style="font-size:0.9rem;"></div>
+                                <div id="cl_phone_display"  class="text-muted" style="font-size:0.78rem;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label-sm">SC / CRM Agent *</label>
+                        <select class="form-select form-select-sm" id="cl_sc_name"></select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label-sm">Call Date *</label>
+                        <input type="date" class="form-control form-control-sm" id="cl_call_date">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label-sm">Channel</label>
+                        <select class="form-select form-select-sm" id="cl_call_type">
+                            <option value="Call">📞 Call</option>
+                            <option value="WhatsApp">💬 WhatsApp</option>
+                            <option value="Email">✉️ Email</option>
+                            <option value="In-Store Visit">🏬 In-Store Visit</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label-sm">Talk Duration (minutes)</label>
+                        <input type="number" class="form-control form-control-sm" id="cl_duration" min="0" step="0.5" placeholder="e.g. 7.5">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-sm">Outcome *</label>
+                        <div class="d-flex flex-wrap gap-2 mt-1" id="cl_outcome_btns">
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Connected"      style="background:#d1fae5;color:#065f46;border:2px solid transparent;">Connected</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Not Connected"  style="background:#fee2e2;color:#7f1d1d;border:2px solid transparent;">Not Connected</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Interested"     style="background:#bbf7d0;color:#14532d;border:2px solid transparent;">Interested</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Not Interested" style="background:#f3f4f6;color:#374151;border:2px solid transparent;">Not Interested</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Callback"       style="background:#fef9c3;color:#713f12;border:2px solid transparent;">Callback</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Voicemail"      style="background:#ede9fe;color:#4c1d95;border:2px solid transparent;">Voicemail</button>
+                        </div>
+                        <input type="hidden" id="cl_outcome">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-sm">Notes</label>
+                        <textarea class="form-control form-control-sm" id="cl_notes" rows="2" placeholder="Brief notes about this interaction…"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-sm fw-bold" style="background:linear-gradient(135deg,#11998e,#38ef7d);color:white;"
+                        onclick="submitCallLog()" id="clSaveBtn">
+                    <i class="fas fa-save me-1"></i>Save Call Log
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════ CALL HISTORY MODAL ══════════════════════ -->
+<div class="modal fade" id="callHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header" style="background:linear-gradient(135deg,#8e2de2,#4a00e0);color:white;">
+                <h6 class="modal-title"><i class="fas fa-history me-2"></i>Call History — <span id="chClientName"></span></h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="callHistoryBody">
+                <div class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Loading…</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

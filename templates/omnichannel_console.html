@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omnichannel Console - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #164c23 0%, #025244 100%);
+            --omni-gradient: linear-gradient(135deg, #5e2564 0%, #076d95 100%);
+            --omni-soft: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 10px;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ---- NAVBAR ---- */
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+            flex-shrink: 0;
+        }
+        .navbar-custom .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 0.75rem; flex: 1; }
+        .navbar-center { display: flex; justify-content: center; flex: 2; }
+        .navbar-right { display: flex; justify-content: flex-end; align-items: center; flex: 1; }
+        .navbar-brand {
+            font-weight: 700; font-size: 1.5rem; color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255,255,255,0.7); margin: 0; text-decoration: none;
+        }
+        .store-badge {
+            background: var(--primary-gradient); color: white !important;
+            padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.75rem;
+            font-weight: 600; white-space: nowrap; border: none; text-shadow: none;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.8) !important; font-weight: 500;
+            padding: 0.3rem 0.8rem !important; margin: 0 0.4rem;
+            border-radius: var(--border-radius); transition: all 0.3s ease; white-space: nowrap;
+        }
+        .nav-link:hover, .nav-link.active { background: rgba(255,255,255,0.2); color: white !important; }
+        .navbar-toggler { border: 1px solid rgba(255,255,255,0.3); }
+        .navbar-toggler-icon { filter: brightness(0) invert(1); }
+
+        /* ---- LAYOUT ---- */
+        .main-content { flex-grow: 1; padding: 1.5rem; }
+
+        /* ---- CARDS ---- */
+        .console-card {
+            background: white; border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow); margin-bottom: 1.5rem;
+            border: none; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .console-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .console-card .card-header {
+            background: var(--omni-gradient); color: white; border: none;
+            padding: 1rem 1.25rem; font-weight: 600;
+        }
+        .console-card .card-header h5 { margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+
+        /* ---- COLUMN SELECTOR ---- */
+        .column-selector-panel {
+            background: white; border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow); margin-bottom: 1.5rem; border: none; overflow: hidden;
+        }
+        .column-selector-header {
+            background: var(--omni-gradient); color: white;
+            padding: 0.9rem 1.25rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between;
+            user-select: none;
+        }
+        .column-selector-header:hover { opacity: 0.95; }
+        .col-count-badge {
+            background: rgba(255,255,255,0.25); color: white;
+            padding: 0.2rem 0.7rem; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.4);
+        }
+        .column-selector-body { padding: 1.25rem; }
+
+        /* Column search + controls */
+        .col-controls {
+            display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;
+        }
+        .col-search { flex: 1; min-width: 160px; }
+
+        /* Group tabs */
+        .col-group-tabs { margin-bottom: 1rem; }
+        .col-group-tabs .nav-pills .nav-link {
+            color: #495057 !important; background: #f8f9fa;
+            border: 1px solid #dee2e6; margin: 2px; padding: 0.3rem 0.7rem;
+            font-size: 0.8rem; font-weight: 500;
+        }
+        .col-group-tabs .nav-pills .nav-link.active {
+            background: var(--omni-gradient) !important; color: white !important; border-color: transparent;
+        }
+        .col-group-tabs .nav-pills .nav-link:hover:not(.active) { background: #e9ecef !important; }
+
+        /* Column grid */
+        .col-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 0.4rem; max-height: 300px; overflow-y: auto; padding: 0.5rem;
+            background: #f8f9fa; border-radius: 8px; border: 1px solid #dee2e6;
+        }
+        .col-item {
+            display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.6rem;
+            background: white; border-radius: 6px; border: 1px solid #e9ecef;
+            cursor: pointer; transition: all 0.15s ease; font-size: 0.8rem;
+        }
+        .col-item:hover { border-color: #b39ddb; background: #f3e5f5; }
+        .col-item.selected { border-color: #9c27b0; background: #f3e5f5; }
+        .col-item input[type="checkbox"] { cursor: pointer; accent-color: #9c27b0; }
+        .col-item label { cursor: pointer; margin: 0; font-size: 0.78rem; line-height: 1.2; word-break: break-all; }
+        .col-item.hidden { display: none; }
+
+        /* Group "Select All" row */
+        .group-select-all {
+            display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;
+            padding: 0.4rem 0.6rem; background: #f3e5f5; border-radius: 8px;
+            font-size: 0.82rem; font-weight: 600; color: #6a1b9a;
+        }
+
+        /* ---- FILTER SECTIONS ---- */
+        .filter-section {
+            background: white; border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow); padding: 1.5rem; margin-bottom: 1.5rem;
+        }
+        .filter-section .section-header {
+            background: var(--omni-gradient); color: white;
+            margin: -1.5rem -1.5rem 1.5rem -1.5rem; padding: 1rem 1.5rem;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .filter-section.csv-section .section-header { background: var(--success-gradient); }
+        .form-label { font-weight: 600; color: #495057; margin-bottom: 0.5rem; font-size: 0.875rem; }
+        .form-control, .form-select {
+            border: 2px solid #e9ecef; border-radius: 8px;
+            transition: all 0.3s ease; font-size: 0.875rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #b39ddb; box-shadow: 0 0 0 0.2rem rgba(179,157,219,0.25);
+        }
+        .select2-container--default .select2-selection--multiple {
+            border: 2px solid #e9ecef !important; border-radius: 8px !important; min-height: 38px !important;
+        }
+        .select2-container--default.select2-container--focus .select2-selection--multiple {
+            border-color: #b39ddb !important; box-shadow: 0 0 0 0.2rem rgba(179,157,219,0.25) !important;
+        }
+        .select2-container { width: 100% !important; }
+
+        /* ---- BUTTONS ---- */
+        .btn { border-radius: 8px; font-weight: 500; transition: all 0.3s ease; border: none; }
+        .btn-omni {
+            background: var(--omni-gradient); color: white; border: none;
+        }
+        .btn-omni:hover { opacity: 0.9; transform: translateY(-1px); color: white; }
+        .btn-primary { background: var(--primary-gradient); border: none; }
+        .btn-primary:hover { background: linear-gradient(135deg, #5a6fd8 0%, #6b4190 100%); transform: translateY(-1px); }
+        .btn-success { background: var(--success-gradient); }
+        .btn-success:hover { background: linear-gradient(135deg, #218838 0%, #1ea080 100%); transform: translateY(-1px); }
+
+        /* ---- STATS ---- */
+        .stat-card { text-align: center; padding: 1.5rem; }
+        .stat-number {
+            font-size: 2rem; font-weight: 700;
+            background: var(--omni-gradient); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .stat-label { color: #6c757d; font-size: 0.875rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* ---- STATUS INDICATORS ---- */
+        .status-indicator {
+            width: 12px; height: 12px; border-radius: 50%; display: inline-block;
+            margin-right: 8px; animation: pulse 2s infinite;
+        }
+        .status-active { background-color: #28a745; }
+        .status-inactive { background-color: #dc3545; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* ---- EXPORT BADGE ---- */
+        .export-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;
+            font-weight: 600; background: rgba(40,167,69,0.1); color: #28a745;
+            border: 1px solid rgba(40,167,69,0.2);
+        }
+        .export-badge.inactive { background: rgba(108,117,125,0.1); color: #6c757d; border-color: rgba(108,117,125,0.2); }
+
+        /* ---- APPLIED FILTERS BANNERS ---- */
+        .applied-filters-banner {
+            background: var(--omni-gradient); color: white;
+            padding: 1rem 1.5rem; border-radius: var(--border-radius);
+            margin-bottom: 1.5rem; box-shadow: var(--card-shadow);
+        }
+        .applied-filters-banner.csv-banner { background: var(--success-gradient); }
+        .applied-filters-banner h6 {
+            margin: 0 0 0.75rem 0; font-weight: 600;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .filter-badge {
+            background: rgba(255,255,255,0.2); padding: 0.25rem 0.75rem;
+            border-radius: 15px; font-size: 0.85rem; display: inline-block;
+            margin: 0.25rem 0.25rem 0.25rem 0; border: 1px solid rgba(255,255,255,0.3);
+        }
+        .no-filters-message { opacity: 0.8; font-style: italic; }
+
+        /* ---- DATE RANGE ---- */
+        .filter-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem; margin-bottom: 1rem;
+        }
+        .date-range-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 768px) { .date-range-row { grid-template-columns: 1fr; } }
+
+        /* ---- ACTIVITY LOG ---- */
+        .log-console { background: white; border-radius: var(--border-radius); box-shadow: var(--card-shadow); overflow: hidden; }
+        .log-console .card-header { background: #2c3e50; color: white; padding: 1rem 1.25rem; }
+        .log-output {
+            background-color: #1a1a1a; color: #00ff41; border: none; border-radius: 0;
+            padding: 1rem; height: 280px; overflow-y: auto;
+            font-family: 'Courier New', 'Monaco', monospace; font-size: 0.875rem; line-height: 1.4;
+        }
+
+        /* ---- AUTOSAVE indicator ---- */
+        #autoSaveIndicator {
+            font-size: 0.75rem; opacity: 0; transition: opacity 0.3s;
+            color: #28a745;
+        }
+        #autoSaveIndicator.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <div class="navbar-left">
+            <a class="navbar-brand" href="/">KALKI</a>
+            <span class="store-badge">
+                <i class="fas fa-map-marker-alt fa-xs me-1"></i>{{ user_store|upper }}
+            </span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-center">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="/order-entry"><i class="fas fa-plus-circle me-1"></i>Order Entry</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/order-management"><i class="fas fa-tasks me-1"></i>Order Management</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/overview"><i class="fas fa-table me-1"></i>Overview</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/new-pivot"><i class="fas fa-chart-bar me-1"></i>Pivot</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/pivot"><i class="fas fa-archive me-1"></i>Rack</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('crm_trial.crm_trial') }}"><i class="fas fa-phone me-1"></i>Trial</a></li>
+                    <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <ul class="navbar-nav">
+                {% if session.role in ['admin', 'manager'] %}
+                <li class="nav-item"><a class="nav-link" href="/console"><i class="fas fa-cogs me-1"></i>Console</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/omnichannel-console"><i class="fas fa-broadcast-tower me-1"></i>Omnichannel</a></li>
+                {% endif %}
+                {% if session.role == 'admin' %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge" style="display:none; font-size:0.6rem;">0</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" style="min-width:300px; max-height:400px; overflow-y:auto;">
+                        <li class="dropdown-header d-flex justify-content-between align-items-center"><strong>Notifications</strong><small class="text-muted" id="notificationCount">0 new</small></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <div id="notificationsList"><li class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin me-2"></i>Loading...</li></div>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center text-primary" href="/auth/users"><i class="fas fa-users-cog me-1"></i> Manage Users</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i><span>{{ user_name }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="main-content">
+
+    <!-- ===== APPLIED FILTERS BANNERS ===== -->
+    {% if has_sheets_access %}
+    <div id="sheetsAppliedBanner" class="applied-filters-banner" style="display:none;">
+        <h6><i class="fas fa-broadcast-tower"></i> Omnichannel Sheets Export – Active Filters
+            <small class="ms-auto" id="sheetsTimestamp" style="font-size:0.75rem; font-weight:400;"></small>
+        </h6>
+        <div id="sheetsFilterDisplay"></div>
+    </div>
+    {% endif %}
+    <div id="csvAppliedBanner" class="applied-filters-banner csv-banner" style="display:none;">
+        <h6><i class="fas fa-file-csv"></i> CSV Export – Active Filters
+            <small class="ms-auto" id="csvTimestamp" style="font-size:0.75rem; font-weight:400;"></small>
+        </h6>
+        <div id="csvFilterDisplay"></div>
+    </div>
+
+    <!-- ===== STATUS ROW ===== -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="console-card">
+                <div class="card-header"><h5><i class="fas fa-broadcast-tower"></i> Omnichannel</h5></div>
+                <div class="card-body stat-card">
+                    <div class="stat-number" id="colCountStat">{{ selected_columns|length }}</div>
+                    <div class="stat-label">Columns Selected</div>
+                    <div class="mt-2"><small class="text-muted">of {{ all_columns|length }} total columns</small></div>
+                    <div class="mt-2">
+                        <div class="progress" style="height:6px;">
+                            <div class="progress-bar" role="progressbar" id="colProgressBar"
+                                 style="width:{{ (selected_columns|length / all_columns|length * 100)|round|int }}%; background: var(--omni-gradient)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="console-card">
+                <div class="card-header"><h5><i class="fas fa-database"></i> Stores</h5></div>
+                <div class="card-body stat-card">
+                    <div class="stat-number">{{ stores|length }}</div>
+                    <div class="stat-label">Configured Stores</div>
+                    <div class="mt-3"><small class="text-muted">{{ stores|join(', ')|title }}</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="console-card">
+                <div class="card-header"><h5><i class="fas fa-file-export"></i> Export Status</h5></div>
+                <div class="card-body stat-card">
+                    <div class="mb-3">
+                        <span id="exportBadge" class="export-badge inactive">
+                            <span id="exportStatus" class="status-indicator status-inactive"></span>
+                            <span id="exportText">Ready</span>
+                        </span>
+                    </div>
+                    {% if has_sheets_access %}
+                    <div class="mb-3">
+                        <small class="text-muted">Sheet: {{ sheet_config.sheet_id[:15] }}...</small><br>
+                        <small class="text-muted">Tab: {{ sheet_config.tab_name }}</small>
+                    </div>
+                    <button class="btn btn-omni btn-sm w-100" onclick="testConnection()">
+                        <i class="fas fa-check-circle"></i> Test Connection
+                    </button>
+                    {% else %}
+                    <div class="mb-3">
+                        <small class="text-muted">CSV Export Only</small><br>
+                        <small class="text-muted">Sheets: aayushm / billing only</small>
+                    </div>
+                    <button class="btn btn-secondary btn-sm w-100" disabled>
+                        <i class="fas fa-lock"></i> Sheets Restricted
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="console-card">
+                <div class="card-header"><h5><i class="fas fa-bolt"></i> Quick Actions</h5></div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if has_sheets_access %}
+                        <button class="btn btn-omni btn-sm" onclick="exportToSheets()">
+                            <i class="fas fa-broadcast-tower"></i> Export to Sheets
+                        </button>
+                        <button class="btn btn-info btn-sm text-white" onclick="shareSheet()">
+                            <i class="fas fa-share-alt"></i> Share Sheet Access
+                        </button>
+                        {% endif %}
+                        <button class="btn btn-success btn-sm" onclick="exportToCSV()">
+                            <i class="fas fa-file-csv"></i> Export as CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ===== AUTO SYNC CARD ===== -->
+        <div class="col">
+            <div class="console-card">
+                <div class="card-header">
+                    <h5 style="justify-content: space-between;">
+                        <span><i class="fas fa-clock"></i> Auto Sync</span>
+                        {% if has_sheets_access %}
+                        <div class="form-check form-switch mb-0" style="min-height:0;">
+                            <input class="form-check-input" type="checkbox" id="autosyncToggle"
+                                   onchange="toggleAutosync(this.checked)" style="cursor:pointer;">
+                        </div>
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body stat-card" style="font-size:0.82rem;">
+                    <div class="mb-1">
+                        <span class="text-muted">Schedule:</span>
+                        <strong id="autosyncScheduleText">Daily 04:00 IST</strong>
+                    </div>
+                    <div class="mb-1">
+                        <span class="text-muted">Next run:</span>
+                        <span id="autosyncNextRun" class="text-primary fw-semibold">—</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="text-muted">Last sync:</span><br>
+                        <span id="autosyncLastTime" class="fw-semibold">—</span><br>
+                        <span id="autosyncLastStatus"></span>
+                        <span id="autosyncLastRecords" class="text-muted"></span>
+                    </div>
+                    {% if has_sheets_access %}
+                    <button class="btn btn-outline-primary btn-sm w-100" onclick="triggerAutoSync()" id="autosyncRunBtn">
+                        <i class="fas fa-play"></i> Sync Now
+                    </button>
+                    {% else %}
+                    <div class="text-muted" style="font-size:0.78rem;">
+                        <i class="fas fa-lock me-1"></i>Controls: aayushm / billing only
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== COLUMN SELECTOR PANEL ===== -->
+    <div class="column-selector-panel">
+        <div class="column-selector-header" onclick="toggleColumnPanel()">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-columns"></i>
+                <strong>Column Selection</strong>
+                <span class="col-count-badge" id="colCountBadge">{{ selected_columns|length }} / {{ all_columns|length }}</span>
+                <small id="autoSaveIndicator"><i class="fas fa-check-circle me-1"></i>Saved</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <small style="opacity:0.8; font-size:0.78rem;">Click to expand/collapse</small>
+                <i class="fas fa-chevron-down" id="colPanelChevron" style="transition: transform 0.3s;"></i>
+            </div>
+        </div>
+        <div class="column-selector-body" id="colSelectorBody" style="display:none;">
+            <!-- Controls row -->
+            <div class="col-controls">
+                <input type="text" class="form-control form-control-sm col-search" id="colSearch"
+                       placeholder="Search columns..." oninput="filterColumns(this.value)">
+                <button class="btn btn-outline-secondary btn-sm" onclick="selectAllColumns()">
+                    <i class="fas fa-check-double"></i> All
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="deselectAllColumns()">
+                    <i class="fas fa-times"></i> None
+                </button>
+                <button class="btn btn-outline-warning btn-sm" onclick="resetToDefault()">
+                    <i class="fas fa-undo"></i> Reset Default
+                </button>
+                <button class="btn btn-omni btn-sm" onclick="saveColumns()">
+                    <i class="fas fa-save"></i> Save Selection
+                </button>
+            </div>
+
+            <!-- Group tabs -->
+            <div class="col-group-tabs">
+                <ul class="nav nav-pills" id="colGroupTabs" role="tablist"></ul>
+            </div>
+
+            <!-- Column grid -->
+            <div id="colGridWrapper">
+                <!-- Per-group content populated by JS -->
+                <div id="colGroupContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== GOOGLE SHEETS EXPORT FILTERS ===== -->
+    {% if has_sheets_access %}
+    <div class="filter-section">
+        <div class="section-header">
+            <i class="fas fa-broadcast-tower"></i>
+            <h5 class="m-0">Google Sheets Export Filters</h5>
+            <small class="ms-auto" style="font-size:0.75rem; opacity:0.8;">
+                <i class="fas fa-lock"></i> aayushm &amp; billing only
+            </small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-store me-1"></i> Stores</label>
+            <select id="sheetsFilterStores" class="form-select" multiple>
+                {% for store in stores %}
+                <option value="{{ store }}">{{ store|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-calendar me-1"></i> Order Date Range</label>
+                <div class="date-range-row">
+                    <div>
+                        <label class="form-label text-muted" style="font-size:0.75rem;">From</label>
+                        <input type="date" id="sheetsFilterDateFrom" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label class="form-label text-muted" style="font-size:0.75rem;">To</label>
+                        <input type="date" id="sheetsFilterDateTo" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-shipping-fast me-1"></i> Ship Date Range</label>
+                <div class="date-range-row">
+                    <div>
+                        <label class="form-label text-muted" style="font-size:0.75rem;">From</label>
+                        <input type="date" id="sheetsFilterShipDateFrom" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label class="form-label text-muted" style="font-size:0.75rem;">To</label>
+                        <input type="date" id="sheetsFilterShipDateTo" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <div>
+                <label class="form-label"><i class="fas fa-tasks me-1"></i> Status</label>
+                <select id="sheetsFilterStatus" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-user-check me-1"></i> SPOC Status</label>
+                <select id="sheetsFilterSpocStatus" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-code-branch me-1"></i> Source</label>
+                <select id="sheetsFilterSource" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-tags me-1"></i> Sale Category</label>
+                <select id="sheetsFilterSaleCategory" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-layer-group me-1"></i> Category</label>
+                <select id="sheetsFilterCategory" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-sitemap me-1"></i> Division</label>
+                <select id="sheetsFilterDivision" class="form-select form-select-sm" multiple></select>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-outline-secondary btn-sm" onclick="clearSheetsFilters()">
+                <i class="fas fa-times"></i> Clear
+            </button>
+            <button class="btn btn-outline-info btn-sm" onclick="previewFilters('sheets')">
+                <i class="fas fa-eye"></i> Preview
+            </button>
+            <button class="btn btn-omni flex-grow-1" onclick="exportToSheets()">
+                <i class="fas fa-broadcast-tower"></i> Export to Google Sheets
+                <span class="badge bg-white text-dark ms-2" id="sheetColCount">{{ selected_columns|length }} cols</span>
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ===== CSV EXPORT FILTERS ===== -->
+    <div class="filter-section csv-section">
+        <div class="section-header">
+            <i class="fas fa-file-csv"></i>
+            <h5 class="m-0">CSV Export Filters</h5>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-store me-1"></i> Stores</label>
+            <select id="csvFilterStores" class="form-select" multiple>
+                {% for store in stores %}
+                <option value="{{ store }}">{{ store|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-calendar me-1"></i> Order Date Range</label>
+                <div class="date-range-row">
+                    <div>
+                        <label class="form-label text-muted" style="font-size:0.75rem;">From</label>
+                        <input type="date" id="csvFilterDateFrom" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label class="form-label text-muted" style="font-size:0.75rem;">To</label>
+                        <input type="date" id="csvFilterDateTo" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-shipping-fast me-1"></i> Ship Date Range</label>
+                <div class="date-range-row">
+                    <div>
+                        <label class="form-label text-muted" style="font-size:0.75rem;">From</label>
+                        <input type="date" id="csvFilterShipDateFrom" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label class="form-label text-muted" style="font-size:0.75rem;">To</label>
+                        <input type="date" id="csvFilterShipDateTo" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <div>
+                <label class="form-label"><i class="fas fa-tasks me-1"></i> Status</label>
+                <select id="csvFilterStatus" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-user-check me-1"></i> SPOC Status</label>
+                <select id="csvFilterSpocStatus" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-code-branch me-1"></i> Source</label>
+                <select id="csvFilterSource" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-tags me-1"></i> Sale Category</label>
+                <select id="csvFilterSaleCategory" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-layer-group me-1"></i> Category</label>
+                <select id="csvFilterCategory" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-sitemap me-1"></i> Division</label>
+                <select id="csvFilterDivision" class="form-select form-select-sm" multiple></select>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-outline-secondary btn-sm" onclick="clearCSVFilters()">
+                <i class="fas fa-times"></i> Clear
+            </button>
+            <button class="btn btn-outline-success btn-sm" onclick="previewFilters('csv')">
+                <i class="fas fa-eye"></i> Preview
+            </button>
+            <button class="btn btn-success flex-grow-1" onclick="exportToCSV()">
+                <i class="fas fa-file-csv"></i> Export as CSV
+                <span class="badge bg-white text-dark ms-2" id="csvColCount">{{ selected_columns|length }} cols</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIVITY LOG ===== -->
+    <div class="log-console">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5><i class="fas fa-terminal"></i> Activity Log</h5>
+            <div>
+                <button class="btn btn-outline-light btn-sm me-2" onclick="clearLog()">
+                    <i class="fas fa-trash"></i> Clear
+                </button>
+                <button class="btn btn-outline-light btn-sm" onclick="toggleAutoScroll()">
+                    <i class="fas fa-arrows-alt-v" id="scrollIcon"></i>
+                    <span id="scrollText">Auto-scroll</span>
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div id="activityLog" class="log-output">
+                <div class="text-info">[SYSTEM] Kalki Omnichannel Console initialized</div>
+                <div class="text-info">[SYSTEM] Column selection is persistent across sessions</div>
+            </div>
+        </div>
+    </div>
+</div><!-- /main-content -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+// ============================================================================
+// CONSTANTS FROM JINJA
+// ============================================================================
+const HAS_SHEETS_ACCESS = {{ has_sheets_access|tojson|safe }};
+const USER_EMAIL = "{{ user_email }}";
+const STORES_LIST = {{ stores|tojson|safe }};
+const ALL_COLUMNS = {{ all_columns|tojson|safe }};
+const DEFAULT_COLUMNS = {{ default_columns|tojson|safe }};
+let selectedColumns = {{ selected_columns|tojson|safe }};
+
+// ============================================================================
+// COLUMN GROUPS for UI
+// ============================================================================
+const COLUMN_GROUPS = {
+    'Basic': ['id', 'store', 'date', 'card_number', 'time_in', 'time_out'],
+    'Client': ['client_name', 'client_number', 'dob', 'anniversary', 'email', 'age_group',
+               'marital_status', 'country', 'city', 'head_count', 'value_premium', 'client_region',
+               'floor', 'pin_code'],
+    'Sales': ['kalki_expert', 'stylist', 'sale_category', 'source', 'purpose', 'occasion',
+              'occasion_date', 'nbd_crr', 'client_visit', 'how_did_you_get_to_know_about_us',
+              'advice_status', 'reason', 'potential_status', 'potential_date'],
+    'Product': ['sgcode_1', 'sgcode_2', 'sgcode_3', 'sgcode_4', 'remarks', 'final_status',
+                'cn_ref_invoice', 'order_invoice', 'invoice_order_converted', 'sgcode_invoice_details',
+                'category', 'image_link', 'kalki_design_number'],
+    'Financial': ['product_value', 'disc_amt', 'discount_approved_by', 'courier_charges', 'extra_charges',
+                  'return_amt', 'cn_amt_used', 'advance_amt', 'pending_amt', 'extra_charges_description',
+                  'extra_charges_amount', 'karigar_name', 'karigar_amount', 'petty_courier_charges', 'final_amount'],
+    'Order Status': ['status', 'oc', 'difference_date', 'flags', 'spoc_status', 'Sync Status',
+                     'order_form_filled', 'order_type', 'edd', 'client_date', 'payment_verified'],
+    'Fulfillment': ['piece_perfect', 'piece_incomplete ', 'out_for_delivery', 'recd_status',
+                    'receiving_date', 'realter_1', 'realter_2', 'realter_3', 'alteration',
+                    'master', 'master_2', 'alt_date', 'qc', 'if_fail_remark', 'rack', 'rack_user', 'cust_will_pickup'],
+    'Shipping': ['shipped_by', 'tracking_no', 'ship_date', 'delivery', 'ship_difference', 'mto_rts', 'new_sgcode'],
+    'CRM': ['cust_feedback', 'cust_potential_date', 'nps_score', 'called_by_crm', 'calling_date',
+            'user_email', 'real_date'],
+    'Occasions': ['sangeet', 'engagement', 'mehendi', 'reception', 'pheras', 'haldi',
+                  'cocktail', 'festive_pooja', 'trousseau'],
+    'Journey': ['new_repeat', 'count_of_visit', 'last_visit_date', 'last_store_visit', 'journey_stage']
+};
+
+// ============================================================================
+// GLOBALS
+// ============================================================================
+let logMessages = [];
+const maxLogMessages = 500;
+let autoScroll = true;
+let filterOptions = {};
+let colPanelOpen = false;
+let saveColDebounceTimer = null;
+
+// ============================================================================
+// INIT
+// ============================================================================
+document.addEventListener('DOMContentLoaded', function () {
+    buildColumnSelector();
+    initSelect2();
+    loadFilterOptions();
+    loadSavedFilters();
+    updateColumnCountUI();
+
+    if (HAS_SHEETS_ACCESS) {
+        addLog('[ACCESS] Google Sheets export enabled for ' + USER_EMAIL, 'success');
+    } else {
+        addLog('[ACCESS] CSV export only – Sheets restricted to aayushm & billing users', 'info');
+    }
+    addLog('[SYSTEM] Omnichannel Console loaded for ' + USER_EMAIL, 'info');
+    addLog('[COLUMNS] ' + selectedColumns.length + ' of ' + ALL_COLUMNS.length + ' columns pre-selected', 'info');
+    addLog('[CONFIG] ' + STORES_LIST.length + ' stores: ' + STORES_LIST.join(', '), 'info');
+    setInterval(loadSavedFilters, 30000);
+});
+
+// ============================================================================
+// COLUMN PANEL TOGGLE
+// ============================================================================
+function toggleColumnPanel() {
+    colPanelOpen = !colPanelOpen;
+    const body = document.getElementById('colSelectorBody');
+    const chevron = document.getElementById('colPanelChevron');
+    body.style.display = colPanelOpen ? 'block' : 'none';
+    chevron.style.transform = colPanelOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+}
+
+// ============================================================================
+// COLUMN SELECTOR BUILD
+// ============================================================================
+function colLabel(col) {
+    return col.trim().replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function buildColumnSelector() {
+    const tabs = document.getElementById('colGroupTabs');
+    const content = document.getElementById('colGroupContent');
+    tabs.innerHTML = '';
+    content.innerHTML = '';
+
+    const groupNames = Object.keys(COLUMN_GROUPS);
+    groupNames.forEach((group, idx) => {
+        const groupId = 'colGroup_' + idx;
+        const isFirst = idx === 0;
+
+        // Tab pill
+        const li = document.createElement('li');
+        li.className = 'nav-item';
+        li.innerHTML = `<button class="nav-link ${isFirst ? 'active' : ''}" data-group="${groupId}"
+            onclick="showGroup('${groupId}')">${group}
+            <span class="badge rounded-pill ms-1" id="badge_${groupId}" style="background:rgba(0,0,0,0.15); font-size:0.65rem;">${COLUMN_GROUPS[group].length}</span>
+        </button>`;
+        tabs.appendChild(li);
+
+        // Group content div
+        const groupDiv = document.createElement('div');
+        groupDiv.id = groupId;
+        groupDiv.className = 'col-group-pane';
+        groupDiv.style.display = isFirst ? 'block' : 'none';
+
+        // "Select all in group" row
+        const selectAllId = `sa_${groupId}`;
+        const allInGroup = COLUMN_GROUPS[group].filter(c => ALL_COLUMNS.includes(c));
+        const groupSelected = allInGroup.filter(c => selectedColumns.includes(c)).length;
+        const allChecked = groupSelected === allInGroup.length;
+
+        groupDiv.innerHTML = `
+            <div class="group-select-all">
+                <input type="checkbox" id="${selectAllId}" ${allChecked ? 'checked' : ''}
+                    onchange="toggleGroupAll('${groupId}', this.checked)">
+                <label for="${selectAllId}" style="cursor:pointer;">Select all in <strong>${group}</strong></label>
+                <span class="ms-auto text-muted" id="grpCount_${groupId}" style="font-weight:400; font-size:0.78rem;">
+                    ${groupSelected}/${allInGroup.length}
+                </span>
+            </div>
+        `;
+
+        // Column grid
+        const grid = document.createElement('div');
+        grid.className = 'col-grid';
+        grid.id = `grid_${groupId}`;
+
+        allInGroup.forEach(col => {
+            const safeId = 'chk_' + col.replace(/[^a-zA-Z0-9]/g, '_');
+            const checked = selectedColumns.includes(col);
+            const item = document.createElement('div');
+            item.className = `col-item${checked ? ' selected' : ''}`;
+            item.dataset.col = col;
+            item.dataset.group = groupId;
+            item.innerHTML = `
+                <input type="checkbox" id="${safeId}" value="${col}" ${checked ? 'checked' : ''}
+                    onchange="onColumnToggle('${groupId}', this)">
+                <label for="${safeId}" title="${col}">${colLabel(col)}</label>
+            `;
+            grid.appendChild(item);
+        });
+        groupDiv.appendChild(grid);
+        content.appendChild(groupDiv);
+    });
+}
+
+function showGroup(groupId) {
+    // Hide all panes
+    document.querySelectorAll('.col-group-pane').forEach(p => p.style.display = 'none');
+    // Remove active from all tabs
+    document.querySelectorAll('#colGroupTabs .nav-link').forEach(b => b.classList.remove('active'));
+    // Show target pane
+    const pane = document.getElementById(groupId);
+    if (pane) pane.style.display = 'block';
+    // Activate tab
+    const tab = document.querySelector(`#colGroupTabs [data-group="${groupId}"]`);
+    if (tab) tab.classList.add('active');
+}
+
+function onColumnToggle(groupId, checkbox) {
+    const col = checkbox.value;
+    const item = checkbox.closest('.col-item');
+    if (checkbox.checked) {
+        if (!selectedColumns.includes(col)) selectedColumns.push(col);
+        item.classList.add('selected');
+    } else {
+        selectedColumns = selectedColumns.filter(c => c !== col);
+        item.classList.remove('selected');
+    }
+    updateGroupSelectAll(groupId);
+    updateColumnCountUI();
+    scheduleAutoSaveColumns();
+}
+
+function toggleGroupAll(groupId, checked) {
+    const grid = document.getElementById(`grid_${groupId}`);
+    grid.querySelectorAll('.col-item').forEach(item => {
+        if (item.classList.contains('hidden')) return;
+        const cb = item.querySelector('input[type="checkbox"]');
+        const col = item.dataset.col;
+        cb.checked = checked;
+        if (checked) {
+            if (!selectedColumns.includes(col)) selectedColumns.push(col);
+            item.classList.add('selected');
+        } else {
+            selectedColumns = selectedColumns.filter(c => c !== col);
+            item.classList.remove('selected');
+        }
+    });
+    updateGroupSelectAll(groupId);
+    updateColumnCountUI();
+    scheduleAutoSaveColumns();
+}
+
+function updateGroupSelectAll(groupId) {
+    const grid = document.getElementById(`grid_${groupId}`);
+    if (!grid) return;
+    const allCbs = grid.querySelectorAll('.col-item:not(.hidden) input[type="checkbox"]');
+    const checkedCbs = grid.querySelectorAll('.col-item:not(.hidden) input[type="checkbox"]:checked');
+    const sa = document.getElementById(`sa_${groupId}`);
+    if (sa) sa.checked = allCbs.length > 0 && allCbs.length === checkedCbs.length;
+    const count = document.getElementById(`grpCount_${groupId}`);
+    if (count) count.textContent = `${checkedCbs.length}/${allCbs.length}`;
+}
+
+function selectAllColumns() {
+    selectedColumns = [...ALL_COLUMNS];
+    document.querySelectorAll('.col-item input[type="checkbox"]').forEach(cb => {
+        cb.checked = true;
+        cb.closest('.col-item').classList.add('selected');
+    });
+    Object.keys(COLUMN_GROUPS).forEach((g, i) => updateGroupSelectAll(`colGroup_${i}`));
+    updateColumnCountUI();
+    scheduleAutoSaveColumns();
+}
+
+function deselectAllColumns() {
+    selectedColumns = [];
+    document.querySelectorAll('.col-item input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+        cb.closest('.col-item').classList.remove('selected');
+    });
+    Object.keys(COLUMN_GROUPS).forEach((g, i) => updateGroupSelectAll(`colGroup_${i}`));
+    updateColumnCountUI();
+    scheduleAutoSaveColumns();
+}
+
+function filterColumns(term) {
+    const q = term.trim().toLowerCase();
+    document.querySelectorAll('.col-item').forEach(item => {
+        const col = item.dataset.col || '';
+        const label = item.querySelector('label').textContent.toLowerCase();
+        const match = !q || col.toLowerCase().includes(q) || label.includes(q);
+        item.classList.toggle('hidden', !match);
+    });
+    // Update group counts
+    Object.keys(COLUMN_GROUPS).forEach((g, i) => updateGroupSelectAll(`colGroup_${i}`));
+}
+
+function updateColumnCountUI() {
+    const cnt = selectedColumns.length;
+    const total = ALL_COLUMNS.length;
+    document.getElementById('colCountBadge').textContent = `${cnt} / ${total}`;
+    document.getElementById('colCountStat').textContent = cnt;
+    const pct = Math.round((cnt / total) * 100);
+    document.getElementById('colProgressBar').style.width = pct + '%';
+    const colBadge = `${cnt} cols`;
+    const sc = document.getElementById('sheetColCount');
+    const cc = document.getElementById('csvColCount');
+    if (sc) sc.textContent = colBadge;
+    if (cc) cc.textContent = colBadge;
+}
+
+// ============================================================================
+// AUTO-SAVE COLUMNS
+// ============================================================================
+function scheduleAutoSaveColumns() {
+    clearTimeout(saveColDebounceTimer);
+    saveColDebounceTimer = setTimeout(() => saveColumns(true), 800);
+}
+
+async function saveColumns(silent = false) {
+    try {
+        if (!silent) addLog('[COLUMNS] Saving column selection…', 'info');
+        const resp = await fetch('/omnichannel/save-columns', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({columns: selectedColumns})
+        });
+        const data = await resp.json();
+        if (data.success) {
+            if (!silent) addLog(`[COLUMNS] ✅ Saved ${data.count} columns`, 'success');
+            showAutoSaveIndicator();
+        } else {
+            if (!silent) addLog(`[COLUMNS] ❌ Save failed: ${data.error}`, 'error');
+        }
+    } catch (e) {
+        if (!silent) addLog(`[COLUMNS] ❌ Error: ${e.message}`, 'error');
+    }
+}
+
+function showAutoSaveIndicator() {
+    const el = document.getElementById('autoSaveIndicator');
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+async function resetToDefault() {
+    if (!confirm(`Reset to ${DEFAULT_COLUMNS.length} default columns?`)) return;
+    try {
+        const resp = await fetch('/omnichannel/reset-columns', {method: 'POST'});
+        const data = await resp.json();
+        if (data.success) {
+            selectedColumns = [...DEFAULT_COLUMNS];
+            buildColumnSelector(); // Rebuild UI with new selection
+            updateColumnCountUI();
+            addLog(`[COLUMNS] ✅ Reset to ${DEFAULT_COLUMNS.length} default columns`, 'success');
+        } else {
+            addLog(`[COLUMNS] ❌ Reset failed: ${data.error}`, 'error');
+        }
+    } catch (e) {
+        addLog(`[COLUMNS] ❌ Error: ${e.message}`, 'error');
+    }
+}
+
+// ============================================================================
+// SELECT2 & FILTER INIT
+// ============================================================================
+function debounce(fn, ms = 600) {
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+}
+
+const autosaveSheets = debounce(() => {
+    if (HAS_SHEETS_ACCESS) {
+        saveFiltersToServer('sheets', getSheetsFilters());
+    }
+});
+
+const autosaveCsv = debounce(() => {
+    saveFiltersToServer('csv', getCSVFilters());
+});
+
+function initSelect2() {
+    // CSV (always)
+    $('#csvFilterStores').select2({placeholder: 'All stores', allowClear: true});
+    $('#csvFilterStatus, #csvFilterSpocStatus, #csvFilterSource, #csvFilterSaleCategory, #csvFilterCategory, #csvFilterDivision')
+        .select2({placeholder: 'All values', allowClear: true});
+
+    ['#csvFilterStores','#csvFilterStatus','#csvFilterSpocStatus','#csvFilterSource',
+     '#csvFilterSaleCategory','#csvFilterCategory','#csvFilterDivision'].forEach(s => $(s).on('change', autosaveCsv));
+    ['#csvFilterDateFrom','#csvFilterDateTo','#csvFilterShipDateFrom','#csvFilterShipDateTo'].forEach(id => {
+        const el = document.querySelector(id);
+        if (el) { el.addEventListener('change', autosaveCsv); el.addEventListener('input', autosaveCsv); }
+    });
+
+    // Sheets (only if access)
+    if (HAS_SHEETS_ACCESS) {
+        $('#sheetsFilterStores').select2({placeholder: 'All stores', allowClear: true});
+        $('#sheetsFilterStatus, #sheetsFilterSpocStatus, #sheetsFilterSource, #sheetsFilterSaleCategory, #sheetsFilterCategory, #sheetsFilterDivision')
+            .select2({placeholder: 'All values', allowClear: true});
+
+        ['#sheetsFilterStores','#sheetsFilterStatus','#sheetsFilterSpocStatus','#sheetsFilterSource',
+         '#sheetsFilterSaleCategory','#sheetsFilterCategory','#sheetsFilterDivision'].forEach(s => $(s).on('change', autosaveSheets));
+        ['#sheetsFilterDateFrom','#sheetsFilterDateTo','#sheetsFilterShipDateFrom','#sheetsFilterShipDateTo'].forEach(id => {
+            const el = document.querySelector(id);
+            if (el) { el.addEventListener('change', autosaveSheets); el.addEventListener('input', autosaveSheets); }
+        });
+    }
+}
+
+async function loadFilterOptions() {
+    try {
+        const resp = await fetch('/omnichannel/filter-options');
+        const data = await resp.json();
+        if (!data.success) { addLog(`[ERROR] Filter options: ${data.error}`, 'error'); return; }
+        filterOptions = data.filter_options;
+
+        populateDropdown('#csvFilterStatus', filterOptions.status);
+        populateDropdown('#csvFilterSpocStatus', filterOptions.spoc_status);
+        populateDropdown('#csvFilterSource', filterOptions.source);
+        populateDropdown('#csvFilterSaleCategory', filterOptions.sale_category);
+        populateDropdown('#csvFilterCategory', filterOptions.category);
+        populateDropdown('#csvFilterDivision', filterOptions.division);
+
+        if (HAS_SHEETS_ACCESS) {
+            populateDropdown('#sheetsFilterStatus', filterOptions.status);
+            populateDropdown('#sheetsFilterSpocStatus', filterOptions.spoc_status);
+            populateDropdown('#sheetsFilterSource', filterOptions.source);
+            populateDropdown('#sheetsFilterSaleCategory', filterOptions.sale_category);
+            populateDropdown('#sheetsFilterCategory', filterOptions.category);
+            populateDropdown('#sheetsFilterDivision', filterOptions.division);
+        }
+
+        if (filterOptions.date_range && filterOptions.date_range.min) {
+            $('#csvFilterDateFrom, #sheetsFilterDateFrom').val(filterOptions.date_range.min);
+        }
+        if (filterOptions.date_range && filterOptions.date_range.max) {
+            $('#csvFilterDateTo, #sheetsFilterDateTo').val(filterOptions.date_range.max);
+        }
+
+        addLog('[SUCCESS] Filter options loaded', 'success');
+    } catch (e) {
+        addLog(`[ERROR] Filter load: ${e.message}`, 'error');
+    }
+}
+
+function populateDropdown(selector, options) {
+    const el = $(selector);
+    el.empty();
+    if (options && Array.isArray(options)) {
+        options.forEach(o => el.append(`<option value="${o.value}">${o.label}</option>`));
+    }
+}
+
+// ============================================================================
+// GET FILTER VALUES
+// ============================================================================
+function getSheetsFilters() {
+    if (!HAS_SHEETS_ACCESS) return {};
+    return {
+        stores: $('#sheetsFilterStores').val() || [],
+        date_from: $('#sheetsFilterDateFrom').val() || null,
+        date_to: $('#sheetsFilterDateTo').val() || null,
+        ship_date_from: $('#sheetsFilterShipDateFrom').val() || null,
+        ship_date_to: $('#sheetsFilterShipDateTo').val() || null,
+        status: $('#sheetsFilterStatus').val() || [],
+        spoc_status: $('#sheetsFilterSpocStatus').val() || [],
+        source: $('#sheetsFilterSource').val() || [],
+        sale_category: $('#sheetsFilterSaleCategory').val() || [],
+        category: $('#sheetsFilterCategory').val() || [],
+        division: $('#sheetsFilterDivision').val() || []
+    };
+}
+
+function getCSVFilters() {
+    return {
+        stores: $('#csvFilterStores').val() || [],
+        date_from: $('#csvFilterDateFrom').val() || null,
+        date_to: $('#csvFilterDateTo').val() || null,
+        ship_date_from: $('#csvFilterShipDateFrom').val() || null,
+        ship_date_to: $('#csvFilterShipDateTo').val() || null,
+        status: $('#csvFilterStatus').val() || [],
+        spoc_status: $('#csvFilterSpocStatus').val() || [],
+        source: $('#csvFilterSource').val() || [],
+        sale_category: $('#csvFilterSaleCategory').val() || [],
+        category: $('#csvFilterCategory').val() || [],
+        division: $('#csvFilterDivision').val() || []
+    };
+}
+
+// ============================================================================
+// CLEAR FILTERS
+// ============================================================================
+function clearSheetsFilters() {
+    if (!HAS_SHEETS_ACCESS) return;
+    $('#sheetsFilterStores,#sheetsFilterStatus,#sheetsFilterSpocStatus,#sheetsFilterSource,#sheetsFilterSaleCategory,#sheetsFilterCategory,#sheetsFilterDivision')
+        .val(null).trigger('change');
+    $('#sheetsFilterDateFrom,#sheetsFilterDateTo,#sheetsFilterShipDateFrom,#sheetsFilterShipDateTo').val('');
+    addLog('[FILTER] Sheets filters cleared', 'info');
+    saveFiltersToServer('sheets', getSheetsFilters());
+}
+
+function clearCSVFilters() {
+    $('#csvFilterStores,#csvFilterStatus,#csvFilterSpocStatus,#csvFilterSource,#csvFilterSaleCategory,#csvFilterCategory,#csvFilterDivision')
+        .val(null).trigger('change');
+    $('#csvFilterDateFrom,#csvFilterDateTo,#csvFilterShipDateFrom,#csvFilterShipDateTo').val('');
+    addLog('[FILTER] CSV filters cleared', 'info');
+    saveFiltersToServer('csv', getCSVFilters());
+}
+
+function previewFilters(type) {
+    const f = type === 'sheets' ? getSheetsFilters() : getCSVFilters();
+    addLog(`[PREVIEW] ${type.toUpperCase()}: ${buildFilterSummary(f)}`, 'info');
+    saveFiltersToServer(type, f);
+}
+
+function buildFilterSummary(f) {
+    const parts = [];
+    if (f.stores && f.stores.length) parts.push(`Stores: ${f.stores.join(', ')}`);
+    else parts.push('All stores');
+    if (f.date_from || f.date_to) parts.push(`Date: ${f.date_from || 'start'} → ${f.date_to || 'end'}`);
+    if (f.ship_date_from || f.ship_date_to) parts.push(`Ship: ${f.ship_date_from || 'start'} → ${f.ship_date_to || 'end'}`);
+    ['status','spoc_status','source','sale_category','category','division'].forEach(k => {
+        if (f[k] && f[k].length) parts.push(`${k}: ${f[k].length} selected`);
+    });
+    return parts.join(' | ') || 'No filters';
+}
+
+// ============================================================================
+// SAVE / LOAD FILTERS (SERVER)
+// ============================================================================
+async function saveFiltersToServer(type, filters) {
+    if (type === 'sheets' && !HAS_SHEETS_ACCESS) return;
+    try {
+        const resp = await fetch('/omnichannel/save-filters', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({type, filters})
+        });
+        const data = await resp.json();
+        if (data.success) {
+            setTimeout(loadSavedFilters, 500);
+        }
+    } catch (e) {
+        console.error('Save filters error:', e);
+    }
+}
+
+async function loadSavedFilters() {
+    try {
+        const resp = await fetch('/omnichannel/get-filters');
+        const data = await resp.json();
+        if (!data.success) return;
+        if (HAS_SHEETS_ACCESS && data.sheets_filters) {
+            displayAppliedFilters('sheets', data.sheets_filters);
+        } else if (HAS_SHEETS_ACCESS) {
+            document.getElementById('sheetsAppliedBanner').style.display = 'none';
+        }
+        if (data.csv_filters) {
+            displayAppliedFilters('csv', data.csv_filters);
+        } else {
+            document.getElementById('csvAppliedBanner').style.display = 'none';
+        }
+    } catch (e) {
+        console.error('Load filters error:', e);
+    }
+}
+
+function displayAppliedFilters(type, filters) {
+    const banner = document.getElementById(`${type}AppliedBanner`);
+    const display = document.getElementById(`${type}FilterDisplay`);
+    const ts = document.getElementById(`${type}Timestamp`);
+    if (!banner || !filters || !filters.filters) { if (banner) banner.style.display = 'none'; return; }
+
+    const fd = filters.filters;
+    let html = '';
+    let hasFilters = false;
+
+    if (Array.isArray(fd.stores) && fd.stores.length) {
+        hasFilters = true;
+        html += `<div><strong>Stores:</strong> ${fd.stores.map(s => `<span class="filter-badge">${s}</span>`).join(' ')}</div>`;
+    }
+    if (fd.date_from || fd.date_to) {
+        hasFilters = true;
+        html += `<div><strong>Order Date:</strong> <span class="filter-badge">${fd.date_from || 'Start'} → ${fd.date_to || 'End'}</span></div>`;
+    }
+    if (fd.ship_date_from || fd.ship_date_to) {
+        hasFilters = true;
+        html += `<div><strong>Ship Date:</strong> <span class="filter-badge">${fd.ship_date_from || 'Start'} → ${fd.ship_date_to || 'End'}</span></div>`;
+    }
+    [['status','Status'],['spoc_status','SPOC'],['source','Source'],
+     ['sale_category','Sale Cat'],['category','Category'],['division','Division']].forEach(([key, label]) => {
+        if (Array.isArray(fd[key]) && fd[key].length) {
+            hasFilters = true;
+            html += `<div><strong>${label}:</strong> ${fd[key].map(v => `<span class="filter-badge">${v}</span>`).join(' ')}</div>`;
+        }
+    });
+
+    display.innerHTML = hasFilters ? html : `<span class="no-filters-message">No filters – all data will be exported</span>`;
+    if (ts && filters.timestamp) ts.textContent = new Date(filters.timestamp).toLocaleString();
+    banner.style.display = 'block';
+}
+
+// ============================================================================
+// EXPORT TO SHEETS
+// ============================================================================
+async function exportToSheets() {
+    if (!HAS_SHEETS_ACCESS) {
+        addLog('[ERROR] Access denied – Sheets export restricted to aayushm@kalkifashion.in and billing@kalkifashion.com', 'error');
+        alert('Access denied.\n\nGoogle Sheets export requires:\n• aayushm@kalkifashion.in\n• billing@kalkifashion.com');
+        return;
+    }
+    if (selectedColumns.length === 0) {
+        addLog('[ERROR] No columns selected. Please select at least one column.', 'error');
+        alert('Please select at least one column before exporting.');
+        return;
+    }
+
+    // Save current selection first
+    await saveColumns(true);
+    const filters = getSheetsFilters();
+    await saveFiltersToServer('sheets', filters);
+
+    addLog(`[EXPORT] Starting Google Sheets export (${selectedColumns.length} columns)…`, 'info');
+    addLog(`[FILTER] ${buildFilterSummary(filters)}`, 'info');
+
+    document.getElementById('exportStatus').className = 'status-indicator status-active';
+    document.getElementById('exportText').textContent = 'Exporting…';
+    document.getElementById('exportBadge').className = 'export-badge';
+
+    try {
+        const resp = await fetch('/omnichannel/export-sheets', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(filters)
+        });
+        const data = await resp.json();
+        if (data.success) {
+            addLog(`[SUCCESS] ✅ Sheets export done: ${data.records} records × ${data.columns} columns`, 'success');
+            addLog(`[INFO] Stores: ${(data.stores || []).join(', ')}`, 'info');
+            document.getElementById('exportText').textContent = `Exported ${data.records} rows`;
+            setTimeout(() => {
+                document.getElementById('exportStatus').className = 'status-indicator status-inactive';
+                document.getElementById('exportText').textContent = 'Ready';
+                document.getElementById('exportBadge').className = 'export-badge inactive';
+            }, 10000);
+        } else {
+            addLog(`[ERROR] Sheets export failed: ${data.error}`, 'error');
+            document.getElementById('exportStatus').className = 'status-indicator status-inactive';
+            document.getElementById('exportText').textContent = 'Failed';
+            document.getElementById('exportBadge').className = 'export-badge inactive';
+        }
+    } catch (e) {
+        addLog(`[ERROR] Sheets export error: ${e.message}`, 'error');
+        document.getElementById('exportStatus').className = 'status-indicator status-inactive';
+        document.getElementById('exportText').textContent = 'Error';
+        document.getElementById('exportBadge').className = 'export-badge inactive';
+    }
+}
+
+// ============================================================================
+// EXPORT TO CSV
+// ============================================================================
+async function exportToCSV() {
+    if (selectedColumns.length === 0) {
+        addLog('[ERROR] No columns selected. Please select at least one column.', 'error');
+        alert('Please select at least one column before exporting.');
+        return;
+    }
+    await saveColumns(true);
+    const filters = getCSVFilters();
+    await saveFiltersToServer('csv', filters);
+
+    addLog(`[EXPORT] Starting CSV export (${selectedColumns.length} columns)…`, 'info');
+    addLog(`[FILTER] ${buildFilterSummary(filters)}`, 'info');
+
+    try {
+        const resp = await fetch('/omnichannel/export-csv', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(filters)
+        });
+        if (!resp.ok) {
+            const err = await resp.json();
+            throw new Error(err.error || 'Export failed');
+        }
+        const blob = await resp.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `omnichannel_export_${Date.now()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        addLog(`[SUCCESS] ✅ CSV downloaded successfully`, 'success');
+    } catch (e) {
+        addLog(`[ERROR] CSV export failed: ${e.message}`, 'error');
+    }
+}
+
+// ============================================================================
+// UTILITY ROUTES
+// ============================================================================
+async function testConnection() {
+    addLog('[TEST] Testing Google Sheets connection…', 'info');
+    try {
+        const resp = await fetch('/omnichannel/test-connection', {method: 'POST'});
+        const data = await resp.json();
+        if (data.success) {
+            addLog(`[SUCCESS] Connected: "${data.sheet_title}"`, 'success');
+            addLog(`[INFO] Sheet ID: ${data.sheet_id} | Tab: ${data.tab_name}`, 'info');
+        } else {
+            addLog(`[ERROR] Connection failed: ${data.error}`, 'error');
+        }
+    } catch (e) {
+        addLog(`[ERROR] Test error: ${e.message}`, 'error');
+    }
+}
+
+async function shareSheet() {
+    if (!HAS_SHEETS_ACCESS) return;
+    if (!confirm('Share the Omnichannel sheet with:\n• aayushm@kalkifashion.in\n• billing@kalkifashion.com\n\nContinue?')) return;
+    addLog('[SHARE] Sharing sheet with allowed users…', 'info');
+    try {
+        const resp = await fetch('/omnichannel/share-sheet', {method: 'POST'});
+        const data = await resp.json();
+        if (data.success) {
+            (data.results || []).forEach(r => {
+                const ok = r.status === 'shared as writer';
+                addLog(`[SHARE] ${r.email}: ${r.status}`, ok ? 'success' : 'warning');
+            });
+        } else {
+            addLog(`[ERROR] Share failed: ${data.error}`, 'error');
+        }
+    } catch (e) {
+        addLog(`[ERROR] Share error: ${e.message}`, 'error');
+    }
+}
+
+// ============================================================================
+// ACTIVITY LOG
+// ============================================================================
+function addLog(message, type = 'info') {
+    const ts = new Date().toLocaleTimeString();
+    logMessages.unshift({ts, message, type});
+    if (logMessages.length > maxLogMessages) logMessages = logMessages.slice(0, maxLogMessages);
+    updateLogDisplay();
+}
+
+function updateLogDisplay() {
+    const logDiv = document.getElementById('activityLog');
+    const map = {success: 'text-success', error: 'text-danger', warning: 'text-warning', info: 'text-info'};
+    const icons = {success: '✓', error: '✗', warning: '⚠', info: 'ℹ'};
+    logDiv.innerHTML = logMessages.map(e => {
+        const cls = map[e.type] || 'text-muted';
+        const icon = icons[e.type] || '•';
+        return `<div class="${cls}">${icon} [${e.ts}] ${e.message}</div>`;
+    }).join('') || '<div class="text-muted">No activity yet…</div>';
+    if (autoScroll) logDiv.scrollTop = 0;
+}
+
+function clearLog() {
+    logMessages = [];
+    updateLogDisplay();
+    addLog('[SYSTEM] Log cleared', 'info');
+}
+
+function toggleAutoScroll() {
+    autoScroll = !autoScroll;
+    document.getElementById('scrollText').textContent = autoScroll ? 'Auto-scroll' : 'Manual';
+    document.getElementById('scrollIcon').className = autoScroll ? 'fas fa-arrows-alt-v' : 'fas fa-hand-paper';
+    addLog(`[SYSTEM] Auto-scroll ${autoScroll ? 'enabled' : 'disabled'}`, 'info');
+}
+
+// ============================================================================
+// AUTO-SYNC
+// ============================================================================
+function renderAutosyncStatus(d) {
+    const toggle = document.getElementById('autosyncToggle');
+    if (toggle) toggle.checked = d.enabled;
+
+    const nextEl = document.getElementById('autosyncNextRun');
+    if (nextEl) nextEl.textContent = d.next_run || '—';
+
+    const lastTimeEl = document.getElementById('autosyncLastTime');
+    const lastStatusEl = document.getElementById('autosyncLastStatus');
+    const lastRecEl = document.getElementById('autosyncLastRecords');
+    if (d.last_sync) {
+        if (lastTimeEl) lastTimeEl.textContent = d.last_sync.time || '—';
+        if (lastStatusEl) {
+            lastStatusEl.innerHTML = d.last_sync.success
+                ? '<span class="badge bg-success">Success</span>'
+                : '<span class="badge bg-danger">Failed</span>';
+        }
+        if (lastRecEl) lastRecEl.textContent = d.last_sync.success
+            ? ` ${d.last_sync.records?.toLocaleString()} records` : ` ${d.last_sync.message || ''}`;
+    } else {
+        if (lastTimeEl) lastTimeEl.textContent = 'Never';
+        if (lastStatusEl) lastStatusEl.innerHTML = '<span class="badge bg-secondary">Pending</span>';
+        if (lastRecEl) lastRecEl.textContent = '';
+    }
+}
+
+async function loadAutosyncStatus() {
+    try {
+        const r = await fetch('/omnichannel/autosync-status');
+        const d = await r.json();
+        if (d.success) renderAutosyncStatus(d);
+    } catch (e) { /* silent */ }
+}
+
+async function toggleAutosync(enabled) {
+    try {
+        const r = await fetch('/omnichannel/autosync-toggle', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({enabled})
+        });
+        const d = await r.json();
+        if (d.success) {
+            showToast(d.message, 'success');
+            addLog(`[AUTOSYNC] ${d.message}`, 'info');
+        } else {
+            showToast(d.error || 'Toggle failed', 'error');
+            const toggle = document.getElementById('autosyncToggle');
+            if (toggle) toggle.checked = !enabled;
+        }
+    } catch (e) {
+        showToast('Toggle failed', 'error');
+    }
+}
+
+async function triggerAutoSync() {
+    const btn = document.getElementById('autosyncRunBtn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing…'; }
+    addLog('[AUTOSYNC] Manual sync triggered…', 'info');
+    try {
+        const r = await fetch('/omnichannel/autosync-run-now', {method: 'POST'});
+        const d = await r.json();
+        if (d.success) {
+            showToast(d.message, 'success');
+            addLog('[AUTOSYNC] ' + d.message, 'success');
+            setTimeout(loadAutosyncStatus, 5000);
+            setTimeout(loadAutosyncStatus, 15000);
+            setTimeout(loadAutosyncStatus, 30000);
+        } else {
+            showToast(d.error || 'Sync failed', 'error');
+            addLog('[AUTOSYNC] ' + (d.error || 'Sync failed'), 'error');
+        }
+    } catch (e) {
+        showToast('Sync request failed', 'error');
+    } finally {
+        if (btn) {
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-play"></i> Sync Now';
+            }, 5000);
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadAutosyncStatus);
+setInterval(loadAutosyncStatus, 60000);
+</script>
+</body>
+</html>

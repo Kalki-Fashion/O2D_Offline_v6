@@ -1,0 +1,25 @@
+{
+  "selected_columns": [
+    "store",
+    "date",
+    "kalki_expert",
+    "sale_category",
+    "source",
+    "order_invoice",
+    "invoice_order_converted",
+    "sgcode_invoice_details",
+    "image_link",
+    "product_value",
+    "spoc_status",
+    "flags",
+    "rack",
+    "edd",
+    "oc"
+  ],
+  "timestamp": "2026-03-10T06:41:32.325169Z",
+  "updated_by": {
+    "name": "Abdul Ahad Khan",
+    "email": "billing@kalkifashion.com",
+    "role": "admin"
+  }
+}

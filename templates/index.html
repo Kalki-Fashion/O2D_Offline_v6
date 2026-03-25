@@ -1,0 +1,475 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>🏪 KALKI O2D - Offline</h1>
+        <p class="lead">Select a store to manage data sync between database and Google Sheets</p>
+    </div>
+</div>
+
+<div class="row">
+    {% for store in stores %}
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card store-card">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-shop fs-1 text-primary"></i>
+                </div>
+                <h5 class="card-title">{{ store.title() }} Store</h5>
+                <p class="card-text text-muted">Manage sync for {{ store }} store data</p>
+                <a href="/store/{{ store }}" class="btn btn-primary">
+                    <i class="bi bi-arrow-right"></i> Manage Store
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- System Overview -->
+<div class="mt-5">
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">📊 System Overview</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <i class="bi bi-database-fill fs-2 text-info"></i>
+                        <h6 class="mt-2">Database</h6>
+                        <p class="text-muted">Central MySQL database with {{ stores|length }} store tables</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <i class="bi bi-arrow-left-right fs-2 text-success"></i>
+                        <h6 class="mt-2">Two-Way Sync</h6>
+                        <p class="text-muted">Seamless data synchronization between DB and Sheets</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <i class="bi bi-file-earmark-spreadsheet fs-2 text-warning"></i>
+                        <h6 class="mt-2">Google Sheets</h6>
+                        <p class="text-muted">3 tabs per store: Main, Processing, Shipped</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Workflow Information -->
+<div class="mt-4">
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">🔄 Data Flow Workflow</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0">📝 Main Tab</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled mb-0">
+                                <li><i class="bi bi-arrow-down text-success"></i> <strong>Sheet → Database</strong></li>
+                                <li><i class="bi bi-pencil-square"></i> Primary data entry</li>
+                                <li><i class="bi bi-plus-circle"></i> New orders input</li>
+                                <li><i class="bi bi-download"></i> One-way import</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-warning">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0">⚙️ Processing Tab</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled mb-0">
+                                <li><i class="bi bi-arrow-left-right text-primary"></i> <strong>Two-way sync</strong></li>
+                                <li><i class="bi bi-gear"></i> Orders in progress</li>
+                                <li><i class="bi bi-pencil"></i> Edit & update status</li>
+                                <li><i class="bi bi-arrow-repeat"></i> Sync changes back</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-success">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0">📦 Shipped Tab</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled mb-0">
+                                <li><i class="bi bi-arrow-left-right text-primary"></i> <strong>Two-way sync</strong></li>
+                                <li><i class="bi bi-truck"></i> Completed orders</li>
+                                <li><i class="bi bi-check-circle"></i> Delivery tracking</li>
+                                <li><i class="bi bi-arrow-repeat"></i> Final updates</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="mt-4">
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">⚡ Quick Actions</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6><i class="bi bi-gear"></i> System Setup</h6>
+                    <a href="/config" class="btn btn-outline-secondary btn-sm me-2">
+                        <i class="bi bi-wrench"></i> Configuration
+                    </a>
+                    <button class="btn btn-outline-info btn-sm me-2" onclick="showHelp()">
+                        <i class="bi bi-question-circle"></i> Help
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="showExportModal()">
+                        Export Data
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <h6><i class="bi bi-activity"></i> System Status</h6>
+                    <span class="badge bg-success">✅ Database Connected</span>
+                    <span class="badge bg-info">🔗 Google Sheets Ready</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal fade" id="helpModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">❓ How to Use the System</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>📝 Adding New Data:</h6>
+                <ol>
+                    <li>Go to your store's Google Sheet</li>
+                    <li>Add new rows in the <strong>Main</strong> tab</li>
+                    <li>Click "Sync Main Tab → Database" in the store page</li>
+                </ol>
+
+                <h6 class="mt-4">⚙️ Managing Orders in Process:</h6>
+                <ol>
+                    <li>Click "Database → Processing Tab" to load current processing orders</li>
+                    <li>Edit orders directly in the Google Sheet</li>
+                    <li>Click "Processing Tab → Database" to save changes</li>
+                </ol>
+
+                <h6 class="mt-4">📦 Handling Shipped Orders:</h6>
+                <ol>
+                    <li>Orders automatically appear in Shipped tab based on status</li>
+                    <li>Update delivery information in the Google Sheet</li>
+                    <li>Sync changes back to database</li>
+                </ol>
+
+                <h6 class="mt-4">🔄 Sync Frequency:</h6>
+                <p>Sync as needed - there's no automatic sync. You control when data moves between database and sheets.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="/config" class="btn btn-primary">Setup Guide</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Export Data to CSV</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="exportForm">
+                    <!-- Date Range Filter -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="dateFrom" class="form-label">Date From</label>
+                            <input type="date" class="form-control" id="dateFrom" name="date_from">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="dateTo" class="form-label">Date To</label>
+                            <input type="date" class="form-control" id="dateTo" name="date_to">
+                        </div>
+                    </div>
+
+                    <!-- Store Filter -->
+                    <div class="mb-3">
+                        <label for="storeFilter" class="form-label">Stores</label>
+                        <div class="d-flex mb-2">
+                            <button type="button" class="btn btn-outline-primary btn-sm me-2" onclick="selectAllStores()">Select All</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAllStores()">Clear All</button>
+                        </div>
+                        <div id="storeCheckboxes" class="row">
+                            <!-- Store checkboxes will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Status Filters -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="statusFilter" class="form-label">Status</label>
+                            <select multiple class="form-select" id="statusFilter" name="status" size="6">
+                                <!-- Options will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="spocStatusFilter" class="form-label">SPOC Status</label>
+                            <select multiple class="form-select" id="spocStatusFilter" name="spoc_status" size="6">
+                                <!-- Options will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Category Filters -->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="saleCategoryFilter" class="form-label">Sale Category</label>
+                            <select multiple class="form-select" id="saleCategoryFilter" name="sale_category" size="5">
+                                <!-- Options will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="categoryFilter" class="form-label">Category</label>
+                            <select multiple class="form-select" id="categoryFilter" name="category" size="5">
+                                <!-- Options will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="divisionFilter" class="form-label">Division</label>
+                            <select multiple class="form-select" id="divisionFilter" name="division" size="5">
+                                <!-- Options will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="exportData()" id="exportBtn">
+                    Export CSV
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let filterOptions = {};
+
+function showHelp() {
+    const helpModal = new bootstrap.Modal(document.getElementById('helpModal'));
+    helpModal.show();
+}
+
+async function showExportModal() {
+    try {
+        // Load filter options before showing modal
+        await loadFilterOptions();
+        const exportModal = new bootstrap.Modal(document.getElementById('exportModal'));
+        exportModal.show();
+    } catch (error) {
+        console.error('Error showing export modal:', error);
+        alert('Error loading export options. Please try again.');
+    }
+}
+
+async function loadFilterOptions() {
+    try {
+        const response = await fetch('/export/filter-options');
+        const data = await response.json();
+        
+        if (data.success) {
+            filterOptions = data.filter_options;
+            populateFilterOptions();
+        } else {
+            console.error('Failed to load filter options:', data.error);
+            throw new Error(data.error || 'Failed to load filter options');
+        }
+    } catch (error) {
+        console.error('Error loading filter options:', error);
+        throw error;
+    }
+}
+
+function populateFilterOptions() {
+    try {
+        // Populate date range
+        if (filterOptions.date_range) {
+            const dateFromEl = document.getElementById('dateFrom');
+            const dateToEl = document.getElementById('dateTo');
+            if (filterOptions.date_range.min && dateFromEl) {
+                dateFromEl.min = filterOptions.date_range.min;
+            }
+            if (filterOptions.date_range.max && dateToEl) {
+                dateToEl.max = filterOptions.date_range.max;
+            }
+        }
+
+        // Populate store checkboxes
+        const storeContainer = document.getElementById('storeCheckboxes');
+        if (storeContainer) {
+            storeContainer.innerHTML = '';
+            if (filterOptions.stores) {
+                filterOptions.stores.forEach(store => {
+                    const colDiv = document.createElement('div');
+                    colDiv.className = 'col-md-4 col-sm-6';
+                    colDiv.innerHTML = `
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="${store.value}" id="store_${store.value}" name="stores" checked>
+                            <label class="form-check-label" for="store_${store.value}">
+                                ${store.label}
+                            </label>
+                        </div>
+                    `;
+                    storeContainer.appendChild(colDiv);
+                });
+            }
+        }
+
+        // Populate select dropdowns
+        const selectFields = ['status', 'spoc_status', 'sale_category', 'category', 'division'];
+        selectFields.forEach(field => {
+            const select = document.getElementById(field + 'Filter');
+            if (select) {
+                select.innerHTML = '';
+                if (filterOptions[field]) {
+                    filterOptions[field].forEach(option => {
+                        const optionElement = document.createElement('option');
+                        optionElement.value = option.value;
+                        optionElement.textContent = option.label;
+                        select.appendChild(optionElement);
+                    });
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error populating filter options:', error);
+    }
+}
+
+function selectAllStores() {
+    const checkboxes = document.querySelectorAll('input[name="stores"]');
+    checkboxes.forEach(cb => cb.checked = true);
+}
+
+function clearAllStores() {
+    const checkboxes = document.querySelectorAll('input[name="stores"]');
+    checkboxes.forEach(cb => cb.checked = false);
+}
+
+async function exportData() {
+    const exportBtn = document.getElementById('exportBtn');
+    const originalText = exportBtn.innerHTML;
+    
+    try {
+        // Disable button and show loading
+        exportBtn.disabled = true;
+        exportBtn.innerHTML = 'Exporting...';
+        
+        // Collect form data
+        const formData = {};
+        
+        // Date filters
+        const dateFromEl = document.getElementById('dateFrom');
+        const dateToEl = document.getElementById('dateTo');
+        formData.date_from = dateFromEl ? (dateFromEl.value || null) : null;
+        formData.date_to = dateToEl ? (dateToEl.value || null) : null;
+        
+        // Store filters (selected checkboxes) - if none selected, send empty array to default to all
+        const selectedStores = [];
+        const storeCheckboxes = document.querySelectorAll('input[name="stores"]:checked');
+        storeCheckboxes.forEach(cb => selectedStores.push(cb.value));
+        formData.stores = selectedStores; // Backend will handle empty array by defaulting to all stores
+        
+        // Multi-select filters - safely get selected values
+        const selectFields = ['status', 'spoc_status', 'sale_category', 'category', 'division'];
+        selectFields.forEach(field => {
+            const select = document.getElementById(field + 'Filter');
+            const selectedValues = [];
+            if (select && select.selectedOptions) {
+                for (let i = 0; i < select.selectedOptions.length; i++) {
+                    selectedValues.push(select.selectedOptions[i].value);
+                }
+            }
+            formData[field] = selectedValues;
+        });
+        
+        console.log('Export filters:', formData);
+        
+        // Send export request
+        const response = await fetch('/export/csv', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (response.ok) {
+            // Get filename from Content-Disposition header
+            const contentDisposition = response.headers.get('Content-Disposition');
+            let filename = 'kalki_export.csv';
+            if (contentDisposition) {
+                const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+                if (filenameMatch) {
+                    filename = filenameMatch[1];
+                }
+            }
+            
+            // Download the file
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            
+            // Close modal
+            const exportModal = bootstrap.Modal.getInstance(document.getElementById('exportModal'));
+            if (exportModal) {
+                exportModal.hide();
+            }
+            
+            // Show success message
+            alert('Data exported successfully!');
+            
+        } else {
+            const errorData = await response.json();
+            alert('Export failed: ' + (errorData.error || 'Unknown error'));
+        }
+        
+    } catch (error) {
+        console.error('Export error:', error);
+        alert('Export failed: ' + error.message);
+    } finally {
+        // Re-enable button
+        exportBtn.disabled = false;
+        exportBtn.innerHTML = originalText;
+    }
+}
+</script>
+{% endblock %}

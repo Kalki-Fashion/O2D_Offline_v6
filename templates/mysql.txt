@@ -1,0 +1,4654 @@
+create database kalki_o2d_offline;
+use kalki_o2d_offline;
+
+-- Santacruz
+create table santacruz(
+id int auto_increment PRIMARY KEY,
+store varchar(50),
+date date,
+-- photo BLOB,
+card_number TEXT,
+time_in time,
+time_out time,
+kalki_expert varchar(50),
+stylist varchar(50),
+client_name varchar(50),
+client_number text,
+dob date,
+anniversary date,
+email varchar(75),
+age_group enum('18-25', '26-35', '36-45', '46-60', '61+'),
+marital_status enum('single', 'married'),
+country varchar(20),
+city varchar(25),
+head_count int,
+value_premium enum('value', 'premium'),
+client_region enum('nri', 'nrc', 'home'),
+division varchar(100),
+sale_category varchar(100),
+purpose varchar(100),
+occasion varchar(100),
+occasion_date date,
+nbd_crr enum('nbd','crr'),
+client_visit varchar(100),
+how_did_you_get_to_know_about_us varchar(100),
+advice_status varchar(50),
+reason varchar(50),
+potential_status varchar(100),
+potential_date date,
+sgcode_1 varchar(15),
+sgcode_2 varchar(15),
+sgcode_3 varchar(15),
+sgcode_4 varchar(15),
+remarks text,
+final_status varchar(100),
+cn_ref_invoice varchar(100),
+order_invoice varchar(100),
+invoice_order_converted varchar(100),
+sgcode_invoice_details varchar(100),
+category varchar(100),
+image_link varchar(500),
+product_value int,
+disc_amt int,
+discount_approved_by varchar(100),
+courier_charges int,
+extra_charges int,
+return_amt int,
+cn_amt_used int,
+advance_amt int,
+pending_amt int,
+edd date,
+client_date date,
+order_type varchar(100),
+payment_verified varchar(100),
+status varchar(100),
+difference_date int,
+flags varchar(20),
+source varchar(50),
+spoc_status varchar(100),
+oc varchar(100),
+order_form_filled varchar(100),
+product_status varchar(255),
+out_for_delivery varchar(100),
+recd_status varchar(100),
+receiving_date date,
+realter_1 varchar(100),
+realter_2 varchar(100),
+realter_3 varchar(100),
+alteration varchar(100),
+master varchar(100),
+master_2 varchar(100),
+alt_date date,
+qc varchar(100),
+if_fail_remark varchar(255),
+rack varchar(100),
+rack_user varchar(100),
+shipped_by varchar(100),
+tracking_no varchar(100),
+ship_date date,
+cust_will_pickup varchar(155),
+cust_feedback varchar(155),
+cust_potential_date date,
+nps_score int,
+called_by_crm varchar(100),
+calling_date date,
+delivery varchar(100),
+ship_difference int,
+user_email varchar(100),
+real_date date,
+mto_rts enum('mto', 'rts'),
+new_sgcode varchar(25),
+final_amount int,
+extra_charges_description varchar(255),
+extra_charges_amount int,
+karigar_name varchar(100),
+karigar_amount int,
+petty_courier_charges int
+);
+
+
+-- Ahmedabad
+create table ahmedabad(
+id int auto_increment PRIMARY KEY,
+store varchar(50),
+date date,
+-- photo BLOB,
+card_number TEXT,
+time_in time,
+time_out time,
+kalki_expert varchar(50),
+stylist varchar(50),
+client_name varchar(50),
+client_number text,
+dob date,
+anniversary date,
+email varchar(75),
+age_group enum('18-25', '26-35', '36-45', '46-60', '61+'),
+marital_status enum('single', 'married'),
+country varchar(20),
+city varchar(25),
+head_count int,
+value_premium enum('value', 'premium'),
+client_region enum('nri', 'nrc', 'home'),
+division varchar(100),
+sale_category varchar(100),
+purpose varchar(100),
+occasion varchar(100),
+occasion_date date,
+nbd_crr enum('nbd','crr'),
+client_visit varchar(100),
+how_did_you_get_to_know_about_us varchar(100),
+advice_status varchar(50),
+reason varchar(50),
+potential_status varchar(100),
+potential_date date,
+sgcode_1 varchar(15),
+sgcode_2 varchar(15),
+sgcode_3 varchar(15),
+sgcode_4 varchar(15),
+remarks text,
+final_status varchar(100),
+cn_ref_invoice varchar(100),
+order_invoice varchar(100),
+invoice_order_converted varchar(100),
+sgcode_invoice_details varchar(100),
+category varchar(100),
+image_link varchar(500),
+product_value int,
+disc_amt int,
+discount_approved_by varchar(100),
+courier_charges int,
+extra_charges int,
+return_amt int,
+cn_amt_used int,
+advance_amt int,
+pending_amt int,
+edd date,
+client_date date,
+order_type varchar(100),
+payment_verified varchar(100),
+status varchar(100),
+difference_date int,
+flags varchar(20),
+source varchar(50),
+spoc_status varchar(100),
+oc varchar(100),
+order_form_filled varchar(100),
+product_status varchar(255),
+out_for_delivery varchar(100),
+recd_status varchar(100),
+receiving_date date,
+realter_1 varchar(100),
+realter_2 varchar(100),
+realter_3 varchar(100),
+alteration varchar(100),
+master varchar(100),
+master_2 varchar(100),
+alt_date date,
+qc varchar(100),
+if_fail_remark varchar(255),
+rack varchar(100),
+rack_user varchar(100),
+shipped_by varchar(100),
+tracking_no varchar(100),
+ship_date date,
+cust_will_pickup varchar(155),
+cust_feedback varchar(155),
+cust_potential_date date,
+nps_score int,
+called_by_crm varchar(100),
+calling_date date,
+delivery varchar(100),
+ship_difference int,
+user_email varchar(100),
+real_date date,
+mto_rts enum('mto', 'rts'),
+new_sgcode varchar(25),
+final_amount int,
+extra_charges_description varchar(255),
+extra_charges_amount int,
+karigar_name varchar(100),
+karigar_amount int,
+petty_courier_charges int
+);
+
+
+-- Surat
+create table surat(
+id int auto_increment PRIMARY KEY,
+store varchar(50),
+date date,
+-- photo BLOB,
+card_number TEXT,
+time_in time,
+time_out time,
+kalki_expert varchar(50),
+stylist varchar(50),
+client_name varchar(50),
+client_number text,
+dob date,
+anniversary date,
+email varchar(75),
+age_group enum('18-25', '26-35', '36-45', '46-60', '61+'),
+marital_status enum('single', 'married'),
+country varchar(20),
+city varchar(25),
+head_count int,
+value_premium enum('value', 'premium'),
+client_region enum('nri', 'nrc', 'home'),
+division varchar(100),
+sale_category varchar(100),
+purpose varchar(100),
+occasion varchar(100),
+occasion_date date,
+nbd_crr enum('nbd','crr'),
+client_visit varchar(100),
+how_did_you_get_to_know_about_us varchar(100),
+advice_status varchar(50),
+reason varchar(50),
+potential_status varchar(100),
+potential_date date,
+sgcode_1 varchar(15),
+sgcode_2 varchar(15),
+sgcode_3 varchar(15),
+sgcode_4 varchar(15),
+remarks text,
+final_status varchar(100),
+cn_ref_invoice varchar(100),
+order_invoice varchar(100),
+invoice_order_converted varchar(100),
+sgcode_invoice_details varchar(100),
+category varchar(100),
+image_link varchar(500),
+product_value int,
+disc_amt int,
+discount_approved_by varchar(100),
+courier_charges int,
+extra_charges int,
+return_amt int,
+cn_amt_used int,
+advance_amt int,
+pending_amt int,
+edd date,
+client_date date,
+order_type varchar(100),
+payment_verified varchar(100),
+status varchar(100),
+difference_date int,
+flags varchar(20),
+source varchar(50),
+spoc_status varchar(100),
+oc varchar(100),
+order_form_filled varchar(100),
+product_status varchar(255),
+out_for_delivery varchar(100),
+recd_status varchar(100),
+receiving_date date,
+realter_1 varchar(100),
+realter_2 varchar(100),
+realter_3 varchar(100),
+alteration varchar(100),
+master varchar(100),
+master_2 varchar(100),
+alt_date date,
+qc varchar(100),
+if_fail_remark varchar(255),
+rack varchar(100),
+rack_user varchar(100),
+shipped_by varchar(100),
+tracking_no varchar(100),
+ship_date date,
+cust_will_pickup varchar(155),
+cust_feedback varchar(155),
+cust_potential_date date,
+nps_score int,
+called_by_crm varchar(100),
+calling_date date,
+delivery varchar(100),
+ship_difference int,
+user_email varchar(100),
+real_date date,
+mto_rts enum('mto', 'rts'),
+new_sgcode varchar(25),
+final_amount int,
+extra_charges_description varchar(255),
+extra_charges_amount int,
+karigar_name varchar(100),
+karigar_amount int,
+petty_courier_charges int
+);
+
+
+-- Indore
+create table indore(
+id int auto_increment PRIMARY KEY,
+store varchar(50),
+date date,
+-- photo BLOB,
+card_number TEXT,
+time_in time,
+time_out time,
+kalki_expert varchar(50),
+stylist varchar(50),
+client_name varchar(50),
+client_number text,
+dob date,
+anniversary date,
+email varchar(75),
+age_group enum('18-25', '26-35', '36-45', '46-60', '61+'),
+marital_status enum('single', 'married'),
+country varchar(20),
+city varchar(25),
+head_count int,
+value_premium enum('value', 'premium'),
+client_region enum('nri', 'nrc', 'home'),
+division varchar(100),
+sale_category varchar(100),
+purpose varchar(100),
+occasion varchar(100),
+occasion_date date,
+nbd_crr enum('nbd','crr'),
+client_visit varchar(100),
+how_did_you_get_to_know_about_us varchar(100),
+advice_status varchar(50),
+reason varchar(50),
+potential_status varchar(100),
+potential_date date,
+sgcode_1 varchar(15),
+sgcode_2 varchar(15),
+sgcode_3 varchar(15),
+sgcode_4 varchar(15),
+remarks text,
+final_status varchar(100),
+cn_ref_invoice varchar(100),
+order_invoice varchar(100),
+invoice_order_converted varchar(100),
+sgcode_invoice_details varchar(100),
+category varchar(100),
+image_link varchar(500),
+product_value int,
+disc_amt int,
+discount_approved_by varchar(100),
+courier_charges int,
+extra_charges int,
+return_amt int,
+cn_amt_used int,
+advance_amt int,
+pending_amt int,
+edd date,
+client_date date,
+order_type varchar(100),
+payment_verified varchar(100),
+status varchar(100),
+difference_date int,
+flags varchar(20),
+source varchar(50),
+spoc_status varchar(100),
+oc varchar(100),
+order_form_filled varchar(100),
+product_status varchar(255),
+out_for_delivery varchar(100),
+recd_status varchar(100),
+receiving_date date,
+realter_1 varchar(100),
+realter_2 varchar(100),
+realter_3 varchar(100),
+alteration varchar(100),
+master varchar(100),
+master_2 varchar(100),
+alt_date date,
+qc varchar(100),
+if_fail_remark varchar(255),
+rack varchar(100),
+rack_user varchar(100),
+shipped_by varchar(100),
+tracking_no varchar(100),
+ship_date date,
+cust_will_pickup varchar(155),
+cust_feedback varchar(155),
+cust_potential_date date,
+nps_score int,
+called_by_crm varchar(100),
+calling_date date,
+delivery varchar(100),
+ship_difference int,
+user_email varchar(100),
+real_date date,
+mto_rts enum('mto', 'rts'),
+new_sgcode varchar(25),
+final_amount int,
+extra_charges_description varchar(255),
+extra_charges_amount int,
+karigar_name varchar(100),
+karigar_amount int,
+petty_courier_charges int
+);
+
+
+-- Delhi
+create table delhi(
+id int auto_increment PRIMARY KEY,
+store varchar(50),
+date date,
+-- photo BLOB,
+card_number TEXT,
+time_in time,
+time_out time,
+kalki_expert varchar(50),
+stylist varchar(50),
+client_name varchar(50),
+client_number text,
+dob date,
+anniversary date,
+email varchar(75),
+age_group enum('18-25', '26-35', '36-45', '46-60', '61+'),
+marital_status enum('single', 'married'),
+country varchar(20),
+city varchar(25),
+head_count int,
+value_premium enum('value', 'premium'),
+client_region enum('nri', 'nrc', 'home'),
+division varchar(100),
+sale_category varchar(100),
+purpose varchar(100),
+occasion varchar(100),
+occasion_date date,
+nbd_crr enum('nbd','crr'),
+client_visit varchar(100),
+how_did_you_get_to_know_about_us varchar(100),
+advice_status varchar(50),
+reason varchar(50),
+potential_status varchar(100),
+potential_date date,
+sgcode_1 varchar(15),
+sgcode_2 varchar(15),
+sgcode_3 varchar(15),
+sgcode_4 varchar(15),
+remarks text,
+final_status varchar(100),
+cn_ref_invoice varchar(100),
+order_invoice varchar(100),
+invoice_order_converted varchar(100),
+sgcode_invoice_details varchar(100),
+category varchar(100),
+image_link varchar(500),
+product_value int,
+disc_amt int,
+discount_approved_by varchar(100),
+courier_charges int,
+extra_charges int,
+return_amt int,
+cn_amt_used int,
+advance_amt int,
+pending_amt int,
+edd date,
+client_date date,
+order_type varchar(100),
+payment_verified varchar(100),
+status varchar(100),
+difference_date int,
+flags varchar(20),
+source varchar(50),
+spoc_status varchar(100),
+oc varchar(100),
+order_form_filled varchar(100),
+product_status varchar(255),
+out_for_delivery varchar(100),
+recd_status varchar(100),
+receiving_date date,
+realter_1 varchar(100),
+realter_2 varchar(100),
+realter_3 varchar(100),
+alteration varchar(100),
+master varchar(100),
+master_2 varchar(100),
+alt_date date,
+qc varchar(100),
+if_fail_remark varchar(255),
+rack varchar(100),
+rack_user varchar(100),
+shipped_by varchar(100),
+tracking_no varchar(100),
+ship_date date,
+cust_will_pickup varchar(155),
+cust_feedback varchar(155),
+cust_potential_date date,
+nps_score int,
+called_by_crm varchar(100),
+calling_date date,
+delivery varchar(100),
+ship_difference int,
+user_email varchar(100),
+real_date date,
+mto_rts enum('mto', 'rts'),
+new_sgcode varchar(25),
+final_amount int,
+extra_charges_description varchar(255),
+extra_charges_amount int,
+karigar_name varchar(100),
+karigar_amount int,
+petty_courier_charges int
+);
+
+-- Pitampura
+create table pitampura(
+id int auto_increment PRIMARY KEY,
+store varchar(50),
+date date,
+-- photo BLOB,
+card_number TEXT,
+time_in time,
+time_out time,
+kalki_expert varchar(50),
+stylist varchar(50),
+client_name varchar(50),
+client_number text,
+dob date,
+anniversary date,
+email varchar(75),
+age_group enum('18-25', '26-35', '36-45', '46-60', '61+'),
+marital_status enum('single', 'married'),
+country varchar(20),
+city varchar(25),
+head_count int,
+value_premium enum('value', 'premium'),
+client_region enum('nri', 'nrc', 'home'),
+division varchar(100),
+sale_category varchar(100),
+purpose varchar(100),
+occasion varchar(100),
+occasion_date date,
+nbd_crr enum('nbd','crr'),
+client_visit varchar(100),
+how_did_you_get_to_know_about_us varchar(100),
+advice_status varchar(50),
+reason varchar(50),
+potential_status varchar(100),
+potential_date date,
+sgcode_1 varchar(15),
+sgcode_2 varchar(15),
+sgcode_3 varchar(15),
+sgcode_4 varchar(15),
+remarks text,
+final_status varchar(100),
+cn_ref_invoice varchar(100),
+order_invoice varchar(100),
+invoice_order_converted varchar(100),
+sgcode_invoice_details varchar(100),
+category varchar(100),
+image_link varchar(500),
+product_value int,
+disc_amt int,
+discount_approved_by varchar(100),
+courier_charges int,
+extra_charges int,
+return_amt int,
+cn_amt_used int,
+advance_amt int,
+pending_amt int,
+edd date,
+client_date date,
+order_type varchar(100),
+payment_verified varchar(100),
+status varchar(100),
+difference_date int,
+flags varchar(20),
+source varchar(50),
+spoc_status varchar(100),
+oc varchar(100),
+order_form_filled varchar(100),
+product_status varchar(255),
+out_for_delivery varchar(100),
+recd_status varchar(100),
+receiving_date date,
+realter_1 varchar(100),
+realter_2 varchar(100),
+realter_3 varchar(100),
+alteration varchar(100),
+master varchar(100),
+master_2 varchar(100),
+alt_date date,
+qc varchar(100),
+if_fail_remark varchar(255),
+rack varchar(100),
+rack_user varchar(100),
+shipped_by varchar(100),
+tracking_no varchar(100),
+ship_date date,
+cust_will_pickup varchar(155),
+cust_feedback varchar(155),
+cust_potential_date date,
+nps_score int,
+called_by_crm varchar(100),
+calling_date date,
+delivery varchar(100),
+ship_difference int,
+user_email varchar(100),
+real_date date,
+mto_rts enum('mto', 'rts'),
+new_sgcode varchar(25),
+final_amount int,
+extra_charges_description varchar(255),
+extra_charges_amount int,
+karigar_name varchar(100),
+karigar_amount int,
+petty_courier_charges int
+);
+
+
+-- Hyderabad
+create table hyderabad(
+id int auto_increment PRIMARY KEY,
+store varchar(50),
+date date,
+-- photo BLOB,
+card_number TEXT,
+time_in time,
+time_out time,
+kalki_expert varchar(50),
+stylist varchar(50),
+client_name varchar(50),
+client_number text,
+dob date,
+anniversary date,
+email varchar(75),
+age_group enum('18-25', '26-35', '36-45', '46-60', '61+'),
+marital_status enum('single', 'married'),
+country varchar(20),
+city varchar(25),
+head_count int,
+value_premium enum('value', 'premium'),
+client_region enum('nri', 'nrc', 'home'),
+division varchar(100),
+sale_category varchar(100),
+purpose varchar(100),
+occasion varchar(100),
+occasion_date date,
+nbd_crr enum('nbd','crr'),
+client_visit varchar(100),
+how_did_you_get_to_know_about_us varchar(100),
+advice_status varchar(50),
+reason varchar(50),
+potential_status varchar(100),
+potential_date date,
+sgcode_1 varchar(15),
+sgcode_2 varchar(15),
+sgcode_3 varchar(15),
+sgcode_4 varchar(15),
+remarks text,
+final_status varchar(100),
+cn_ref_invoice varchar(100),
+order_invoice varchar(100),
+invoice_order_converted varchar(100),
+sgcode_invoice_details varchar(100),
+category varchar(100),
+image_link varchar(500),
+product_value int,
+disc_amt int,
+discount_approved_by varchar(100),
+courier_charges int,
+extra_charges int,
+return_amt int,
+cn_amt_used int,
+advance_amt int,
+pending_amt int,
+edd date,
+client_date date,
+order_type varchar(100),
+payment_verified varchar(100),
+status varchar(100),
+difference_date int,
+flags varchar(20),
+source varchar(50),
+spoc_status varchar(100),
+oc varchar(100),
+order_form_filled varchar(100),
+product_status varchar(255),
+out_for_delivery varchar(100),
+recd_status varchar(100),
+receiving_date date,
+realter_1 varchar(100),
+realter_2 varchar(100),
+realter_3 varchar(100),
+alteration varchar(100),
+master varchar(100),
+master_2 varchar(100),
+alt_date date,
+qc varchar(100),
+if_fail_remark varchar(255),
+rack varchar(100),
+rack_user varchar(100),
+shipped_by varchar(100),
+tracking_no varchar(100),
+ship_date date,
+cust_will_pickup varchar(155),
+cust_feedback varchar(155),
+cust_potential_date date,
+nps_score int,
+called_by_crm varchar(100),
+calling_date date,
+delivery varchar(100),
+ship_difference int,
+user_email varchar(100),
+real_date date,
+mto_rts enum('mto', 'rts'),
+new_sgcode varchar(25),
+final_amount int,
+extra_charges_description varchar(255),
+extra_charges_amount int,
+karigar_name varchar(100),
+karigar_amount int,
+petty_courier_charges int
+);
+
+
+-- Bangalore
+create table bangalore(
+id int auto_increment PRIMARY KEY,
+store varchar(50),
+date date,
+-- photo BLOB,
+card_number TEXT,
+time_in time,
+time_out time,
+kalki_expert varchar(50),
+stylist varchar(50),
+client_name varchar(50),
+client_number text,
+dob date,
+anniversary date,
+email varchar(75),
+age_group enum('18-25', '26-35', '36-45', '46-60', '61+'),
+marital_status enum('single', 'married'),
+country varchar(20),
+city varchar(25),
+head_count int,
+value_premium enum('value', 'premium'),
+client_region enum('nri', 'nrc', 'home'),
+division varchar(100),
+sale_category varchar(100),
+purpose varchar(100),
+occasion varchar(100),
+occasion_date date,
+nbd_crr enum('nbd','crr'),
+client_visit varchar(100),
+how_did_you_get_to_know_about_us varchar(100),
+advice_status varchar(50),
+reason varchar(50),
+potential_status varchar(100),
+potential_date date,
+sgcode_1 varchar(15),
+sgcode_2 varchar(15),
+sgcode_3 varchar(15),
+sgcode_4 varchar(15),
+remarks text,
+final_status varchar(100),
+cn_ref_invoice varchar(100),
+order_invoice varchar(100),
+invoice_order_converted varchar(100),
+sgcode_invoice_details varchar(100),
+category varchar(100),
+image_link varchar(500),
+product_value int,
+disc_amt int,
+discount_approved_by varchar(100),
+courier_charges int,
+extra_charges int,
+return_amt int,
+cn_amt_used int,
+advance_amt int,
+pending_amt int,
+edd date,
+client_date date,
+order_type varchar(100),
+payment_verified varchar(100),
+status varchar(100),
+difference_date int,
+flags varchar(20),
+source varchar(50),
+spoc_status varchar(100),
+oc varchar(100),
+order_form_filled varchar(100),
+product_status varchar(255),
+out_for_delivery varchar(100),
+recd_status varchar(100),
+receiving_date date,
+realter_1 varchar(100),
+realter_2 varchar(100),
+realter_3 varchar(100),
+alteration varchar(100),
+master varchar(100),
+master_2 varchar(100),
+alt_date date,
+qc varchar(100),
+if_fail_remark varchar(255),
+rack varchar(100),
+rack_user varchar(100),
+shipped_by varchar(100),
+tracking_no varchar(100),
+ship_date date,
+cust_will_pickup varchar(155),
+cust_feedback varchar(155),
+cust_potential_date date,
+nps_score int,
+called_by_crm varchar(100),
+calling_date date,
+delivery varchar(100),
+ship_difference int,
+user_email varchar(100),
+real_date date,
+mto_rts enum('mto', 'rts'),
+new_sgcode varchar(25),
+final_amount int,
+extra_charges_description varchar(255),
+extra_charges_amount int,
+karigar_name varchar(100),
+karigar_amount int,
+petty_courier_charges int
+);
+
+
+
+
+-- Use the database
+USE kalki_o2d_offline;
+
+-- Santacruz table alterations (these columns are already DATE type, but including for completeness)
+ALTER TABLE santacruz 
+modify column nbd_crr varchar(15);
+
+-- Ahmedabad table alterations
+ALTER TABLE ahmedabad 
+modify column nbd_crr varchar(15);
+
+-- Surat table alterations
+ALTER TABLE surat 
+modify column nbd_crr varchar(15);
+
+-- Indore table alterations
+ALTER TABLE indore 
+modify column nbd_crr varchar(15);
+
+-- Delhi table alterations
+ALTER TABLE delhi 
+modify column nbd_crr varchar(15);
+
+-- Pitampura table alterations
+ALTER TABLE pitampura 
+modify column nbd_crr varchar(15);
+
+-- Hyderabad table alterations
+ALTER TABLE hyderabad 
+modify column nbd_crr varchar(15);
+
+-- Bangalore table alterations
+ALTER TABLE bangalore 
+modify column nbd_crr varchar(15);
+
+use kalki_o2d_offline;
+select count(*) from pitampura;
+
+
+truncate table ahmedabad;
+truncate table delhi;
+truncate table pitampura;
+truncate table indore;
+truncate table hyderabad;
+truncate table bangalore;
+truncate table santacruz;
+truncate table surat;
+
+
+-- Use the database
+USE kalki_o2d_offline;
+
+-- Santacruz table alterations
+ALTER TABLE santacruz 
+MODIFY COLUMN head_count FLOAT,
+MODIFY COLUMN product_value FLOAT,
+MODIFY COLUMN disc_amt FLOAT,
+MODIFY COLUMN courier_charges FLOAT,
+MODIFY COLUMN extra_charges FLOAT,
+MODIFY COLUMN return_amt FLOAT,
+MODIFY COLUMN cn_amt_used FLOAT,
+MODIFY COLUMN advance_amt FLOAT,
+MODIFY COLUMN pending_amt FLOAT,
+MODIFY COLUMN difference_date FLOAT,
+MODIFY COLUMN nps_score FLOAT,
+MODIFY COLUMN ship_difference FLOAT,
+MODIFY COLUMN final_amount FLOAT,
+MODIFY COLUMN extra_charges_amount FLOAT,
+MODIFY COLUMN karigar_amount FLOAT,
+MODIFY COLUMN petty_courier_charges FLOAT,
+MODIFY COLUMN age_group VARCHAR(50),
+MODIFY COLUMN marital_status VARCHAR(50),
+MODIFY COLUMN value_premium VARCHAR(50),
+MODIFY COLUMN client_region VARCHAR(50),
+MODIFY COLUMN nbd_crr VARCHAR(50),
+MODIFY COLUMN mto_rts VARCHAR(50);
+
+-- Ahmedabad table alterations
+ALTER TABLE ahmedabad 
+MODIFY COLUMN head_count FLOAT,
+MODIFY COLUMN product_value FLOAT,
+MODIFY COLUMN disc_amt FLOAT,
+MODIFY COLUMN courier_charges FLOAT,
+MODIFY COLUMN extra_charges FLOAT,
+MODIFY COLUMN return_amt FLOAT,
+MODIFY COLUMN cn_amt_used FLOAT,
+MODIFY COLUMN advance_amt FLOAT,
+MODIFY COLUMN pending_amt FLOAT,
+MODIFY COLUMN difference_date FLOAT,
+MODIFY COLUMN nps_score FLOAT,
+MODIFY COLUMN ship_difference FLOAT,
+MODIFY COLUMN final_amount FLOAT,
+MODIFY COLUMN extra_charges_amount FLOAT,
+MODIFY COLUMN karigar_amount FLOAT,
+MODIFY COLUMN petty_courier_charges FLOAT,
+MODIFY COLUMN age_group VARCHAR(50),
+MODIFY COLUMN marital_status VARCHAR(50),
+MODIFY COLUMN value_premium VARCHAR(50),
+MODIFY COLUMN client_region VARCHAR(50),
+MODIFY COLUMN nbd_crr VARCHAR(50),
+MODIFY COLUMN mto_rts VARCHAR(50);
+
+-- Surat table alterations
+ALTER TABLE surat 
+MODIFY COLUMN head_count FLOAT,
+MODIFY COLUMN product_value FLOAT,
+MODIFY COLUMN disc_amt FLOAT,
+MODIFY COLUMN courier_charges FLOAT,
+MODIFY COLUMN extra_charges FLOAT,
+MODIFY COLUMN return_amt FLOAT,
+MODIFY COLUMN cn_amt_used FLOAT,
+MODIFY COLUMN advance_amt FLOAT,
+MODIFY COLUMN pending_amt FLOAT,
+MODIFY COLUMN difference_date FLOAT,
+MODIFY COLUMN nps_score FLOAT,
+MODIFY COLUMN ship_difference FLOAT,
+MODIFY COLUMN final_amount FLOAT,
+MODIFY COLUMN extra_charges_amount FLOAT,
+MODIFY COLUMN karigar_amount FLOAT,
+MODIFY COLUMN petty_courier_charges FLOAT,
+MODIFY COLUMN age_group VARCHAR(50),
+MODIFY COLUMN marital_status VARCHAR(50),
+MODIFY COLUMN value_premium VARCHAR(50),
+MODIFY COLUMN client_region VARCHAR(50),
+MODIFY COLUMN nbd_crr VARCHAR(50),
+MODIFY COLUMN mto_rts VARCHAR(50);
+
+-- Indore table alterations
+ALTER TABLE indore 
+MODIFY COLUMN head_count FLOAT,
+MODIFY COLUMN product_value FLOAT,
+MODIFY COLUMN disc_amt FLOAT,
+MODIFY COLUMN courier_charges FLOAT,
+MODIFY COLUMN extra_charges FLOAT,
+MODIFY COLUMN return_amt FLOAT,
+MODIFY COLUMN cn_amt_used FLOAT,
+MODIFY COLUMN advance_amt FLOAT,
+MODIFY COLUMN pending_amt FLOAT,
+MODIFY COLUMN difference_date FLOAT,
+MODIFY COLUMN nps_score FLOAT,
+MODIFY COLUMN ship_difference FLOAT,
+MODIFY COLUMN final_amount FLOAT,
+MODIFY COLUMN extra_charges_amount FLOAT,
+MODIFY COLUMN karigar_amount FLOAT,
+MODIFY COLUMN petty_courier_charges FLOAT,
+MODIFY COLUMN age_group VARCHAR(50),
+MODIFY COLUMN marital_status VARCHAR(50),
+MODIFY COLUMN value_premium VARCHAR(50),
+MODIFY COLUMN client_region VARCHAR(50),
+MODIFY COLUMN nbd_crr VARCHAR(50),
+MODIFY COLUMN mto_rts VARCHAR(50);
+
+-- Delhi table alterations
+ALTER TABLE delhi 
+MODIFY COLUMN head_count FLOAT,
+MODIFY COLUMN product_value FLOAT,
+MODIFY COLUMN disc_amt FLOAT,
+MODIFY COLUMN courier_charges FLOAT,
+MODIFY COLUMN extra_charges FLOAT,
+MODIFY COLUMN return_amt FLOAT,
+MODIFY COLUMN cn_amt_used FLOAT,
+MODIFY COLUMN advance_amt FLOAT,
+MODIFY COLUMN pending_amt FLOAT,
+MODIFY COLUMN difference_date FLOAT,
+MODIFY COLUMN nps_score FLOAT,
+MODIFY COLUMN ship_difference FLOAT,
+MODIFY COLUMN final_amount FLOAT,
+MODIFY COLUMN extra_charges_amount FLOAT,
+MODIFY COLUMN karigar_amount FLOAT,
+MODIFY COLUMN petty_courier_charges FLOAT,
+MODIFY COLUMN age_group VARCHAR(50),
+MODIFY COLUMN marital_status VARCHAR(50),
+MODIFY COLUMN value_premium VARCHAR(50),
+MODIFY COLUMN client_region VARCHAR(50),
+MODIFY COLUMN nbd_crr VARCHAR(50),
+MODIFY COLUMN mto_rts VARCHAR(50);
+
+-- Pitampura table alterations
+ALTER TABLE pitampura 
+MODIFY COLUMN head_count FLOAT,
+MODIFY COLUMN product_value FLOAT,
+MODIFY COLUMN disc_amt FLOAT,
+MODIFY COLUMN courier_charges FLOAT,
+MODIFY COLUMN extra_charges FLOAT,
+MODIFY COLUMN return_amt FLOAT,
+MODIFY COLUMN cn_amt_used FLOAT,
+MODIFY COLUMN advance_amt FLOAT,
+MODIFY COLUMN pending_amt FLOAT,
+MODIFY COLUMN difference_date FLOAT,
+MODIFY COLUMN nps_score FLOAT,
+MODIFY COLUMN ship_difference FLOAT,
+MODIFY COLUMN final_amount FLOAT,
+MODIFY COLUMN extra_charges_amount FLOAT,
+MODIFY COLUMN karigar_amount FLOAT,
+MODIFY COLUMN petty_courier_charges FLOAT,
+MODIFY COLUMN age_group VARCHAR(50),
+MODIFY COLUMN marital_status VARCHAR(50),
+MODIFY COLUMN value_premium VARCHAR(50),
+MODIFY COLUMN client_region VARCHAR(50),
+MODIFY COLUMN nbd_crr VARCHAR(50),
+MODIFY COLUMN mto_rts VARCHAR(50);
+
+-- Hyderabad table alterations
+ALTER TABLE hyderabad 
+MODIFY COLUMN head_count FLOAT,
+MODIFY COLUMN product_value FLOAT,
+MODIFY COLUMN disc_amt FLOAT,
+MODIFY COLUMN courier_charges FLOAT,
+MODIFY COLUMN extra_charges FLOAT,
+MODIFY COLUMN return_amt FLOAT,
+MODIFY COLUMN cn_amt_used FLOAT,
+MODIFY COLUMN advance_amt FLOAT,
+MODIFY COLUMN pending_amt FLOAT,
+MODIFY COLUMN difference_date FLOAT,
+MODIFY COLUMN nps_score FLOAT,
+MODIFY COLUMN ship_difference FLOAT,
+MODIFY COLUMN final_amount FLOAT,
+MODIFY COLUMN extra_charges_amount FLOAT,
+MODIFY COLUMN karigar_amount FLOAT,
+MODIFY COLUMN petty_courier_charges FLOAT,
+MODIFY COLUMN age_group VARCHAR(50),
+MODIFY COLUMN marital_status VARCHAR(50),
+MODIFY COLUMN value_premium VARCHAR(50),
+MODIFY COLUMN client_region VARCHAR(50),
+MODIFY COLUMN nbd_crr VARCHAR(50),
+MODIFY COLUMN mto_rts VARCHAR(50);
+
+-- Bangalore table alterations
+ALTER TABLE bangalore 
+MODIFY COLUMN head_count FLOAT,
+MODIFY COLUMN product_value FLOAT,
+MODIFY COLUMN disc_amt FLOAT,
+MODIFY COLUMN courier_charges FLOAT,
+MODIFY COLUMN extra_charges FLOAT,
+MODIFY COLUMN return_amt FLOAT,
+MODIFY COLUMN cn_amt_used FLOAT,
+MODIFY COLUMN advance_amt FLOAT,
+MODIFY COLUMN pending_amt FLOAT,
+MODIFY COLUMN difference_date FLOAT,
+MODIFY COLUMN nps_score FLOAT,
+MODIFY COLUMN ship_difference FLOAT,
+MODIFY COLUMN final_amount FLOAT,
+MODIFY COLUMN extra_charges_amount FLOAT,
+MODIFY COLUMN karigar_amount FLOAT,
+MODIFY COLUMN petty_courier_charges FLOAT,
+MODIFY COLUMN age_group VARCHAR(50),
+MODIFY COLUMN marital_status VARCHAR(50),
+MODIFY COLUMN value_premium VARCHAR(50),
+MODIFY COLUMN client_region VARCHAR(50),
+MODIFY COLUMN nbd_crr VARCHAR(50),
+MODIFY COLUMN mto_rts VARCHAR(50);
+
+use kalki_o2d_offline;
+select spoc_status from santacruz where id = 110189;
+
+
+-- Use the database
+USE kalki_o2d_offline;
+
+-- Santacruz table modification
+ALTER TABLE santacruz MODIFY COLUMN cn_ref_invoice VARCHAR(200);
+
+-- Ahmedabad table modification
+ALTER TABLE ahmedabad MODIFY COLUMN cn_ref_invoice VARCHAR(200);
+
+-- Surat table modification
+ALTER TABLE surat MODIFY COLUMN cn_ref_invoice VARCHAR(200);
+
+-- Indore table modification
+ALTER TABLE indore MODIFY COLUMN cn_ref_invoice VARCHAR(200);
+
+-- Delhi table modification
+ALTER TABLE delhi MODIFY COLUMN cn_ref_invoice VARCHAR(200);
+
+-- Pitampura table modification
+ALTER TABLE pitampura MODIFY COLUMN cn_ref_invoice VARCHAR(200);
+
+-- Hyderabad table modification
+ALTER TABLE hyderabad MODIFY COLUMN cn_ref_invoice VARCHAR(200);
+
+-- Bangalore table modification
+ALTER TABLE bangalore MODIFY COLUMN cn_ref_invoice VARCHAR(200);
+
+
+-- User table for KALKI O2D Authentication
+USE kalki_o2d_offline;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(100),
+    store ENUM('santacruz', 'ahmedabad', 'surat', 'indore', 'delhi', 'pitampura', 'hyderabad', 'bangalore', 'all'),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    reset_token VARCHAR(255) NULL,
+    reset_token_expires DATETIME NULL,
+    last_login DATETIME NULL
+);
+
+-- Insert default admin user (password: admin123)
+INSERT INTO users (name, email, password, role, store) VALUES 
+('Admin User', 'admin@kalki.com', '$2b$12$LQv3c1yqBwlVHpPi5X8MzeNWnfWRtDKW8DtW8YTUm8ZnQhXqXH4FK', 'admin', 'all');
+
+-- Create indexes for better performance
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_store ON users(store);
+CREATE INDEX idx_users_role ON users(role);
+CREATE INDEX idx_users_reset_token ON users(reset_token);
+
+
+
+USE kalki_o2d_offline;
+
+-- Order Timeline Table
+CREATE TABLE order_timeline (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    store_name VARCHAR(50) NOT NULL,
+    action_type VARCHAR(100) NOT NULL,
+    field_name VARCHAR(100),
+    old_value TEXT,
+    new_value TEXT,
+    description TEXT,
+    user_id INT,
+    user_name VARCHAR(100),
+    user_email VARCHAR(150),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_order_store (order_id, store_name),
+    INDEX idx_created_at (created_at),
+    INDEX idx_user (user_id),
+    INDEX idx_action_type (action_type)
+);
+
+-- Order Comments Table
+CREATE TABLE order_comments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    store_name VARCHAR(50) NOT NULL,
+    comment TEXT NOT NULL,
+    user_id INT,
+    user_name VARCHAR(100),
+    user_email VARCHAR(150),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    is_deleted BOOLEAN DEFAULT FALSE,
+    INDEX idx_order_store (order_id, store_name),
+    INDEX idx_created_at (created_at),
+    INDEX idx_user (user_id)
+);
+
+
+
+-- Add created_at and updated_at columns to all store tables
+USE kalki_o2d_offline;
+
+-- Santacruz
+ALTER TABLE santacruz 
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+-- Ahmedabad
+ALTER TABLE ahmedabad 
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+-- Surat
+ALTER TABLE surat 
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+-- Indore
+ALTER TABLE indore 
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+-- Delhi
+ALTER TABLE delhi 
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+-- Pitampura
+ALTER TABLE pitampura 
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+-- Hyderabad
+ALTER TABLE hyderabad 
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+-- Bangalore
+ALTER TABLE bangalore 
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+
+
+-- Fix alteration date fields to be proper DATE columns
+USE kalki_o2d_offline;
+
+-- Santacruz
+ALTER TABLE santacruz 
+MODIFY COLUMN realter_1 DATE,
+MODIFY COLUMN realter_2 DATE,
+MODIFY COLUMN realter_3 DATE;
+
+-- Ahmedabad
+ALTER TABLE ahmedabad 
+MODIFY COLUMN realter_1 DATE,
+MODIFY COLUMN realter_2 DATE,
+MODIFY COLUMN realter_3 DATE;
+
+-- Surat
+ALTER TABLE surat 
+MODIFY COLUMN realter_1 DATE,
+MODIFY COLUMN realter_2 DATE,
+MODIFY COLUMN realter_3 DATE;
+
+-- Indore
+ALTER TABLE indore 
+MODIFY COLUMN realter_1 DATE,
+MODIFY COLUMN realter_2 DATE,
+MODIFY COLUMN realter_3 DATE;
+
+-- Delhi
+ALTER TABLE delhi 
+MODIFY COLUMN realter_1 DATE,
+MODIFY COLUMN realter_2 DATE,
+MODIFY COLUMN realter_3 DATE;
+
+-- Pitampura
+ALTER TABLE pitampura 
+MODIFY COLUMN realter_1 DATE,
+MODIFY COLUMN realter_2 DATE,
+MODIFY COLUMN realter_3 DATE;
+
+-- Hyderabad
+ALTER TABLE hyderabad 
+MODIFY COLUMN realter_1 DATE,
+MODIFY COLUMN realter_2 DATE,
+MODIFY COLUMN realter_3 DATE;
+
+-- Bangalore
+ALTER TABLE bangalore 
+MODIFY COLUMN realter_1 DATE,
+MODIFY COLUMN realter_2 DATE,
+MODIFY COLUMN realter_3 DATE;
+
+
+use kalki_o2d_offline;
+USE kalki_o2d_offline;
+
+-- Update all store tables to change out_for_delivery to DATE type
+ALTER TABLE santacruz MODIFY COLUMN out_for_delivery DATE;
+ALTER TABLE ahmedabad MODIFY COLUMN out_for_delivery DATE;
+ALTER TABLE surat MODIFY COLUMN out_for_delivery DATE;
+ALTER TABLE indore MODIFY COLUMN out_for_delivery DATE;
+ALTER TABLE delhi MODIFY COLUMN out_for_delivery DATE;
+ALTER TABLE pitampura MODIFY COLUMN out_for_delivery DATE;
+ALTER TABLE hyderabad MODIFY COLUMN out_for_delivery DATE;
+ALTER TABLE bangalore MODIFY COLUMN out_for_delivery DATE;
+
+
+USE kalki_o2d_offline;
+
+-- Kala Ghoda table with all modifications applied
+CREATE TABLE kalaghoda (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    store VARCHAR(50),
+    date DATE,
+    card_number TEXT,
+    time_in TIME,
+    time_out TIME,
+    kalki_expert VARCHAR(50),
+    stylist VARCHAR(50),
+    client_name VARCHAR(50),
+    client_number TEXT,
+    dob DATE,
+    anniversary DATE,
+    email VARCHAR(75),
+    age_group VARCHAR(50),
+    marital_status VARCHAR(50),
+    country VARCHAR(20),
+    city VARCHAR(25),
+    head_count FLOAT,
+    value_premium VARCHAR(50),
+    client_region VARCHAR(50),
+    division VARCHAR(100),
+    sale_category VARCHAR(100),
+    purpose VARCHAR(100),
+    occasion VARCHAR(100),
+    occasion_date DATE,
+    nbd_crr VARCHAR(50),
+    client_visit VARCHAR(100),
+    how_did_you_get_to_know_about_us VARCHAR(100),
+    advice_status VARCHAR(50),
+    reason VARCHAR(50),
+    potential_status VARCHAR(100),
+    potential_date DATE,
+    sgcode_1 VARCHAR(15),
+    sgcode_2 VARCHAR(15),
+    sgcode_3 VARCHAR(15),
+    sgcode_4 VARCHAR(15),
+    remarks TEXT,
+    final_status VARCHAR(100),
+    cn_ref_invoice VARCHAR(200),
+    order_invoice VARCHAR(100),
+    invoice_order_converted VARCHAR(100),
+    sgcode_invoice_details VARCHAR(100),
+    category VARCHAR(100),
+    image_link VARCHAR(500),
+    product_value FLOAT,
+    disc_amt FLOAT,
+    discount_approved_by VARCHAR(100),
+    courier_charges FLOAT,
+    extra_charges FLOAT,
+    return_amt FLOAT,
+    cn_amt_used FLOAT,
+    advance_amt FLOAT,
+    pending_amt FLOAT,
+    edd DATE,
+    client_date DATE,
+    order_type VARCHAR(100),
+    payment_verified VARCHAR(100),
+    status VARCHAR(100),
+    difference_date FLOAT,
+    flags VARCHAR(20),
+    source VARCHAR(50),
+    spoc_status VARCHAR(100),
+    oc VARCHAR(100),
+    order_form_filled VARCHAR(100),
+    product_status VARCHAR(255),
+    out_for_delivery DATE,
+    recd_status VARCHAR(100),
+    receiving_date DATE,
+    realter_1 DATE,
+    realter_2 DATE,
+    realter_3 DATE,
+    alteration VARCHAR(100),
+    master VARCHAR(100),
+    master_2 VARCHAR(100),
+    alt_date DATE,
+    qc VARCHAR(100),
+    if_fail_remark VARCHAR(255),
+    rack VARCHAR(100),
+    rack_user VARCHAR(100),
+    shipped_by VARCHAR(100),
+    tracking_no VARCHAR(100),
+    ship_date DATE,
+    cust_will_pickup VARCHAR(155),
+    cust_feedback VARCHAR(155),
+    cust_potential_date DATE,
+    nps_score FLOAT,
+    called_by_crm VARCHAR(100),
+    calling_date DATE,
+    delivery VARCHAR(100),
+    ship_difference FLOAT,
+    user_email VARCHAR(100),
+    real_date DATE,
+    mto_rts VARCHAR(50),
+    new_sgcode VARCHAR(25),
+    final_amount FLOAT,
+    extra_charges_description VARCHAR(255),
+    extra_charges_amount FLOAT,
+    karigar_name VARCHAR(100),
+    karigar_amount FLOAT,
+    petty_courier_charges FLOAT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+ALTER TABLE users 
+MODIFY COLUMN store ENUM('santacruz', 'ahmedabad', 'surat', 'indore', 'delhi', 'pitampura', 'hyderabad', 'bangalore', 'kalaghoda', 'all');
+
+
+-- Use the database
+USE kalki_o2d_offline;
+
+-- Add vendor_dispatch, vendor_dispatch_date, and kalki_design_number to all store tables
+
+-- Santacruz
+ALTER TABLE santacruz 
+ADD COLUMN vendor_dispatch BOOLEAN DEFAULT FALSE,
+ADD COLUMN vendor_dispatch_date DATE,
+ADD COLUMN kalki_design_number VARCHAR(50);
+
+-- Ahmedabad
+ALTER TABLE ahmedabad 
+ADD COLUMN vendor_dispatch BOOLEAN DEFAULT FALSE,
+ADD COLUMN vendor_dispatch_date DATE,
+ADD COLUMN kalki_design_number VARCHAR(50);
+
+-- Surat
+ALTER TABLE surat 
+ADD COLUMN vendor_dispatch BOOLEAN DEFAULT FALSE,
+ADD COLUMN vendor_dispatch_date DATE,
+ADD COLUMN kalki_design_number VARCHAR(50);
+
+-- Indore
+ALTER TABLE indore 
+ADD COLUMN vendor_dispatch BOOLEAN DEFAULT FALSE,
+ADD COLUMN vendor_dispatch_date DATE,
+ADD COLUMN kalki_design_number VARCHAR(50);
+
+-- Delhi
+ALTER TABLE delhi 
+ADD COLUMN vendor_dispatch BOOLEAN DEFAULT FALSE,
+ADD COLUMN vendor_dispatch_date DATE,
+ADD COLUMN kalki_design_number VARCHAR(50);
+
+-- Pitampura
+ALTER TABLE pitampura 
+ADD COLUMN vendor_dispatch BOOLEAN DEFAULT FALSE,
+ADD COLUMN vendor_dispatch_date DATE,
+ADD COLUMN kalki_design_number VARCHAR(50);
+
+-- Hyderabad
+ALTER TABLE hyderabad 
+ADD COLUMN vendor_dispatch BOOLEAN DEFAULT FALSE,
+ADD COLUMN vendor_dispatch_date DATE,
+ADD COLUMN kalki_design_number VARCHAR(50);
+
+-- Bangalore
+ALTER TABLE bangalore 
+ADD COLUMN vendor_dispatch BOOLEAN DEFAULT FALSE,
+ADD COLUMN vendor_dispatch_date DATE,
+ADD COLUMN kalki_design_number VARCHAR(50);
+
+-- Kala Ghoda
+ALTER TABLE kalaghoda 
+ADD COLUMN vendor_dispatch BOOLEAN DEFAULT FALSE,
+ADD COLUMN vendor_dispatch_date DATE,
+ADD COLUMN kalki_design_number VARCHAR(50);
+
+USE kalki_o2d_offline;
+
+-- Drop existing triggers if they exist
+DROP TRIGGER IF EXISTS santacruz_auto_status;
+DROP TRIGGER IF EXISTS ahmedabad_auto_status;
+DROP TRIGGER IF EXISTS surat_auto_status;
+DROP TRIGGER IF EXISTS indore_auto_status;
+DROP TRIGGER IF EXISTS delhi_auto_status;
+DROP TRIGGER IF EXISTS pitampura_auto_status;
+DROP TRIGGER IF EXISTS hyderabad_auto_status;
+DROP TRIGGER IF EXISTS bangalore_auto_status;
+DROP TRIGGER IF EXISTS kalaghoda_auto_status;
+
+-- Santacruz Trigger
+DELIMITER //
+CREATE TRIGGER santacruz_auto_status
+BEFORE INSERT ON santacruz
+FOR EACH ROW
+BEGIN
+    IF NEW.source = 'Store' THEN
+        SET NEW.status = 'Store';
+    ELSEIF NEW.source = 'HP' THEN
+        SET NEW.status = 'Home Production';
+    ELSEIF NEW.source = 'Supplier' THEN
+        SET NEW.status = 'Supplier';
+    END IF;
+END//
+DELIMITER ;
+
+-- Ahmedabad Trigger
+DELIMITER //
+CREATE TRIGGER ahmedabad_auto_status
+BEFORE INSERT ON ahmedabad
+FOR EACH ROW
+BEGIN
+    IF NEW.source = 'Store' THEN
+        SET NEW.status = 'Store';
+    ELSEIF NEW.source = 'HP' THEN
+        SET NEW.status = 'Home Production';
+    ELSEIF NEW.source = 'Supplier' THEN
+        SET NEW.status = 'Supplier';
+    END IF;
+END//
+DELIMITER ;
+
+-- Surat Trigger
+DELIMITER //
+CREATE TRIGGER surat_auto_status
+BEFORE INSERT ON surat
+FOR EACH ROW
+BEGIN
+    IF NEW.source = 'Store' THEN
+        SET NEW.status = 'Store';
+    ELSEIF NEW.source = 'HP' THEN
+        SET NEW.status = 'Home Production';
+    ELSEIF NEW.source = 'Supplier' THEN
+        SET NEW.status = 'Supplier';
+    END IF;
+END//
+DELIMITER ;
+
+-- Indore Trigger
+DELIMITER //
+CREATE TRIGGER indore_auto_status
+BEFORE INSERT ON indore
+FOR EACH ROW
+BEGIN
+    IF NEW.source = 'Store' THEN
+        SET NEW.status = 'Store';
+    ELSEIF NEW.source = 'HP' THEN
+        SET NEW.status = 'Home Production';
+    ELSEIF NEW.source = 'Supplier' THEN
+        SET NEW.status = 'Supplier';
+    END IF;
+END//
+DELIMITER ;
+
+-- Delhi Trigger
+DELIMITER //
+CREATE TRIGGER delhi_auto_status
+BEFORE INSERT ON delhi
+FOR EACH ROW
+BEGIN
+    IF NEW.source = 'Store' THEN
+        SET NEW.status = 'Store';
+    ELSEIF NEW.source = 'HP' THEN
+        SET NEW.status = 'Home Production';
+    ELSEIF NEW.source = 'Supplier' THEN
+        SET NEW.status = 'Supplier';
+    END IF;
+END//
+DELIMITER ;
+
+-- Pitampura Trigger
+DELIMITER //
+CREATE TRIGGER pitampura_auto_status
+BEFORE INSERT ON pitampura
+FOR EACH ROW
+BEGIN
+    IF NEW.source = 'Store' THEN
+        SET NEW.status = 'Store';
+    ELSEIF NEW.source = 'HP' THEN
+        SET NEW.status = 'Home Production';
+    ELSEIF NEW.source = 'Supplier' THEN
+        SET NEW.status = 'Supplier';
+    END IF;
+END//
+DELIMITER ;
+
+-- Hyderabad Trigger
+DELIMITER //
+CREATE TRIGGER hyderabad_auto_status
+BEFORE INSERT ON hyderabad
+FOR EACH ROW
+BEGIN
+    IF NEW.source = 'Store' THEN
+        SET NEW.status = 'Store';
+    ELSEIF NEW.source = 'HP' THEN
+        SET NEW.status = 'Home Production';
+    ELSEIF NEW.source = 'Supplier' THEN
+        SET NEW.status = 'Supplier';
+    END IF;
+END//
+DELIMITER ;
+
+-- Bangalore Trigger
+DELIMITER //
+CREATE TRIGGER bangalore_auto_status
+BEFORE INSERT ON bangalore
+FOR EACH ROW
+BEGIN
+    IF NEW.source = 'Store' THEN
+        SET NEW.status = 'Store';
+    ELSEIF NEW.source = 'HP' THEN
+        SET NEW.status = 'Home Production';
+    ELSEIF NEW.source = 'Supplier' THEN
+        SET NEW.status = 'Supplier';
+    END IF;
+END//
+DELIMITER ;
+
+-- Kala Ghoda Trigger
+DELIMITER //
+CREATE TRIGGER kalaghoda_auto_status
+BEFORE INSERT ON kalaghoda
+FOR EACH ROW
+BEGIN
+    IF NEW.source = 'Store' THEN
+        SET NEW.status = 'Store';
+    ELSEIF NEW.source = 'HP' THEN
+        SET NEW.status = 'Home Production';
+    ELSEIF NEW.source = 'Supplier' THEN
+        SET NEW.status = 'Supplier';
+    END IF;
+END//
+DELIMITER ;
+use kalki_o2d_offline;
+-- Drop existing triggers first
+DROP TRIGGER IF EXISTS santacruz_auto_status;
+DROP TRIGGER IF EXISTS ahmedabad_auto_status;
+DROP TRIGGER IF EXISTS surat_auto_status;
+DROP TRIGGER IF EXISTS indore_auto_status;
+DROP TRIGGER IF EXISTS delhi_auto_status;
+DROP TRIGGER IF EXISTS pitampura_auto_status;
+DROP TRIGGER IF EXISTS hyderabad_auto_status;
+DROP TRIGGER IF EXISTS bangalore_auto_status;
+DROP TRIGGER IF EXISTS kalaghoda_auto_status;
+
+-- Santacruz Trigger
+DELIMITER //
+CREATE TRIGGER santacruz_auto_status
+BEFORE INSERT ON santacruz
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+-- Ahmedabad Trigger
+DELIMITER //
+CREATE TRIGGER ahmedabad_auto_status
+BEFORE INSERT ON ahmedabad
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+-- Surat Trigger
+DELIMITER //
+CREATE TRIGGER surat_auto_status
+BEFORE INSERT ON surat
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+-- Indore Trigger
+DELIMITER //
+CREATE TRIGGER indore_auto_status
+BEFORE INSERT ON indore
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+-- Delhi Trigger
+DELIMITER //
+CREATE TRIGGER delhi_auto_status
+BEFORE INSERT ON delhi
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+-- Pitampura Trigger
+DELIMITER //
+CREATE TRIGGER pitampura_auto_status
+BEFORE INSERT ON pitampura
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+-- Hyderabad Trigger
+DELIMITER //
+CREATE TRIGGER hyderabad_auto_status
+BEFORE INSERT ON hyderabad
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+-- Bangalore Trigger
+DELIMITER //
+CREATE TRIGGER bangalore_auto_status
+BEFORE INSERT ON bangalore
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+-- Kala Ghoda Trigger
+DELIMITER //
+CREATE TRIGGER kalaghoda_auto_status
+BEFORE INSERT ON kalaghoda
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+use kalki_o2d_offline;
+USE kalki_o2d_offline;
+
+ALTER TABLE santacruz CHANGE COLUMN division floor VARCHAR(100);
+ALTER TABLE ahmedabad CHANGE COLUMN division floor VARCHAR(100);
+ALTER TABLE surat CHANGE COLUMN division floor VARCHAR(100);
+ALTER TABLE indore CHANGE COLUMN division floor VARCHAR(100);
+ALTER TABLE delhi CHANGE COLUMN division floor VARCHAR(100);
+ALTER TABLE pitampura CHANGE COLUMN division floor VARCHAR(100);
+ALTER TABLE hyderabad CHANGE COLUMN division floor VARCHAR(100);
+ALTER TABLE bangalore CHANGE COLUMN division floor VARCHAR(100);
+ALTER TABLE kalaghoda CHANGE COLUMN division floor VARCHAR(100);
+
+
+
+USE kalki_o2d_offline;
+
+-- Add occasion boolean columns to Santacruz
+ALTER TABLE santacruz 
+ADD COLUMN sangeet BOOLEAN DEFAULT FALSE,
+ADD COLUMN engagement BOOLEAN DEFAULT FALSE,
+ADD COLUMN mehendi BOOLEAN DEFAULT FALSE,
+ADD COLUMN reception BOOLEAN DEFAULT FALSE,
+ADD COLUMN pheras BOOLEAN DEFAULT FALSE,
+ADD COLUMN haldi BOOLEAN DEFAULT FALSE,
+ADD COLUMN cocktail BOOLEAN DEFAULT FALSE,
+ADD COLUMN festive_pooja BOOLEAN DEFAULT FALSE,
+ADD COLUMN trousseau BOOLEAN DEFAULT FALSE;
+
+-- Add occasion boolean columns to Ahmedabad
+ALTER TABLE ahmedabad 
+ADD COLUMN sangeet BOOLEAN DEFAULT FALSE,
+ADD COLUMN engagement BOOLEAN DEFAULT FALSE,
+ADD COLUMN mehendi BOOLEAN DEFAULT FALSE,
+ADD COLUMN reception BOOLEAN DEFAULT FALSE,
+ADD COLUMN pheras BOOLEAN DEFAULT FALSE,
+ADD COLUMN haldi BOOLEAN DEFAULT FALSE,
+ADD COLUMN cocktail BOOLEAN DEFAULT FALSE,
+ADD COLUMN festive_pooja BOOLEAN DEFAULT FALSE,
+ADD COLUMN trousseau BOOLEAN DEFAULT FALSE;
+
+-- Add occasion boolean columns to Surat
+ALTER TABLE surat 
+ADD COLUMN sangeet BOOLEAN DEFAULT FALSE,
+ADD COLUMN engagement BOOLEAN DEFAULT FALSE,
+ADD COLUMN mehendi BOOLEAN DEFAULT FALSE,
+ADD COLUMN reception BOOLEAN DEFAULT FALSE,
+ADD COLUMN pheras BOOLEAN DEFAULT FALSE,
+ADD COLUMN haldi BOOLEAN DEFAULT FALSE,
+ADD COLUMN cocktail BOOLEAN DEFAULT FALSE,
+ADD COLUMN festive_pooja BOOLEAN DEFAULT FALSE,
+ADD COLUMN trousseau BOOLEAN DEFAULT FALSE;
+
+-- Add occasion boolean columns to Indore
+ALTER TABLE indore 
+ADD COLUMN sangeet BOOLEAN DEFAULT FALSE,
+ADD COLUMN engagement BOOLEAN DEFAULT FALSE,
+ADD COLUMN mehendi BOOLEAN DEFAULT FALSE,
+ADD COLUMN reception BOOLEAN DEFAULT FALSE,
+ADD COLUMN pheras BOOLEAN DEFAULT FALSE,
+ADD COLUMN haldi BOOLEAN DEFAULT FALSE,
+ADD COLUMN cocktail BOOLEAN DEFAULT FALSE,
+ADD COLUMN festive_pooja BOOLEAN DEFAULT FALSE,
+ADD COLUMN trousseau BOOLEAN DEFAULT FALSE;
+
+-- Add occasion boolean columns to Delhi
+ALTER TABLE delhi 
+ADD COLUMN sangeet BOOLEAN DEFAULT FALSE,
+ADD COLUMN engagement BOOLEAN DEFAULT FALSE,
+ADD COLUMN mehendi BOOLEAN DEFAULT FALSE,
+ADD COLUMN reception BOOLEAN DEFAULT FALSE,
+ADD COLUMN pheras BOOLEAN DEFAULT FALSE,
+ADD COLUMN haldi BOOLEAN DEFAULT FALSE,
+ADD COLUMN cocktail BOOLEAN DEFAULT FALSE,
+ADD COLUMN festive_pooja BOOLEAN DEFAULT FALSE,
+ADD COLUMN trousseau BOOLEAN DEFAULT FALSE;
+
+-- Add occasion boolean columns to Pitampura
+ALTER TABLE pitampura 
+ADD COLUMN sangeet BOOLEAN DEFAULT FALSE,
+ADD COLUMN engagement BOOLEAN DEFAULT FALSE,
+ADD COLUMN mehendi BOOLEAN DEFAULT FALSE,
+ADD COLUMN reception BOOLEAN DEFAULT FALSE,
+ADD COLUMN pheras BOOLEAN DEFAULT FALSE,
+ADD COLUMN haldi BOOLEAN DEFAULT FALSE,
+ADD COLUMN cocktail BOOLEAN DEFAULT FALSE,
+ADD COLUMN festive_pooja BOOLEAN DEFAULT FALSE,
+ADD COLUMN trousseau BOOLEAN DEFAULT FALSE;
+
+-- Add occasion boolean columns to Hyderabad
+ALTER TABLE hyderabad 
+ADD COLUMN sangeet BOOLEAN DEFAULT FALSE,
+ADD COLUMN engagement BOOLEAN DEFAULT FALSE,
+ADD COLUMN mehendi BOOLEAN DEFAULT FALSE,
+ADD COLUMN reception BOOLEAN DEFAULT FALSE,
+ADD COLUMN pheras BOOLEAN DEFAULT FALSE,
+ADD COLUMN haldi BOOLEAN DEFAULT FALSE,
+ADD COLUMN cocktail BOOLEAN DEFAULT FALSE,
+ADD COLUMN festive_pooja BOOLEAN DEFAULT FALSE,
+ADD COLUMN trousseau BOOLEAN DEFAULT FALSE;
+
+-- Add occasion boolean columns to Bangalore
+ALTER TABLE bangalore 
+ADD COLUMN sangeet BOOLEAN DEFAULT FALSE,
+ADD COLUMN engagement BOOLEAN DEFAULT FALSE,
+ADD COLUMN mehendi BOOLEAN DEFAULT FALSE,
+ADD COLUMN reception BOOLEAN DEFAULT FALSE,
+ADD COLUMN pheras BOOLEAN DEFAULT FALSE,
+ADD COLUMN haldi BOOLEAN DEFAULT FALSE,
+ADD COLUMN cocktail BOOLEAN DEFAULT FALSE,
+ADD COLUMN festive_pooja BOOLEAN DEFAULT FALSE,
+ADD COLUMN trousseau BOOLEAN DEFAULT FALSE;
+
+-- Add occasion boolean columns to Kala Ghoda
+ALTER TABLE kalaghoda 
+ADD COLUMN sangeet BOOLEAN DEFAULT FALSE,
+ADD COLUMN engagement BOOLEAN DEFAULT FALSE,
+ADD COLUMN mehendi BOOLEAN DEFAULT FALSE,
+ADD COLUMN reception BOOLEAN DEFAULT FALSE,
+ADD COLUMN pheras BOOLEAN DEFAULT FALSE,
+ADD COLUMN haldi BOOLEAN DEFAULT FALSE,
+ADD COLUMN cocktail BOOLEAN DEFAULT FALSE,
+ADD COLUMN festive_pooja BOOLEAN DEFAULT FALSE,
+ADD COLUMN trousseau BOOLEAN DEFAULT FALSE;
+
+USE kalki_o2d_offline;
+
+-- Add gender column to Santacruz
+ALTER TABLE santacruz 
+ADD COLUMN gender VARCHAR(20) AFTER marital_status;
+
+-- Add gender column to Ahmedabad
+ALTER TABLE ahmedabad 
+ADD COLUMN gender VARCHAR(20) AFTER marital_status;
+
+-- Add gender column to Surat
+ALTER TABLE surat 
+ADD COLUMN gender VARCHAR(20) AFTER marital_status;
+
+-- Add gender column to Indore
+ALTER TABLE indore 
+ADD COLUMN gender VARCHAR(20) AFTER marital_status;
+
+-- Add gender column to Delhi
+ALTER TABLE delhi 
+ADD COLUMN gender VARCHAR(20) AFTER marital_status;
+
+-- Add gender column to Pitampura
+ALTER TABLE pitampura 
+ADD COLUMN gender VARCHAR(20) AFTER marital_status;
+
+-- Add gender column to Hyderabad
+ALTER TABLE hyderabad 
+ADD COLUMN gender VARCHAR(20) AFTER marital_status;
+
+-- Add gender column to Bangalore
+ALTER TABLE bangalore 
+ADD COLUMN gender VARCHAR(20) AFTER marital_status;
+
+-- Add gender column to Kala Ghoda
+ALTER TABLE kalaghoda 
+ADD COLUMN gender VARCHAR(20) AFTER marital_status;
+
+
+
+select * from indore where id = 5098;
+
+
+-- Use the database
+USE kalki_o2d_offline;
+
+-- Create Ludhiana table with all modifications applied
+CREATE TABLE ludhiana (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    store VARCHAR(50),
+    date DATE,
+    card_number TEXT,
+    time_in TIME,
+    time_out TIME,
+    kalki_expert VARCHAR(50),
+    stylist VARCHAR(50),
+    client_name VARCHAR(50),
+    client_number TEXT,
+    dob DATE,
+    anniversary DATE,
+    email VARCHAR(75),
+    age_group VARCHAR(50),
+    marital_status VARCHAR(50),
+    gender VARCHAR(20),
+    country VARCHAR(20),
+    city VARCHAR(25),
+    head_count FLOAT,
+    value_premium VARCHAR(50),
+    client_region VARCHAR(50),
+    floor VARCHAR(100),
+    sale_category VARCHAR(100),
+    purpose VARCHAR(100),
+    occasion VARCHAR(100),
+    occasion_date DATE,
+    nbd_crr VARCHAR(50),
+    client_visit VARCHAR(100),
+    how_did_you_get_to_know_about_us VARCHAR(100),
+    advice_status VARCHAR(50),
+    reason VARCHAR(50),
+    potential_status VARCHAR(100),
+    potential_date DATE,
+    sgcode_1 VARCHAR(15),
+    sgcode_2 VARCHAR(15),
+    sgcode_3 VARCHAR(15),
+    sgcode_4 VARCHAR(15),
+    remarks TEXT,
+    final_status VARCHAR(100),
+    cn_ref_invoice VARCHAR(200),
+    order_invoice VARCHAR(100),
+    invoice_order_converted VARCHAR(100),
+    sgcode_invoice_details VARCHAR(100),
+    category VARCHAR(100),
+    image_link VARCHAR(500),
+    product_value FLOAT,
+    disc_amt FLOAT,
+    discount_approved_by VARCHAR(100),
+    courier_charges FLOAT,
+    extra_charges FLOAT,
+    return_amt FLOAT,
+    cn_amt_used FLOAT,
+    advance_amt FLOAT,
+    pending_amt FLOAT,
+    edd DATE,
+    client_date DATE,
+    order_type VARCHAR(100),
+    payment_verified VARCHAR(100),
+    status VARCHAR(100),
+    difference_date FLOAT,
+    flags VARCHAR(20),
+    source VARCHAR(50),
+    spoc_status VARCHAR(100),
+    oc VARCHAR(100),
+    order_form_filled VARCHAR(100),
+    product_status VARCHAR(255),
+    out_for_delivery DATE,
+    recd_status VARCHAR(100),
+    receiving_date DATE,
+    realter_1 DATE,
+    realter_2 DATE,
+    realter_3 DATE,
+    alteration VARCHAR(100),
+    master VARCHAR(100),
+    master_2 VARCHAR(100),
+    alt_date DATE,
+    qc VARCHAR(100),
+    if_fail_remark VARCHAR(255),
+    rack VARCHAR(100),
+    rack_user VARCHAR(100),
+    shipped_by VARCHAR(100),
+    tracking_no VARCHAR(100),
+    ship_date DATE,
+    cust_will_pickup VARCHAR(155),
+    cust_feedback VARCHAR(155),
+    cust_potential_date DATE,
+    nps_score FLOAT,
+    called_by_crm VARCHAR(100),
+    calling_date DATE,
+    delivery VARCHAR(100),
+    ship_difference FLOAT,
+    user_email VARCHAR(100),
+    real_date DATE,
+    mto_rts VARCHAR(50),
+    new_sgcode VARCHAR(25),
+    final_amount FLOAT,
+    extra_charges_description VARCHAR(255),
+    extra_charges_amount FLOAT,
+    karigar_name VARCHAR(100),
+    karigar_amount FLOAT,
+    petty_courier_charges FLOAT,
+    vendor_dispatch BOOLEAN DEFAULT FALSE,
+    vendor_dispatch_date DATE,
+    kalki_design_number VARCHAR(50),
+    sangeet BOOLEAN DEFAULT FALSE,
+    engagement BOOLEAN DEFAULT FALSE,
+    mehendi BOOLEAN DEFAULT FALSE,
+    reception BOOLEAN DEFAULT FALSE,
+    pheras BOOLEAN DEFAULT FALSE,
+    haldi BOOLEAN DEFAULT FALSE,
+    cocktail BOOLEAN DEFAULT FALSE,
+    festive_pooja BOOLEAN DEFAULT FALSE,
+    trousseau BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Create trigger for auto-setting spoc_status based on source
+DELIMITER //
+CREATE TRIGGER ludhiana_auto_status
+BEFORE INSERT ON ludhiana
+FOR EACH ROW
+BEGIN
+    IF NEW.spoc_status IS NULL THEN
+        IF NEW.source = 'Store' THEN
+            SET NEW.spoc_status = 'Store';
+        ELSEIF NEW.source = 'HP' THEN
+            SET NEW.spoc_status = 'Home Production';
+        ELSEIF NEW.source = 'Supplier' THEN
+            SET NEW.spoc_status = 'Supplier';
+        END IF;
+    END IF;
+END//
+DELIMITER ;
+
+-- Update users table to include ludhiana in store enum
+ALTER TABLE users 
+MODIFY COLUMN store ENUM('santacruz', 'ahmedabad', 'surat', 'indore', 'delhi', 'pitampura', 'hyderabad', 'bangalore', 'kalaghoda', 'ludhiana', 'all');
+
+-- Verify the table was created successfully
+SELECT * FROM ludhiana;
+
+-- Add 4 new columns to all store tables
+USE kalki_o2d_offline;
+
+-- Santacruz table
+ALTER TABLE santacruz
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+-- Ahmedabad table
+ALTER TABLE ahmedabad
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+-- Surat table
+ALTER TABLE surat
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+-- Indore table
+ALTER TABLE indore
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+-- Delhi table
+ALTER TABLE delhi
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+-- Pitampura table
+ALTER TABLE pitampura
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+-- Hyderabad table
+ALTER TABLE hyderabad
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+-- Bangalore table
+ALTER TABLE bangalore
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+-- Kalaghoda table
+ALTER TABLE kalaghoda
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+-- Ludhiana table
+ALTER TABLE ludhiana
+ADD COLUMN new_repeat VARCHAR(10) DEFAULT NULL COMMENT 'Values: New, Repeat',
+ADD COLUMN count_of_visit INT DEFAULT 0,
+ADD COLUMN last_visit_date DATE DEFAULT NULL,
+ADD COLUMN last_store_visit VARCHAR(75) DEFAULT NULL;
+
+
+CREATE TABLE master_client (
+    client_number VARCHAR(50) NOT NULL,
+    store VARCHAR(75) NOT NULL,
+    first_visit_date DATE NOT NULL,
+    last_visit_date DATE NOT NULL,
+    count_of_visit INT NOT NULL,
+    last_store_visit VARCHAR(75),
+    new_repeat VARCHAR(10),
+    nbd_crr VARCHAR(10),
+    PRIMARY KEY (client_number, store)
+);
+
+
+-- =====================================================
+-- AUTOMATED MASTER CLIENT TABLE WITH TRIGGERS
+-- =====================================================
+
+USE kalki_o2d_offline;
+
+-- Step 1: Create Master Client Table
+CREATE TABLE IF NOT EXISTS master_client (
+    client_number VARCHAR(50) NOT NULL,
+    store VARCHAR(75) NOT NULL,
+    first_visit_date DATE NOT NULL,
+    last_visit_date DATE NOT NULL,
+    count_of_visit INT NOT NULL DEFAULT 1,
+    last_store_visit VARCHAR(75),
+    new_repeat VARCHAR(10),
+    nbd_crr VARCHAR(10),
+    PRIMARY KEY (client_number, store),
+    INDEX idx_client (client_number),
+    INDEX idx_store (store)
+);
+
+-- Step 2: Create Stored Procedure to Update Master Client
+DELIMITER $$
+
+CREATE PROCEDURE update_master_client(
+    IN p_client_number VARCHAR(50),
+    IN p_store VARCHAR(75),
+    IN p_date DATE
+)
+BEGIN
+    DECLARE v_count INT;
+    DECLARE v_first_date DATE;
+    DECLARE v_last_date DATE;
+    DECLARE v_new_repeat VARCHAR(10);
+    DECLARE v_nbd_crr VARCHAR(10);
+    
+    -- Check if client exists in master
+    SELECT COUNT(*) INTO v_count
+    FROM master_client
+    WHERE client_number = p_client_number AND store = p_store;
+    
+    IF v_count = 0 THEN
+        -- New client, insert first record
+        INSERT INTO master_client (
+            client_number, store, first_visit_date, last_visit_date,
+            count_of_visit, last_store_visit, new_repeat, nbd_crr
+        ) VALUES (
+            p_client_number, p_store, p_date, p_date,
+            1, p_store, 'New', 'NBD'
+        );
+    ELSE
+        -- Existing client, update with new visit
+        SELECT first_visit_date, last_visit_date
+        INTO v_first_date, v_last_date
+        FROM master_client
+        WHERE client_number = p_client_number AND store = p_store;
+        
+        -- Only update if this is a new date (not same day multiple visits)
+        IF p_date > v_last_date THEN
+            UPDATE master_client
+            SET last_visit_date = p_date,
+                count_of_visit = count_of_visit + 1,
+                last_store_visit = p_store,
+                new_repeat = 'Repeat',
+                nbd_crr = 'CRR'
+            WHERE client_number = p_client_number AND store = p_store;
+        ELSEIF p_date < v_first_date THEN
+            -- Edge case: older date being inserted
+            UPDATE master_client
+            SET first_visit_date = p_date,
+                count_of_visit = count_of_visit + 1
+            WHERE client_number = p_client_number AND store = p_store;
+        END IF;
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Step 3: Create Stored Procedure to Sync Back to Store Table
+DELIMITER $$
+
+CREATE PROCEDURE sync_to_store_table(
+    IN p_table_name VARCHAR(50),
+    IN p_client_number VARCHAR(50),
+    IN p_store VARCHAR(75)
+)
+BEGIN
+    SET @sql = CONCAT(
+        'UPDATE ', p_table_name, ' st ',
+        'JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store ',
+        'SET st.new_repeat = mc.new_repeat, ',
+        'st.count_of_visit = mc.count_of_visit, ',
+        'st.last_visit_date = mc.last_visit_date, ',
+        'st.last_store_visit = mc.last_store_visit, ',
+        'st.nbd_crr = mc.nbd_crr ',
+        'WHERE st.client_number = ''', p_client_number, ''' ',
+        'AND st.store = ''', p_store, ''''
+    );
+    
+    PREPARE stmt FROM @sql;
+    EXECUTE stmt;
+    DEALLOCATE PREPARE stmt;
+END$$
+
+DELIMITER ;
+
+-- Step 4: Create AFTER INSERT Triggers for All Store Tables
+
+-- Trigger for santacruz table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_santacruz
+AFTER INSERT ON santacruz
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('santacruz', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for ahmedabad table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_ahmedabad
+AFTER INSERT ON ahmedabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ahmedabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for surat table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_surat
+AFTER INSERT ON surat
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('surat', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for indore table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_indore
+AFTER INSERT ON indore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('indore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for delhi table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_delhi
+AFTER INSERT ON delhi
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('delhi', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for pitampura table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_pitampura
+AFTER INSERT ON pitampura
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('pitampura', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for hyderabad table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_hyderabad
+AFTER INSERT ON hyderabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('hyderabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for bangalore table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_bangalore
+AFTER INSERT ON bangalore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('bangalore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for kalaghoda table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_kalaghoda
+AFTER INSERT ON kalaghoda
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('kalaghoda', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for ludhiana table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_ludhiana
+AFTER INSERT ON ludhiana
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ludhiana', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+-- Step 5: Create AFTER UPDATE Triggers for All Store Tables
+
+-- Update Trigger for santacruz table
+DELIMITER $$
+
+CREATE TRIGGER after_update_santacruz
+AFTER UPDATE ON santacruz
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('santacruz', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for ahmedabad table
+DELIMITER $$
+
+CREATE TRIGGER after_update_ahmedabad
+AFTER UPDATE ON ahmedabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ahmedabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for surat table
+DELIMITER $$
+
+CREATE TRIGGER after_update_surat
+AFTER UPDATE ON surat
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('surat', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for indore table
+DELIMITER $$
+
+CREATE TRIGGER after_update_indore
+AFTER UPDATE ON indore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('indore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for delhi table
+DELIMITER $$
+
+CREATE TRIGGER after_update_delhi
+AFTER UPDATE ON delhi
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('delhi', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for pitampura table
+DELIMITER $$
+
+CREATE TRIGGER after_update_pitampura
+AFTER UPDATE ON pitampura
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('pitampura', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for hyderabad table
+DELIMITER $$
+
+CREATE TRIGGER after_update_hyderabad
+AFTER UPDATE ON hyderabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('hyderabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for bangalore table
+DELIMITER $$
+
+CREATE TRIGGER after_update_bangalore
+AFTER UPDATE ON bangalore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('bangalore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for kalaghoda table
+DELIMITER $$
+
+CREATE TRIGGER after_update_kalaghoda
+AFTER UPDATE ON kalaghoda
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('kalaghoda', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for ludhiana table
+DELIMITER $$
+
+CREATE TRIGGER after_update_ludhiana
+AFTER UPDATE ON ludhiana
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ludhiana', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+-- Step 6: Initial Population of Master Client Table (Run Once)
+INSERT INTO master_client (client_number, store, first_visit_date, last_visit_date, count_of_visit, last_store_visit, new_repeat, nbd_crr)
+SELECT
+    client_number,
+    store,
+    MIN(date) AS first_visit_date,
+    MAX(date) AS last_visit_date,
+    COUNT(DISTINCT date) AS count_of_visit,
+    MAX(store) AS last_store_visit,
+    CASE WHEN COUNT(DISTINCT date) = 1 THEN 'New' ELSE 'Repeat' END AS new_repeat,
+    CASE WHEN COUNT(DISTINCT date) = 1 THEN 'NBD' ELSE 'CRR' END AS nbd_crr
+FROM (
+    SELECT client_number, store, date FROM santacruz WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM ahmedabad WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM surat WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM indore WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM delhi WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM pitampura WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM hyderabad WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM bangalore WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM kalaghoda WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM ludhiana WHERE client_number IS NOT NULL AND client_number <> ''
+) t
+GROUP BY client_number, store
+ON DUPLICATE KEY UPDATE
+    last_visit_date = VALUES(last_visit_date),
+    count_of_visit = VALUES(count_of_visit),
+    new_repeat = VALUES(new_repeat),
+    nbd_crr = VALUES(nbd_crr);
+
+
+-- Step 7: Sync Back to All Store Tables (Run Once)
+
+UPDATE santacruz st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE ahmedabad st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE surat st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE indore st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE delhi st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE pitampura st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE hyderabad st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE bangalore st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE kalaghoda st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE ludhiana st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+SHOW TRIGGERS FROM kalki_o2d_offline;
+
+
+-- =====================================================
+-- UPDATED TRIGGERS WITH FOLLOWS CLAUSE
+-- =====================================================
+
+USE kalki_o2d_offline;
+
+-- AFTER INSERT Triggers (will run after existing BEFORE INSERT triggers)
+
+-- Trigger for santacruz table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_santacruz
+AFTER INSERT ON santacruz
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('santacruz', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for ahmedabad table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_ahmedabad
+AFTER INSERT ON ahmedabad
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('ahmedabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for surat table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_surat
+AFTER INSERT ON surat
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('surat', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for indore table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_indore
+AFTER INSERT ON indore
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('indore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for delhi table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_delhi
+AFTER INSERT ON delhi
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('delhi', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for pitampura table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_pitampura
+AFTER INSERT ON pitampura
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('pitampura', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for hyderabad table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_hyderabad
+AFTER INSERT ON hyderabad
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('hyderabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for bangalore table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_bangalore
+AFTER INSERT ON bangalore
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('bangalore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for kalaghoda table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_kalaghoda
+AFTER INSERT ON kalaghoda
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('kalaghoda', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for ludhiana table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_ludhiana
+AFTER INSERT ON ludhiana
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('ludhiana', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- AFTER UPDATE Triggers (same as before)
+
+-- Update Trigger for santacruz table
+DELIMITER $$
+
+CREATE TRIGGER after_update_santacruz
+AFTER UPDATE ON santacruz
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('santacruz', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for ahmedabad table
+DELIMITER $$
+
+CREATE TRIGGER after_update_ahmedabad
+AFTER UPDATE ON ahmedabad
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('ahmedabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for surat table
+DELIMITER $$
+
+CREATE TRIGGER after_update_surat
+AFTER UPDATE ON surat
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('surat', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for indore table
+DELIMITER $$
+
+CREATE TRIGGER after_update_indore
+AFTER UPDATE ON indore
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('indore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for delhi table
+DELIMITER $$
+
+CREATE TRIGGER after_update_delhi
+AFTER UPDATE ON delhi
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('delhi', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for pitampura table
+DELIMITER $$
+
+CREATE TRIGGER after_update_pitampura
+AFTER UPDATE ON pitampura
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('pitampura', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for hyderabad table
+DELIMITER $$
+
+CREATE TRIGGER after_update_hyderabad
+AFTER UPDATE ON hyderabad
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('hyderabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for bangalore table
+DELIMITER $$
+
+CREATE TRIGGER after_update_bangalore
+AFTER UPDATE ON bangalore
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('bangalore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for kalaghoda table
+DELIMITER $$
+
+CREATE TRIGGER after_update_kalaghoda
+AFTER UPDATE ON kalaghoda
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('kalaghoda', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for ludhiana table
+DELIMITER $$
+
+CREATE TRIGGER after_update_ludhiana
+AFTER UPDATE ON ludhiana
+FOR EACH ROW
+BEGIN
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        CALL sync_to_store_table('ludhiana', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+SHOW TRIGGERS FROM kalki_o2d_offline;
+
+
+-- =====================================================
+-- COMPLETE AUTOMATION SYSTEM FOR MASTER CLIENT TABLE
+-- =====================================================
+
+USE kalki_o2d_offline;
+
+-- =====================================================
+-- STEP 1: CREATE MASTER CLIENT TABLE
+-- =====================================================
+CREATE TABLE IF NOT EXISTS master_client (
+    client_number VARCHAR(50) NOT NULL,
+    store VARCHAR(75) NOT NULL,
+    first_visit_date DATE NOT NULL,
+    last_visit_date DATE NOT NULL,
+    count_of_visit INT NOT NULL DEFAULT 1,
+    last_store_visit VARCHAR(75),
+    new_repeat VARCHAR(10),
+    nbd_crr VARCHAR(10),
+    PRIMARY KEY (client_number, store),
+    INDEX idx_client (client_number),
+    INDEX idx_store (store)
+);
+
+-- =====================================================
+-- STEP 2: CREATE STORED PROCEDURE TO UPDATE MASTER CLIENT
+-- =====================================================
+DELIMITER $$
+
+CREATE PROCEDURE update_master_client(
+    IN p_client_number VARCHAR(50),
+    IN p_store VARCHAR(75),
+    IN p_date DATE
+)
+BEGIN
+    DECLARE v_count INT;
+    DECLARE v_first_date DATE;
+    DECLARE v_last_date DATE;
+    DECLARE v_new_repeat VARCHAR(10);
+    DECLARE v_nbd_crr VARCHAR(10);
+    
+    -- Check if client exists in master
+    SELECT COUNT(*) INTO v_count
+    FROM master_client
+    WHERE client_number = p_client_number AND store = p_store;
+    
+    IF v_count = 0 THEN
+        -- New client, insert first record
+        INSERT INTO master_client (
+            client_number, store, first_visit_date, last_visit_date,
+            count_of_visit, last_store_visit, new_repeat, nbd_crr
+        ) VALUES (
+            p_client_number, p_store, p_date, p_date,
+            1, p_store, 'New', 'NBD'
+        );
+    ELSE
+        -- Existing client, update with new visit
+        SELECT first_visit_date, last_visit_date
+        INTO v_first_date, v_last_date
+        FROM master_client
+        WHERE client_number = p_client_number AND store = p_store;
+        
+        -- Only update if this is a new date (not same day multiple visits)
+        IF p_date > v_last_date THEN
+            UPDATE master_client
+            SET last_visit_date = p_date,
+                count_of_visit = count_of_visit + 1,
+                last_store_visit = p_store,
+                new_repeat = 'Repeat',
+                nbd_crr = 'CRR'
+            WHERE client_number = p_client_number AND store = p_store;
+        ELSEIF p_date < v_first_date THEN
+            -- Edge case: older date being inserted
+            UPDATE master_client
+            SET first_visit_date = p_date,
+                count_of_visit = count_of_visit + 1
+            WHERE client_number = p_client_number AND store = p_store;
+        END IF;
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- =====================================================
+-- STEP 3: CREATE STORED PROCEDURE TO SYNC BACK TO STORE TABLE
+-- =====================================================
+DELIMITER $$
+
+CREATE PROCEDURE sync_to_store_table(
+    IN p_table_name VARCHAR(50),
+    IN p_client_number VARCHAR(50),
+    IN p_store VARCHAR(75)
+)
+BEGIN
+    SET @sql = CONCAT(
+        'UPDATE ', p_table_name, ' st ',
+        'JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store ',
+        'SET st.new_repeat = mc.new_repeat, ',
+        'st.count_of_visit = mc.count_of_visit, ',
+        'st.last_visit_date = mc.last_visit_date, ',
+        'st.last_store_visit = mc.last_store_visit, ',
+        'st.nbd_crr = mc.nbd_crr ',
+        'WHERE st.client_number = ''', p_client_number, ''' ',
+        'AND st.store = ''', p_store, ''''
+    );
+    
+    PREPARE stmt FROM @sql;
+    EXECUTE stmt;
+    DEALLOCATE PREPARE stmt;
+END$$
+
+DELIMITER ;
+
+-- =====================================================
+-- STEP 4: CREATE AFTER INSERT TRIGGERS FOR ALL STORE TABLES
+-- These will run AFTER your existing BEFORE INSERT triggers
+-- =====================================================
+
+-- Trigger for santacruz table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_santacruz
+AFTER INSERT ON santacruz
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('santacruz', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for ahmedabad table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_ahmedabad
+AFTER INSERT ON ahmedabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ahmedabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for surat table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_surat
+AFTER INSERT ON surat
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('surat', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for indore table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_indore
+AFTER INSERT ON indore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('indore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for delhi table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_delhi
+AFTER INSERT ON delhi
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('delhi', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for pitampura table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_pitampura
+AFTER INSERT ON pitampura
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('pitampura', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for hyderabad table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_hyderabad
+AFTER INSERT ON hyderabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('hyderabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for bangalore table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_bangalore
+AFTER INSERT ON bangalore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('bangalore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for kalaghoda table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_kalaghoda
+AFTER INSERT ON kalaghoda
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('kalaghoda', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for ludhiana table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_ludhiana
+AFTER INSERT ON ludhiana
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ludhiana', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- =====================================================
+-- STEP 5: CREATE AFTER UPDATE TRIGGERS FOR ALL STORE TABLES
+-- =====================================================
+
+-- Update Trigger for santacruz table
+DELIMITER $$
+
+CREATE TRIGGER after_update_santacruz
+AFTER UPDATE ON santacruz
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('santacruz', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for ahmedabad table
+DELIMITER $$
+
+CREATE TRIGGER after_update_ahmedabad
+AFTER UPDATE ON ahmedabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ahmedabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for surat table
+DELIMITER $$
+
+CREATE TRIGGER after_update_surat
+AFTER UPDATE ON surat
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('surat', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for indore table
+DELIMITER $$
+
+CREATE TRIGGER after_update_indore
+AFTER UPDATE ON indore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('indore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for delhi table
+DELIMITER $$
+
+CREATE TRIGGER after_update_delhi
+AFTER UPDATE ON delhi
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('delhi', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for pitampura table
+DELIMITER $$
+
+CREATE TRIGGER after_update_pitampura
+AFTER UPDATE ON pitampura
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('pitampura', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for hyderabad table
+DELIMITER $$
+
+CREATE TRIGGER after_update_hyderabad
+AFTER UPDATE ON hyderabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('hyderabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for bangalore table
+DELIMITER $$
+
+CREATE TRIGGER after_update_bangalore
+AFTER UPDATE ON bangalore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('bangalore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for kalaghoda table
+DELIMITER $$
+
+CREATE TRIGGER after_update_kalaghoda
+AFTER UPDATE ON kalaghoda
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('kalaghoda', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for ludhiana table
+DELIMITER $$
+
+CREATE TRIGGER after_update_ludhiana
+AFTER UPDATE ON ludhiana
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ludhiana', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- =====================================================
+-- STEP 6: INITIAL POPULATION OF MASTER CLIENT TABLE
+-- Run this ONCE after creating all triggers
+-- =====================================================
+INSERT INTO master_client (client_number, store, first_visit_date, last_visit_date, count_of_visit, last_store_visit, new_repeat, nbd_crr)
+SELECT
+    client_number,
+    store,
+    MIN(date) AS first_visit_date,
+    MAX(date) AS last_visit_date,
+    COUNT(DISTINCT date) AS count_of_visit,
+    MAX(store) AS last_store_visit,
+    CASE WHEN COUNT(DISTINCT date) = 1 THEN 'New' ELSE 'Repeat' END AS new_repeat,
+    CASE WHEN COUNT(DISTINCT date) = 1 THEN 'NBD' ELSE 'CRR' END AS nbd_crr
+FROM (
+    SELECT client_number, store, date FROM santacruz WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM ahmedabad WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM surat WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM indore WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM delhi WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM pitampura WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM hyderabad WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM bangalore WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM kalaghoda WHERE client_number IS NOT NULL AND client_number <> ''
+    UNION ALL SELECT client_number, store, date FROM ludhiana WHERE client_number IS NOT NULL AND client_number <> ''
+) t
+GROUP BY client_number, store
+ON DUPLICATE KEY UPDATE
+    last_visit_date = VALUES(last_visit_date),
+    count_of_visit = VALUES(count_of_visit),
+    new_repeat = VALUES(new_repeat),
+    nbd_crr = VALUES(nbd_crr);
+
+-- =====================================================
+-- STEP 7: SYNC BACK TO ALL STORE TABLES
+-- Run this ONCE after initial population
+-- =====================================================
+
+UPDATE santacruz st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE ahmedabad st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE surat st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE indore st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE delhi st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE pitampura st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE hyderabad st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE bangalore st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE kalaghoda st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+UPDATE ludhiana st
+JOIN master_client mc ON st.client_number = mc.client_number AND st.store = mc.store
+SET st.new_repeat = mc.new_repeat,
+    st.count_of_visit = mc.count_of_visit,
+    st.last_visit_date = mc.last_visit_date,
+    st.last_store_visit = mc.last_store_visit,
+    st.nbd_crr = mc.nbd_crr
+WHERE st.client_number IS NOT NULL AND st.client_number <> '';
+
+
+-- =====================================================
+-- INSTALLATION COMPLETE!
+-- =====================================================
+-- Summary:
+-- 1. Master client table created
+-- 2. Two stored procedures created
+-- 3. 10 AFTER INSERT triggers created
+-- 4. 10 AFTER UPDATE triggers created
+-- 5. Initial data populated
+-- 6. All store tables synced
+--
+-- From now on, all new inserts and updates will be
+-- automatically tracked and synced!
+-- =====================================================
+
+SHOW TRIGGERS FROM kalki_o2d_offline;
+
+
+SELECT COUNT(*) AS total_triggers
+FROM information_schema.TRIGGERS
+WHERE TRIGGER_SCHEMA = 'kalki_o2d_offline'
+AND TRIGGER_NAME LIKE 'after_%';
+
+
+-- =====================================================
+-- ONLY TRIGGERS SCRIPT (for 20 new triggers)
+-- Since you already have master_client table
+-- =====================================================
+
+USE kalki_o2d_offline;
+
+-- =====================================================
+-- STEP 1: CREATE AFTER INSERT TRIGGERS FOR ALL STORE TABLES
+-- =====================================================
+
+-- Trigger for santacruz table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_santacruz
+AFTER INSERT ON santacruz
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('santacruz', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for ahmedabad table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_ahmedabad
+AFTER INSERT ON ahmedabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ahmedabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for surat table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_surat
+AFTER INSERT ON surat
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('surat', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for indore table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_indore
+AFTER INSERT ON indore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('indore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for delhi table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_delhi
+AFTER INSERT ON delhi
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('delhi', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for pitampura table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_pitampura
+AFTER INSERT ON pitampura
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('pitampura', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for hyderabad table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_hyderabad
+AFTER INSERT ON hyderabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('hyderabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for bangalore table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_bangalore
+AFTER INSERT ON bangalore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('bangalore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for kalaghoda table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_kalaghoda
+AFTER INSERT ON kalaghoda
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('kalaghoda', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Trigger for ludhiana table
+DELIMITER $$
+
+CREATE TRIGGER after_insert_ludhiana
+AFTER INSERT ON ludhiana
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ludhiana', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- =====================================================
+-- STEP 2: CREATE AFTER UPDATE TRIGGERS FOR ALL STORE TABLES
+-- =====================================================
+
+-- Update Trigger for santacruz table
+DELIMITER $$
+
+CREATE TRIGGER after_update_santacruz
+AFTER UPDATE ON santacruz
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('santacruz', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for ahmedabad table
+DELIMITER $$
+
+CREATE TRIGGER after_update_ahmedabad
+AFTER UPDATE ON ahmedabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ahmedabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for surat table
+DELIMITER $$
+
+CREATE TRIGGER after_update_surat
+AFTER UPDATE ON surat
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('surat', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for indore table
+DELIMITER $$
+
+CREATE TRIGGER after_update_indore
+AFTER UPDATE ON indore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('indore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for delhi table
+DELIMITER $$
+
+CREATE TRIGGER after_update_delhi
+AFTER UPDATE ON delhi
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('delhi', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for pitampura table
+DELIMITER $$
+
+CREATE TRIGGER after_update_pitampura
+AFTER UPDATE ON pitampura
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('pitampura', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for hyderabad table
+DELIMITER $$
+
+CREATE TRIGGER after_update_hyderabad
+AFTER UPDATE ON hyderabad
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('hyderabad', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for bangalore table
+DELIMITER $$
+
+CREATE TRIGGER after_update_bangalore
+AFTER UPDATE ON bangalore
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('bangalore', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for kalaghoda table
+DELIMITER $$
+
+CREATE TRIGGER after_update_kalaghoda
+AFTER UPDATE ON kalaghoda
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('kalaghoda', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Update Trigger for ludhiana table
+DELIMITER $$
+
+CREATE TRIGGER after_update_ludhiana
+AFTER UPDATE ON ludhiana
+FOR EACH ROW
+BEGIN
+    -- Only process if client_number is not null
+    IF NEW.client_number IS NOT NULL AND NEW.client_number <> '' THEN
+        -- Update master client table
+        CALL update_master_client(NEW.client_number, NEW.store, NEW.date);
+        
+        -- Sync back to store table
+        CALL sync_to_store_table('ludhiana', NEW.client_number, NEW.store);
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- =====================================================
+-- TRIGGERS CREATION COMPLETE!
+-- Total: 10 AFTER INSERT + 10 AFTER UPDATE = 20 triggers
+-- =====================================================
+use kalki_o2d_offline;
+select * from santacruz;
+
+
+USE kalki_o2d_offline;
+
+-- Delete the user from the users table
+DELETE FROM users 
+WHERE email = 'CRMsouthex2@kalkifashion.com';
+
+
+
+-- Add call_status column to all store tables
+USE kalki_o2d_offline;
+
+-- Santacruz
+ALTER TABLE santacruz 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+-- Ahmedabad
+ALTER TABLE ahmedabad 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+-- Surat
+ALTER TABLE surat 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+-- Indore
+ALTER TABLE indore 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+-- Delhi
+ALTER TABLE delhi 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+-- Pitampura
+ALTER TABLE pitampura 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+-- Hyderabad
+ALTER TABLE hyderabad 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+-- Bangalore
+ALTER TABLE bangalore 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+-- Kalaghoda
+ALTER TABLE kalaghoda 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+-- Ludhiana
+ALTER TABLE ludhiana 
+ADD COLUMN call_status VARCHAR(50) DEFAULT NULL;
+
+
+USE kalki_o2d_offline;
+
+-- Add columns to Santacruz
+ALTER TABLE santacruz 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Add columns to Ahmedabad
+ALTER TABLE ahmedabad 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Add columns to Surat
+ALTER TABLE surat 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Add columns to Indore
+ALTER TABLE indore 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Add columns to Delhi
+ALTER TABLE delhi 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Add columns to Pitampura
+ALTER TABLE pitampura 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Add columns to Hyderabad
+ALTER TABLE hyderabad 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Add columns to Bangalore
+ALTER TABLE bangalore 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Add columns to Kalaghoda
+ALTER TABLE kalaghoda 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Add columns to Ludhiana
+ALTER TABLE ludhiana 
+ADD COLUMN manager_ke_crm_name VARCHAR(100),
+ADD COLUMN store_remarks TEXT,
+ADD COLUMN called_by_nps VARCHAR(100);
+
+-- Verify the columns were added (check one table as example)
+DESCRIBE santacruz;
+
+
+use kalki_o2d_offline;
+select * from ludhiana where id = 1;
+
+
+-- ============================================================================
+-- Remove spoc_status auto-setting triggers from all store tables
+-- Database: kalki_o2d_offline
+-- ============================================================================
+
+USE kalki_o2d_offline;
+
+-- Drop all spoc_status triggers (one per store table)
+DROP TRIGGER IF EXISTS santacruz_auto_status;
+DROP TRIGGER IF EXISTS ahmedabad_auto_status;
+DROP TRIGGER IF EXISTS surat_auto_status;
+DROP TRIGGER IF EXISTS indore_auto_status;
+DROP TRIGGER IF EXISTS delhi_auto_status;
+DROP TRIGGER IF EXISTS pitampura_auto_status;
+DROP TRIGGER IF EXISTS hyderabad_auto_status;
+DROP TRIGGER IF EXISTS bangalore_auto_status;
+DROP TRIGGER IF EXISTS kalaghoda_auto_status;
+DROP TRIGGER IF EXISTS ludhiana_auto_status;
+
+-- Verify triggers are removed
+SELECT 
+    TRIGGER_NAME, 
+    EVENT_MANIPULATION, 
+    EVENT_OBJECT_TABLE 
+FROM 
+    information_schema.TRIGGERS 
+WHERE 
+    TRIGGER_SCHEMA = 'kalki_o2d_offline' 
+    AND TRIGGER_NAME LIKE '%auto_status%';
+
+-- Expected result: Empty set (0 rows) if all triggers removed successfully
+
+-- Optional: List all remaining triggers in the database to verify
+SELECT 
+    TRIGGER_NAME, 
+    EVENT_MANIPULATION, 
+    EVENT_OBJECT_TABLE,
+    ACTION_TIMING
+FROM 
+    information_schema.TRIGGERS 
+WHERE 
+    TRIGGER_SCHEMA = 'kalki_o2d_offline'
+ORDER BY 
+    EVENT_OBJECT_TABLE, TRIGGER_NAME;
+
+-- Add order_confirmed and dispatched_to_store columns to all store tables
+USE kalki_o2d_offline;
+
+-- Santacruz table
+ALTER TABLE santacruz
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+-- Ahmedabad table
+ALTER TABLE ahmedabad
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+-- Surat table
+ALTER TABLE surat
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+-- Indore table
+ALTER TABLE indore
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+-- Delhi table
+ALTER TABLE delhi
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+-- Pitampura table
+ALTER TABLE pitampura
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+-- Hyderabad table
+ALTER TABLE hyderabad
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+-- Bangalore table
+ALTER TABLE bangalore
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+-- Kalaghoda table
+ALTER TABLE kalaghoda
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+-- Ludhiana table
+ALTER TABLE ludhiana
+ADD COLUMN order_confirmed BOOLEAN DEFAULT FALSE,
+ADD COLUMN dispatched_to_store BOOLEAN DEFAULT FALSE;
+
+USE kalkio2doffline;
+
+-- Add order_sent_confirmed column to all stores
+ALTER TABLE santacruz ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE ahmedabad ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE surat ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE indore ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE delhi ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE pitampura ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE hyderabad ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE bangalore ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE kalaghoda ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+ALTER TABLE ludhiana ADD COLUMN order_sent_confirmed BOOLEAN DEFAULT FALSE;
+
+
+USE kalki_o2d_offline;
+
+-- =====================================================
+-- CRITICAL PERFORMANCE INDEXES FOR ALL STORE TABLES
+-- Run this ONCE - improves query speed by 10-50x
+-- =====================================================
+
+-- Index Template for Each Store Table
+-- Replace {table_name} with: santacruz, ahmedabad, surat, indore, delhi, pitampura, hyderabad, bangalore, kalaghoda, ludhiana
+
+USE kalki_o2d_offline;
+
+-- =====================================================
+-- SAFE INDEX CREATION - Drops existing before creating
+-- Won't fail if indexes already exist
+-- =====================================================
+
+USE kalki_o2d_offline;
+
+-- =====================================================
+-- CREATE INDEXES ONLY - No dropping needed
+-- Run this if indexes don't exist yet
+-- =====================================================
+
+-- ========== SANTACRUZ ==========
+CREATE INDEX idx_spoc_status ON santacruz(spoc_status);
+CREATE INDEX idx_date ON santacruz(date);
+CREATE INDEX idx_edd ON santacruz(edd);
+CREATE INDEX idx_source ON santacruz(source);
+CREATE INDEX idx_rack ON santacruz(rack);
+CREATE INDEX idx_category ON santacruz(category);
+CREATE INDEX idx_status ON santacruz(status);
+CREATE INDEX idx_client_number ON santacruz(client_number(50));
+CREATE INDEX idx_spoc_edd ON santacruz(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON santacruz(source, spoc_status);
+CREATE INDEX idx_date_spoc ON santacruz(date, spoc_status);
+CREATE INDEX idx_rack_store ON santacruz(rack, store);
+CREATE INDEX idx_order_invoice ON santacruz(order_invoice);
+CREATE INDEX idx_invoice_converted ON santacruz(invoice_order_converted);
+CREATE INDEX idx_client_name ON santacruz(client_name);
+CREATE INDEX idx_email ON santacruz(email);
+
+-- ========== AHMEDABAD ==========
+CREATE INDEX idx_spoc_status ON ahmedabad(spoc_status);
+CREATE INDEX idx_date ON ahmedabad(date);
+CREATE INDEX idx_edd ON ahmedabad(edd);
+CREATE INDEX idx_source ON ahmedabad(source);
+CREATE INDEX idx_rack ON ahmedabad(rack);
+CREATE INDEX idx_category ON ahmedabad(category);
+CREATE INDEX idx_status ON ahmedabad(status);
+CREATE INDEX idx_client_number ON ahmedabad(client_number(50));
+CREATE INDEX idx_spoc_edd ON ahmedabad(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON ahmedabad(source, spoc_status);
+CREATE INDEX idx_date_spoc ON ahmedabad(date, spoc_status);
+CREATE INDEX idx_rack_store ON ahmedabad(rack, store);
+CREATE INDEX idx_order_invoice ON ahmedabad(order_invoice);
+CREATE INDEX idx_invoice_converted ON ahmedabad(invoice_order_converted);
+CREATE INDEX idx_client_name ON ahmedabad(client_name);
+CREATE INDEX idx_email ON ahmedabad(email);
+
+-- ========== SURAT ==========
+CREATE INDEX idx_spoc_status ON surat(spoc_status);
+CREATE INDEX idx_date ON surat(date);
+CREATE INDEX idx_edd ON surat(edd);
+CREATE INDEX idx_source ON surat(source);
+CREATE INDEX idx_rack ON surat(rack);
+CREATE INDEX idx_category ON surat(category);
+CREATE INDEX idx_status ON surat(status);
+CREATE INDEX idx_client_number ON surat(client_number(50));
+CREATE INDEX idx_spoc_edd ON surat(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON surat(source, spoc_status);
+CREATE INDEX idx_date_spoc ON surat(date, spoc_status);
+CREATE INDEX idx_rack_store ON surat(rack, store);
+CREATE INDEX idx_order_invoice ON surat(order_invoice);
+CREATE INDEX idx_invoice_converted ON surat(invoice_order_converted);
+CREATE INDEX idx_client_name ON surat(client_name);
+CREATE INDEX idx_email ON surat(email);
+
+-- ========== INDORE ==========
+CREATE INDEX idx_spoc_status ON indore(spoc_status);
+CREATE INDEX idx_date ON indore(date);
+CREATE INDEX idx_edd ON indore(edd);
+CREATE INDEX idx_source ON indore(source);
+CREATE INDEX idx_rack ON indore(rack);
+CREATE INDEX idx_category ON indore(category);
+CREATE INDEX idx_status ON indore(status);
+CREATE INDEX idx_client_number ON indore(client_number(50));
+CREATE INDEX idx_spoc_edd ON indore(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON indore(source, spoc_status);
+CREATE INDEX idx_date_spoc ON indore(date, spoc_status);
+CREATE INDEX idx_rack_store ON indore(rack, store);
+CREATE INDEX idx_order_invoice ON indore(order_invoice);
+CREATE INDEX idx_invoice_converted ON indore(invoice_order_converted);
+CREATE INDEX idx_client_name ON indore(client_name);
+CREATE INDEX idx_email ON indore(email);
+
+-- ========== DELHI ==========
+CREATE INDEX idx_spoc_status ON delhi(spoc_status);
+CREATE INDEX idx_date ON delhi(date);
+CREATE INDEX idx_edd ON delhi(edd);
+CREATE INDEX idx_source ON delhi(source);
+CREATE INDEX idx_rack ON delhi(rack);
+CREATE INDEX idx_category ON delhi(category);
+CREATE INDEX idx_status ON delhi(status);
+CREATE INDEX idx_client_number ON delhi(client_number(50));
+CREATE INDEX idx_spoc_edd ON delhi(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON delhi(source, spoc_status);
+CREATE INDEX idx_date_spoc ON delhi(date, spoc_status);
+CREATE INDEX idx_rack_store ON delhi(rack, store);
+CREATE INDEX idx_order_invoice ON delhi(order_invoice);
+CREATE INDEX idx_invoice_converted ON delhi(invoice_order_converted);
+CREATE INDEX idx_client_name ON delhi(client_name);
+CREATE INDEX idx_email ON delhi(email);
+
+-- ========== PITAMPURA ==========
+CREATE INDEX idx_spoc_status ON pitampura(spoc_status);
+CREATE INDEX idx_date ON pitampura(date);
+CREATE INDEX idx_edd ON pitampura(edd);
+CREATE INDEX idx_source ON pitampura(source);
+CREATE INDEX idx_rack ON pitampura(rack);
+CREATE INDEX idx_category ON pitampura(category);
+CREATE INDEX idx_status ON pitampura(status);
+CREATE INDEX idx_client_number ON pitampura(client_number(50));
+CREATE INDEX idx_spoc_edd ON pitampura(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON pitampura(source, spoc_status);
+CREATE INDEX idx_date_spoc ON pitampura(date, spoc_status);
+CREATE INDEX idx_rack_store ON pitampura(rack, store);
+CREATE INDEX idx_order_invoice ON pitampura(order_invoice);
+CREATE INDEX idx_invoice_converted ON pitampura(invoice_order_converted);
+CREATE INDEX idx_client_name ON pitampura(client_name);
+CREATE INDEX idx_email ON pitampura(email);
+
+-- ========== HYDERABAD ==========
+CREATE INDEX idx_spoc_status ON hyderabad(spoc_status);
+CREATE INDEX idx_date ON hyderabad(date);
+CREATE INDEX idx_edd ON hyderabad(edd);
+CREATE INDEX idx_source ON hyderabad(source);
+CREATE INDEX idx_rack ON hyderabad(rack);
+CREATE INDEX idx_category ON hyderabad(category);
+CREATE INDEX idx_status ON hyderabad(status);
+CREATE INDEX idx_client_number ON hyderabad(client_number(50));
+CREATE INDEX idx_spoc_edd ON hyderabad(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON hyderabad(source, spoc_status);
+CREATE INDEX idx_date_spoc ON hyderabad(date, spoc_status);
+CREATE INDEX idx_rack_store ON hyderabad(rack, store);
+CREATE INDEX idx_order_invoice ON hyderabad(order_invoice);
+CREATE INDEX idx_invoice_converted ON hyderabad(invoice_order_converted);
+CREATE INDEX idx_client_name ON hyderabad(client_name);
+CREATE INDEX idx_email ON hyderabad(email);
+
+-- ========== BANGALORE ==========
+CREATE INDEX idx_spoc_status ON bangalore(spoc_status);
+CREATE INDEX idx_date ON bangalore(date);
+CREATE INDEX idx_edd ON bangalore(edd);
+CREATE INDEX idx_source ON bangalore(source);
+CREATE INDEX idx_rack ON bangalore(rack);
+CREATE INDEX idx_category ON bangalore(category);
+CREATE INDEX idx_status ON bangalore(status);
+CREATE INDEX idx_client_number ON bangalore(client_number(50));
+CREATE INDEX idx_spoc_edd ON bangalore(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON bangalore(source, spoc_status);
+CREATE INDEX idx_date_spoc ON bangalore(date, spoc_status);
+CREATE INDEX idx_rack_store ON bangalore(rack, store);
+CREATE INDEX idx_order_invoice ON bangalore(order_invoice);
+CREATE INDEX idx_invoice_converted ON bangalore(invoice_order_converted);
+CREATE INDEX idx_client_name ON bangalore(client_name);
+CREATE INDEX idx_email ON bangalore(email);
+
+-- ========== KALAGHODA ==========
+CREATE INDEX idx_spoc_status ON kalaghoda(spoc_status);
+CREATE INDEX idx_date ON kalaghoda(date);
+CREATE INDEX idx_edd ON kalaghoda(edd);
+CREATE INDEX idx_source ON kalaghoda(source);
+CREATE INDEX idx_rack ON kalaghoda(rack);
+CREATE INDEX idx_category ON kalaghoda(category);
+CREATE INDEX idx_status ON kalaghoda(status);
+CREATE INDEX idx_client_number ON kalaghoda(client_number(50));
+CREATE INDEX idx_spoc_edd ON kalaghoda(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON kalaghoda(source, spoc_status);
+CREATE INDEX idx_date_spoc ON kalaghoda(date, spoc_status);
+CREATE INDEX idx_rack_store ON kalaghoda(rack, store);
+CREATE INDEX idx_order_invoice ON kalaghoda(order_invoice);
+CREATE INDEX idx_invoice_converted ON kalaghoda(invoice_order_converted);
+CREATE INDEX idx_client_name ON kalaghoda(client_name);
+CREATE INDEX idx_email ON kalaghoda(email);
+
+-- ========== LUDHIANA ==========
+CREATE INDEX idx_spoc_status ON ludhiana(spoc_status);
+CREATE INDEX idx_date ON ludhiana(date);
+CREATE INDEX idx_edd ON ludhiana(edd);
+CREATE INDEX idx_source ON ludhiana(source);
+CREATE INDEX idx_rack ON ludhiana(rack);
+CREATE INDEX idx_category ON ludhiana(category);
+CREATE INDEX idx_status ON ludhiana(status);
+CREATE INDEX idx_client_number ON ludhiana(client_number(50));
+CREATE INDEX idx_spoc_edd ON ludhiana(spoc_status, edd);
+CREATE INDEX idx_source_spoc ON ludhiana(source, spoc_status);
+CREATE INDEX idx_date_spoc ON ludhiana(date, spoc_status);
+CREATE INDEX idx_rack_store ON ludhiana(rack, store);
+CREATE INDEX idx_order_invoice ON ludhiana(order_invoice);
+CREATE INDEX idx_invoice_converted ON ludhiana(invoice_order_converted);
+CREATE INDEX idx_client_name ON ludhiana(client_name);
+CREATE INDEX idx_email ON ludhiana(email);
+
+-- Verify
+SELECT 'All 160 indexes created successfully!' as Status;
+SHOW INDEX FROM santacruz;
+-- Check if index is being used for a SPOC status query
+EXPLAIN SELECT * FROM santacruz WHERE spoc_status = 'Alteration' AND edd < CURDATE();

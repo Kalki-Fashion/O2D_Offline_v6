@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management Console - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 10px;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+            flex-shrink: 0;
+        }
+
+        .navbar-custom .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .navbar-center {
+            display: flex;
+            justify-content: center;
+            flex: 2;
+        }
+        
+        .navbar-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex: 1;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            margin: 0;
+            text-decoration: none;
+        }
+        
+        .store-badge {
+            background: var(--primary-gradient);
+            color: white !important;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            border: none;
+            text-shadow: none;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            padding: 0.3rem 0.8rem !important;
+            margin: 0 0.4rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+
+        .navbar-toggler { 
+            border: 1px solid rgba(255, 255, 255, 0.3); 
+        }
+        .navbar-toggler-icon { 
+            filter: brightness(0) invert(1); 
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 1.5rem;
+        }
+
+        .console-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+            border: none;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .console-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .console-card .card-header {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+        }
+
+        .console-card .card-header h5 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-active { background-color: #28a745; }
+        .status-inactive { background-color: #dc3545; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-section .section-header {
+            background: var(--primary-gradient);
+            color: white;
+            margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-section.csv-section .section-header {
+            background: var(--success-gradient);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .select2-container--default .select2-selection--multiple {
+            border: 2px solid #e9ecef !important;
+            border-radius: 8px !important;
+            min-height: 38px !important;
+        }
+
+        .select2-container--default.select2-container--focus .select2-selection--multiple {
+            border-color: #667eea !important;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25) !important;
+        }
+
+        .select2-container { width: 100% !important; }
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6b4190 100%);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #218838 0%, #1ea080 100%);
+            transform: translateY(-1px);
+        }
+
+        .log-console {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .log-console .card-header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem 1.25rem;
+        }
+
+        .log-output {
+            background-color: #1a1a1a;
+            color: #00ff41;
+            border: none;
+            border-radius: 0;
+            padding: 1rem;
+            height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', 'Monaco', monospace;
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        .text-success { color: #28a745 !important; }
+        .text-danger { color: #dc3545 !important; }
+        .text-warning { color: #ffc107 !important; }
+        .text-info { color: #17a2b8 !important; }
+        .text-muted { color: #6c757d !important; }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .export-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+
+        .export-badge.inactive {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+            border-color: rgba(108, 117, 125, 0.2);
+        }
+
+        .applied-filters-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .applied-filters-banner.csv-banner {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .applied-filters-banner h6 {
+            margin: 0 0 0.75rem 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin: 0.25rem 0.25rem 0.25rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .no-filters-message {
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .date-range-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .date-range-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fixed Navigation -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <div class="navbar-left">
+            <a class="navbar-brand" href="/">KALKI</a>
+            <span class="store-badge">
+                <i class="fas fa-map-marker-alt fa-xs me-1"></i>
+                {{ user_store|upper }}
+            </span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-center">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-entry">
+                            <i class="fas fa-plus-circle me-1"></i>Order Entry
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-management">
+                            <i class="fas fa-tasks me-1"></i>Order Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/overview">
+                            <i class="fas fa-table me-1"></i>Overview
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/new-pivot">
+                            <i class="fas fa-chart-bar me-1"></i>Pivot
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pivot">
+                            <i class="fas fa-archive me-1"></i>Rack
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('crm_trial.crm_trial') }}">
+                            <i class="fas fa-phone me-1"></i>Trial
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/forecast"><i class="fas fa-chart-line me-1"></i>Forecast</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <ul class="navbar-nav">
+                <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                {% if session.role in ['admin', 'manager'] %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/console">
+                        <i class="fas fa-cogs me-1"></i>Console
+                    </a>
+                </li>
+                {% endif %}
+                <!-- Notifications Bell (Admin Only) -->
+                {% if session.role == 'admin' %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-bell"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge" style="display: none; font-size: 0.6rem;">0</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" style="min-width: 300px; max-height: 400px; overflow-y: auto;">
+                        <li class="dropdown-header d-flex justify-content-between align-items-center"><strong>Notifications</strong><small class="text-muted" id="notificationCount">0 new</small></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <div id="notificationsList"><li class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin me-2"></i>Loading...</li></div>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center text-primary" href="/auth/users"><i class="fas fa-users-cog me-1"></i> Manage Users</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i><span>{{ user_name }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    <!-- Main Content -->
+<div class="main-content">
+    <!-- APPLIED FILTERS BANNERS - Only show sheets banner for billing user -->
+    {% if has_sheets_access %}
+    <div id="sheetsAppliedBanner" class="applied-filters-banner" style="display: none;">
+        <h6>
+            <i class="fas fa-cloud-upload-alt"></i> 
+            Google Sheets Export - Active Filters
+            <small class="ms-auto" id="sheetsTimestamp" style="font-size: 0.75rem; font-weight: 400;"></small>
+        </h6>
+        <div id="sheetsFilterDisplay"></div>
+    </div>
+    {% endif %}
+
+    <div id="csvAppliedBanner" class="applied-filters-banner csv-banner" style="display: none;">
+        <h6>
+            <i class="fas fa-file-csv"></i> 
+            CSV Export - Active Filters
+            <small class="ms-auto" id="csvTimestamp" style="font-size: 0.75rem; font-weight: 400;"></small>
+        </h6>
+        <div id="csvFilterDisplay"></div>
+    </div>
+
+    <!-- System Status Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="console-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-sync-alt"></i> Auto Sync</h5>
+                </div>
+                <div class="card-body stat-card">
+                    <div class="d-flex align-items-center justify-content-center mb-3">
+                        <span id="autoSyncStatus" class="status-indicator status-inactive"></span>
+                        <span id="autoSyncText" class="fw-bold">Disabled</span>
+                    </div>
+                    <div class="mb-3">
+                        <div class="stat-number" id="autoSyncInterval">15</div>
+                        <div class="stat-label">Minutes Interval</div>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted" id="lastSyncTime">Never synced</small>
+                    </div>
+                    <div class="btn-group w-100">
+                        <button class="btn btn-success btn-sm" onclick="toggleAutoSync(true)">
+                            <i class="fas fa-play"></i> Start
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="toggleAutoSync(false)">
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="console-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-database"></i> Stores</h5>
+                </div>
+                <div class="card-body stat-card">
+                    <div class="stat-number">{{ stores|length }}</div>
+                    <div class="stat-label">Configured Stores</div>
+                    <div class="mt-3">
+                        <small class="text-muted">{{ stores|join(', ')|title }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="console-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-export"></i> Export Status</h5>
+                </div>
+                <div class="card-body stat-card">
+                    <div class="mb-3">
+                        <span id="exportBadge" class="export-badge inactive">
+                            <span id="exportStatus" class="status-indicator status-inactive"></span>
+                            <span id="exportText">Ready</span>
+                        </span>
+                    </div>
+                    {% if has_sheets_access %}
+                    <div class="mb-3">
+                        <small class="text-muted">Sheet: {{ export_config.sheet_id[:15] }}...</small><br>
+                        <small class="text-muted">Tab: {{ export_config.tab_name }}</small>
+                    </div>
+                    <button class="btn btn-primary btn-sm w-100" onclick="testExportSheet()">
+                        <i class="fas fa-check-circle"></i> Test Connection
+                    </button>
+                    {% else %}
+                    <div class="mb-3">
+                        <small class="text-muted">CSV Export Only</small><br>
+                        <small class="text-muted">Access: billing@kalkifashion.com </small>
+                    </div>
+                    <button class="btn btn-secondary btn-sm w-100" disabled>
+                        <i class="fas fa-lock"></i> Sheets Restricted
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="console-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-sm" onclick="syncAllStores()">
+                            <i class="fas fa-sync"></i> Sync All Stores
+                        </button>
+                        <button class="btn btn-info btn-sm" onclick="testAllConnections()">
+                            <i class="fas fa-plug"></i> Test Connections
+                        </button>
+                        <button class="btn btn-warning btn-sm" onclick="manualDriveSync()">
+                            <i class="fas fa-cloud-upload-alt"></i> Sync to Drive
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PART 1: GOOGLE SHEETS EXPORT FILTERS - Only for billing@kalkifashion.com -->
+    {% if has_sheets_access %}
+    <div class="filter-section">
+        <div class="section-header">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h5 class="m-0">Google Sheets Export Filters</h5>
+            <small class="ms-auto" style="font-size: 0.75rem; opacity: 0.8;">
+                <i class="fas fa-lock"></i> Restricted Access
+            </small>
+        </div>
+        
+        <!-- Stores -->
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-store me-1"></i> Stores</label>
+            <select id="sheetsFilterStores" class="form-select" multiple>
+                {% for store in stores %}
+                <option value="{{ store }}">{{ store|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Date Filters -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-calendar me-1"></i> Order Date Range</label>
+                <div class="date-range-row">
+                    <div>
+                        <label class="form-label text-muted" style="font-size: 0.75rem;">From</label>
+                        <input type="date" id="sheetsFilterDateFrom" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label class="form-label text-muted" style="font-size: 0.75rem;">To</label>
+                        <input type="date" id="sheetsFilterDateTo" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-shipping-fast me-1"></i> Ship Date Range</label>
+                <div class="date-range-row">
+                    <div>
+                        <label class="form-label text-muted" style="font-size: 0.75rem;">From</label>
+                        <input type="date" id="sheetsFilterShipDateFrom" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label class="form-label text-muted" style="font-size: 0.75rem;">To</label>
+                        <input type="date" id="sheetsFilterShipDateTo" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multi-select Filters -->
+        <div class="filter-row">
+            <div>
+                <label class="form-label"><i class="fas fa-tasks me-1"></i> Status</label>
+                <select id="sheetsFilterStatus" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-user-check me-1"></i> SPOC Status</label>
+                <select id="sheetsFilterSpocStatus" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-code-branch me-1"></i> Source</label>
+                <select id="sheetsFilterSource" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-tags me-1"></i> Sale Category</label>
+                <select id="sheetsFilterSaleCategory" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-layer-group me-1"></i> Category</label>
+                <select id="sheetsFilterCategory" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-sitemap me-1"></i> Division</label>
+                <select id="sheetsFilterDivision" class="form-select form-select-sm" multiple></select>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-outline-secondary btn-sm" onclick="clearSheetsFilters()">
+                <i class="fas fa-times"></i> Clear
+            </button>
+            <button class="btn btn-outline-success btn-sm" onclick="previewSheetsFilters()">
+                <i class="fas fa-eye"></i> Preview
+            </button>
+            <button class="btn btn-primary flex-grow-1" onclick="exportToGoogleSheets()">
+                <i class="fas fa-cloud-upload-alt"></i> Export to Google Sheets
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- PART 2: CSV EXPORT FILTERS - Always visible -->
+    <div class="filter-section csv-section">
+        <div class="section-header">
+            <i class="fas fa-file-csv"></i>
+            <h5 class="m-0">CSV Export Filters</h5>
+        </div>
+        
+        <!-- Stores -->
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-store me-1"></i> Stores</label>
+            <select id="csvFilterStores" class="form-select" multiple>
+                {% for store in stores %}
+                <option value="{{ store }}">{{ store|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Date Filters -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-calendar me-1"></i> Order Date Range</label>
+                <div class="date-range-row">
+                    <div>
+                        <label class="form-label text-muted" style="font-size: 0.75rem;">From</label>
+                        <input type="date" id="csvFilterDateFrom" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label class="form-label text-muted" style="font-size: 0.75rem;">To</label>
+                        <input type="date" id="csvFilterDateTo" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label"><i class="fas fa-shipping-fast me-1"></i> Ship Date Range</label>
+                <div class="date-range-row">
+                    <div>
+                        <label class="form-label text-muted" style="font-size: 0.75rem;">From</label>
+                        <input type="date" id="csvFilterShipDateFrom" class="form-control form-control-sm">
+                    </div>
+                    <div>
+                        <label class="form-label text-muted" style="font-size: 0.75rem;">To</label>
+                        <input type="date" id="csvFilterShipDateTo" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multi-select Filters -->
+        <div class="filter-row">
+            <div>
+                <label class="form-label"><i class="fas fa-tasks me-1"></i> Status</label>
+                <select id="csvFilterStatus" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-user-check me-1"></i> SPOC Status</label>
+                <select id="csvFilterSpocStatus" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-code-branch me-1"></i> Source</label>
+                <select id="csvFilterSource" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-tags me-1"></i> Sale Category</label>
+                <select id="csvFilterSaleCategory" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-layer-group me-1"></i> Category</label>
+                <select id="csvFilterCategory" class="form-select form-select-sm" multiple></select>
+            </div>
+            <div>
+                <label class="form-label"><i class="fas fa-sitemap me-1"></i> Division</label>
+                <select id="csvFilterDivision" class="form-select form-select-sm" multiple></select>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-outline-secondary btn-sm" onclick="clearCSVFilters()">
+                <i class="fas fa-times"></i> Clear
+            </button>
+            <button class="btn btn-outline-success btn-sm" onclick="previewCSVFilters()">
+                <i class="fas fa-eye"></i> Preview
+            </button>
+            <button class="btn btn-success flex-grow-1" onclick="exportToCSV()">
+                <i class="fas fa-file-csv"></i> Export as CSV
+            </button>
+        </div>
+    </div>
+
+    <!-- Activity Log Console -->
+    <div class="log-console">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5><i class="fas fa-terminal"></i> Activity Log</h5>
+            <div>
+                <button class="btn btn-outline-light btn-sm me-2" onclick="clearLog()">
+                    <i class="fas fa-trash"></i> Clear
+                </button>
+                <button class="btn btn-outline-light btn-sm" onclick="toggleAutoScroll()">
+                    <i class="fas fa-arrows-alt-v" id="scrollIcon"></i> 
+                    <span id="scrollText">Auto-scroll</span>
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div id="activityLog" class="log-output">
+                <div class="text-info">[SYSTEM] Kalki O2D Console initialized</div>
+                <div class="text-info">[SYSTEM] Separate filters for Google Sheets and CSV export</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    // Global variables
+    const HAS_SHEETS_ACCESS = {{ has_sheets_access|tojson|safe }};
+    const USER_EMAIL = "{{ user_email }}";
+
+    let logMessages = [];
+    const maxLogMessages = 500;
+    let autoScroll = true;
+    let filterOptions = {};
+
+    const storesList = {{ stores|tojson|safe }};
+    const exportConfig = {{ export_config|tojson|safe }};
+
+    // Initialize console
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeSelect2();
+        loadFilterOptions();
+        loadSavedFilters();
+        
+        if (HAS_SHEETS_ACCESS) {
+            addLog('[ACCESS] Google Sheets export enabled for billing user', 'success');
+        } else {
+            addLog('[ACCESS] CSV export only - Google Sheets restricted to billing@kalkifashion.com', 'info');
+        }
+        
+        addLog(`[SYSTEM] Console loaded for ${USER_EMAIL}`, 'info');
+        addLog(`[CONFIG] ${storesList.length} stores: ${storesList.join(', ')}`, 'info');
+        loadAutoSyncStatus();
+        setInterval(loadAutoSyncStatus, 10000);
+        setInterval(loadSavedFilters, 30000);
+    });
+
+    // --- Autosave: debounce helper ---
+    function debounce(fn, wait = 600) {
+      let t;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), wait);
+      };
+    }
+
+    // Central autosavers (debounced to avoid hammering the server)
+    const autosaveSheets = debounce(() => {
+      if (HAS_SHEETS_ACCESS) {
+        const filters = getSheetsFilterValues();
+        addLog('[AUTOSAVE] Saving Google Sheets filters…', 'info');
+        saveFiltersToServer('sheets', filters);
+      }
+    }, 600);
+
+    const autosaveCsv = debounce(() => {
+      const filters = getCSVFilterValues();
+      addLog('[AUTOSAVE] Saving CSV filters…', 'info');
+      saveFiltersToServer('csv', filters);
+    }, 600);
+
+    // Bind autosave listeners for a section
+    function bindAutosaveFor(section) {
+      const cfg = section === 'sheets' ? {
+        stores:'#sheetsFilterStores', status:'#sheetsFilterStatus', spoc:'#sheetsFilterSpocStatus',
+        source:'#sheetsFilterSource', sale:'#sheetsFilterSaleCategory', cat:'#sheetsFilterCategory', div:'#sheetsFilterDivision',
+        d1:'#sheetsFilterDateFrom', d2:'#sheetsFilterDateTo', sd1:'#sheetsFilterShipDateFrom', sd2:'#sheetsFilterShipDateTo',
+        saver: autosaveSheets
+      } : {
+        stores:'#csvFilterStores', status:'#csvFilterStatus', spoc:'#csvFilterSpocStatus',
+        source:'#csvFilterSource', sale:'#csvFilterSaleCategory', cat:'#csvFilterCategory', div:'#csvFilterDivision',
+        d1:'#csvFilterDateFrom', d2:'#csvFilterDateTo', sd1:'#csvFilterShipDateFrom', sd2:'#csvFilterShipDateTo',
+        saver: autosaveCsv
+      };
+
+      // Multi-selects (Select2 fires 'change')
+      $(cfg.stores).on('change', cfg.saver);
+      $(cfg.status).on('change', cfg.saver);
+      $(cfg.spoc).on('change', cfg.saver);
+      $(cfg.source).on('change', cfg.saver);
+      $(cfg.sale).on('change', cfg.saver);
+      $(cfg.cat).on('change', cfg.saver);
+      $(cfg.div).on('change', cfg.saver);
+
+      // Date inputs: save on change + typing
+      [cfg.d1, cfg.d2, cfg.sd1, cfg.sd2].forEach(sel => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        el.addEventListener('change', cfg.saver);
+        el.addEventListener('input',  cfg.saver);
+      });
+    }
+
+    function initializeSelect2() {
+        // CSV filters (always available)
+        $('#csvFilterStores').select2({ placeholder: 'All stores', allowClear: true });
+        $('#csvFilterStatus, #csvFilterSpocStatus, #csvFilterSource, #csvFilterSaleCategory, #csvFilterCategory, #csvFilterDivision').select2({
+            placeholder: 'All values',
+            allowClear: true
+        });
+        bindAutosaveFor('csv');
+
+        // Google Sheets filters (only if access granted)
+        if (HAS_SHEETS_ACCESS) {
+            $('#sheetsFilterStores').select2({ placeholder: 'All stores', allowClear: true });
+            $('#sheetsFilterStatus, #sheetsFilterSpocStatus, #sheetsFilterSource, #sheetsFilterSaleCategory, #sheetsFilterCategory, #sheetsFilterDivision').select2({
+                placeholder: 'All values',
+                allowClear: true
+            });
+            bindAutosaveFor('sheets');
+        }
+    }
+
+    async function loadFilterOptions() {
+        try {
+            const response = await fetch('/export-console/filter-options');
+            const data = await response.json();
+            
+            if (data.success) {
+                filterOptions = data.filter_options;
+                
+                // Always populate CSV filters
+                populateDropdown('#csvFilterStatus', filterOptions.status);
+                populateDropdown('#csvFilterSpocStatus', filterOptions.spoc_status);
+                populateDropdown('#csvFilterSource', filterOptions.source);
+                populateDropdown('#csvFilterSaleCategory', filterOptions.sale_category);
+                populateDropdown('#csvFilterCategory', filterOptions.category);
+                populateDropdown('#csvFilterDivision', filterOptions.division);
+                
+                // Only populate Google Sheets filters if user has access
+                if (HAS_SHEETS_ACCESS) {
+                    populateDropdown('#sheetsFilterStatus', filterOptions.status);
+                    populateDropdown('#sheetsFilterSpocStatus', filterOptions.spoc_status);
+                    populateDropdown('#sheetsFilterSource', filterOptions.source);
+                    populateDropdown('#sheetsFilterSaleCategory', filterOptions.sale_category);
+                    populateDropdown('#sheetsFilterCategory', filterOptions.category);
+                    populateDropdown('#sheetsFilterDivision', filterOptions.division);
+                }
+                
+                // Set date ranges
+                if (filterOptions.date_range.min) {
+                    $('#csvFilterDateFrom').val(filterOptions.date_range.min);
+                    if (HAS_SHEETS_ACCESS) {
+                        $('#sheetsFilterDateFrom').val(filterOptions.date_range.min);
+                    }
+                }
+                if (filterOptions.date_range.max) {
+                    $('#csvFilterDateTo').val(filterOptions.date_range.max);
+                    if (HAS_SHEETS_ACCESS) {
+                        $('#sheetsFilterDateTo').val(filterOptions.date_range.max);
+                    }
+                }
+                addLog('[SUCCESS] Filter options loaded', 'success');
+            } else {
+                addLog(`[ERROR] Failed to load filters: ${data.error}`, 'error');
+            }
+        } catch (error) {
+            addLog(`[ERROR] Filter load error: ${error.message}`, 'error');
+        }
+    }
+
+    function populateDropdown(selector, options) {
+        const dropdown = $(selector);
+        dropdown.empty();
+        
+        if (options && Array.isArray(options)) {
+            options.forEach(option => {
+                dropdown.append(`<option value="${option.value}">${option.label}</option>`);
+            });
+        }
+    }
+
+    // Get Google Sheets filter values
+    function getSheetsFilterValues() {
+        if (!HAS_SHEETS_ACCESS) {
+            return {};
+        }
+        return {
+            stores: $('#sheetsFilterStores').val() || [],
+            date_from: $('#sheetsFilterDateFrom').val() || null,
+            date_to: $('#sheetsFilterDateTo').val() || null,
+            ship_date_from: $('#sheetsFilterShipDateFrom').val() || null,
+            ship_date_to: $('#sheetsFilterShipDateTo').val() || null,
+            status: $('#sheetsFilterStatus').val() || [],
+            spoc_status: $('#sheetsFilterSpocStatus').val() || [],
+            source: $('#sheetsFilterSource').val() || [],
+            sale_category: $('#sheetsFilterSaleCategory').val() || [],
+            category: $('#sheetsFilterCategory').val() || [],
+            division: $('#sheetsFilterDivision').val() || []
+        };
+    }
+
+    // Get CSV filter values
+    function getCSVFilterValues() {
+        return {
+            stores: $('#csvFilterStores').val() || [],
+            date_from: $('#csvFilterDateFrom').val() || null,
+            date_to: $('#csvFilterDateTo').val() || null,
+            ship_date_from: $('#csvFilterShipDateFrom').val() || null,
+            ship_date_to: $('#csvFilterShipDateTo').val() || null,
+            status: $('#csvFilterStatus').val() || [],
+            spoc_status: $('#csvFilterSpocStatus').val() || [],
+            source: $('#csvFilterSource').val() || [],
+            sale_category: $('#csvFilterSaleCategory').val() || [],
+            category: $('#csvFilterCategory').val() || [],
+            division: $('#csvFilterDivision').val() || []
+        };
+    }
+
+    // GOOGLE SHEETS EXPORT
+    async function exportToGoogleSheets() {
+        if (!HAS_SHEETS_ACCESS) {
+            addLog('[ERROR] Access denied - Google Sheets export restricted to billing@kalkifashion.com', 'error');
+            alert('Access denied.\n\nGoogle Sheets export is restricted to billing@kalkifashion.com\n\nPlease use CSV export instead.');
+            return;
+        }
+
+        try {
+            const filters = getSheetsFilterValues();
+            
+            addLog('[EXPORT] Starting Google Sheets export...', 'info');
+            const summary = buildFilterSummary(filters);
+            addLog(`[FILTER] ${summary}`, 'info');
+            
+            document.getElementById('exportStatus').className = 'status-indicator status-active';
+            document.getElementById('exportText').textContent = 'Exporting...';
+            document.getElementById('exportBadge').className = 'export-badge';
+            
+            const response = await fetch('/export-console/export-sheets', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(filters)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                addLog(`[SUCCESS] Google Sheets: ${data.records} records exported`, 'success');
+                if (data.stores) {
+                    addLog(`[INFO] Stores: ${data.stores.join(', ')}`, 'info');
+                }
+                await saveFiltersToServer('sheets', filters);
+                
+                document.getElementById('exportStatus').className = 'status-indicator status-active';
+                document.getElementById('exportText').textContent = `Exported ${data.records} records`;
+                document.getElementById('exportBadge').className = 'export-badge';
+                
+                setTimeout(() => {
+                    document.getElementById('exportStatus').className = 'status-indicator status-inactive';
+                    document.getElementById('exportText').textContent = 'Ready';
+                    document.getElementById('exportBadge').className = 'export-badge inactive';
+                }, 10000);
+            } else {
+                addLog(`[ERROR] Google Sheets export failed: ${data.error}`, 'error');
+                document.getElementById('exportStatus').className = 'status-indicator status-inactive';
+                document.getElementById('exportText').textContent = 'Failed';
+                document.getElementById('exportBadge').className = 'export-badge inactive';
+            }
+        } catch (error) {
+            addLog(`[ERROR] Export failed: ${error.message}`, 'error');
+            document.getElementById('exportStatus').className = 'status-indicator status-inactive';
+            document.getElementById('exportText').textContent = 'Error';
+            document.getElementById('exportBadge').className = 'export-badge inactive';
+        }
+    }
+
+    // BUILD FILTER SUMMARY - Helper function to display filter information
+    function buildFilterSummary(filters) {
+        const parts = [];
+        
+        if (filters.stores && filters.stores.length > 0) {
+            parts.push(`Stores: ${filters.stores.join(', ')}`);
+        } else {
+            parts.push('All stores');
+        }
+        
+        if (filters.date_from || filters.date_to) {
+            const dateRange = `${filters.date_from || 'start'} to ${filters.date_to || 'end'}`;
+            parts.push(`Date: ${dateRange}`);
+        }
+        
+        if (filters.ship_date_from || filters.ship_date_to) {
+            const shipRange = `${filters.ship_date_from || 'start'} to ${filters.ship_date_to || 'end'}`;
+            parts.push(`Ship: ${shipRange}`);
+        }
+        
+        if (filters.status && filters.status.length > 0) {
+            parts.push(`Status: ${filters.status.length} selected`);
+        }
+        
+        if (filters.spoc_status && filters.spoc_status.length > 0) {
+            parts.push(`SPOC: ${filters.spoc_status.length} selected`);
+        }
+        if (filters.source && filters.source.length > 0) {
+            parts.push(`Source: ${filters.source.length} selected`);
+        }
+        
+        if (filters.sale_category && filters.sale_category.length > 0) {
+            parts.push(`Sale Cat: ${filters.sale_category.length} selected`);
+        }
+        
+        if (filters.category && filters.category.length > 0) {
+            parts.push(`Category: ${filters.category.length} selected`);
+        }
+        
+        if (filters.division && filters.division.length > 0) {
+            parts.push(`Division: ${filters.division.length} selected`);
+        }
+        
+        return parts.join(' | ') || 'No filters applied';
+    }
+
+    // CSV EXPORT - COMPLETE FUNCTION
+    async function exportToCSV() {
+        try {
+            const filters = getCSVFilterValues();
+            addLog('[EXPORT] Starting CSV export...', 'info');
+            const summary = buildFilterSummary(filters);
+            addLog(`[FILTER] ${summary}`, 'info');
+            
+            // Save filters first
+            await saveFiltersToServer('csv', filters);
+            
+            const response = await fetch('/export-console/export-csv', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(filters)
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Export failed');
+            }
+            
+            // Get the CSV file
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `kalki_export_${new Date().getTime()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            
+            addLog(`[SUCCESS] CSV file downloaded successfully`, 'success');
+            
+        } catch (error) {
+            addLog(`[ERROR] CSV export failed: ${error.message}`, 'error');
+        }
+    }
+
+    // Clear filters
+    function clearSheetsFilters() {
+        if (!HAS_SHEETS_ACCESS) {
+            addLog('[ERROR] Access denied - Google Sheets filters restricted', 'error');
+            return;
+        }
+        $('#sheetsFilterStores, #sheetsFilterStatus, #sheetsFilterSpocStatus, #sheetsFilterSource, #sheetsFilterSaleCategory, #sheetsFilterCategory, #sheetsFilterDivision').val(null).trigger('change');
+        $('#sheetsFilterDateFrom, #sheetsFilterDateTo, #sheetsFilterShipDateFrom, #sheetsFilterShipDateTo').val('');
+        
+        addLog('[FILTER] Google Sheets filters cleared', 'info');
+        saveFiltersToServer('sheets', getSheetsFilterValues());
+    }
+
+    function clearCSVFilters() {
+        $('#csvFilterStores, #csvFilterStatus, #csvFilterSpocStatus, #csvFilterSource, #csvFilterSaleCategory, #csvFilterCategory, #csvFilterDivision').val(null).trigger('change');
+        $('#csvFilterDateFrom, #csvFilterDateTo, #csvFilterShipDateFrom, #csvFilterShipDateTo').val('');
+        addLog('[FILTER] CSV filters cleared', 'info');
+        saveFiltersToServer('csv', getCSVFilterValues());
+    }
+
+    // Preview filters
+    function previewSheetsFilters() {
+        if (!HAS_SHEETS_ACCESS) {
+            addLog('[ERROR] Access denied - Google Sheets preview restricted', 'error');
+            return;
+        }
+        const filters = getSheetsFilterValues();
+        const summary = buildFilterSummary(filters);
+        addLog(`[PREVIEW] Google Sheets: ${summary}`, 'info');
+        saveFiltersToServer('sheets', filters);
+    }
+
+    function previewCSVFilters() {
+        const filters = getCSVFilterValues();
+        const summary = buildFilterSummary(filters);
+        addLog(`[PREVIEW] CSV: ${summary}`, 'info');
+        saveFiltersToServer('csv', filters); 
+    }
+
+    // Auto-sync
+    async function loadAutoSyncStatus() {
+        try {
+            const response = await fetch('/export-console/scheduler/status');
+            const data = await response.json();
+            
+            if (data.success) {
+                const statusIndicator = document.getElementById('autoSyncStatus');
+                const statusText = document.getElementById('autoSyncText');
+                const intervalText = document.getElementById('autoSyncInterval');
+                const lastSyncElement = document.getElementById('lastSyncTime');
+                
+                if (data.running) {
+                    statusIndicator.className = 'status-indicator status-active';
+                    statusText.textContent = 'Active';
+                } else {
+                    statusIndicator.className = 'status-indicator status-inactive';
+                    statusText.textContent = 'Disabled';
+                }
+                
+                intervalText.textContent = '20';
+                lastSyncElement.textContent = 'Auto-sync: 20min intervals';
+            }
+        } catch (error) {
+            console.error('Failed to load auto-sync status:', error);
+        }
+    }
+
+    async function toggleAutoSync(enable) {
+        try {
+            addLog(`[SYSTEM] ${enable ? 'Starting' : 'Stopping'} scheduler...`, 'info');
+            
+            const endpoint = enable ? '/export-console/scheduler/start' : '/export-console/scheduler/stop';
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                addLog(`[SUCCESS] Scheduler ${enable ? 'started' : 'stopped'}`, 'success');
+                loadAutoSyncStatus();
+            } else {
+                addLog(`[ERROR] Scheduler toggle failed: ${data.error}`, 'error');
+            }
+        } catch (error) {
+            addLog(`[ERROR] Scheduler operation failed: ${error.message}`, 'error');
+        }
+    }
+
+    // Sync all stores
+    async function syncAllStores() {
+        try {
+            addLog(`[OPERATION] Starting manual sync for all stores...`, 'info');
+            
+            let successCount = 0;
+            let totalSynced = 0;
+            const startTime = new Date();
+            
+            for (const store of storesList) {
+                try {
+                    addLog(`[SYNC] Processing ${store}...`, 'info');
+                    
+                    const response = await fetch(`/sync_bulk/sync/main/${store}`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'}
+                    });
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        const syncedCount = data.synced_count || 0;
+                        if (syncedCount > 0) {
+                            addLog(`[SUCCESS] ${store}: ${syncedCount} rows synced`, 'success');
+                            totalSynced += syncedCount;
+                        } else {
+                            addLog(`[INFO] ${store}: No new data`, 'info');
+                        }
+                        successCount++;
+                    } else {
+                        addLog(`[ERROR] ${store}: ${data.error}`, 'error');
+                    }
+                } catch (error) {
+                    addLog(`[ERROR] ${store}: ${error.message}`, 'error');
+                }
+            }
+            
+            const endTime = new Date();
+            const duration = (endTime - startTime) / 1000;
+            
+            const resultType = successCount === storesList.length ? 'success' : 'warning';
+            addLog(`[COMPLETE] Sync finished - ${successCount}/${storesList.length} stores, ${totalSynced} rows, ${duration.toFixed(1)}s`, resultType);
+        } catch (error) {
+            addLog(`[ERROR] Sync operation failed: ${error.message}`, 'error');
+        }
+    }
+
+    // Test export sheet
+    async function testExportSheet() {
+        if (!HAS_SHEETS_ACCESS) {
+            addLog('[ERROR] Access denied - Google Sheets test restricted to billing@kalkifashion.com', 'error');
+            return;
+        }
+
+        try {
+            addLog('[TEST] Testing Google Sheets connection...', 'info');
+            
+            const response = await fetch('/export-console/test-connection', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                addLog(`[SUCCESS] Connected: ${data.sheet_title}`, 'success');
+                addLog(`[INFO] Sheet: ${data.sheet_id}, Tab: ${data.tab_name}`, 'info');
+            } else {
+                addLog(`[ERROR] Connection failed: ${data.error}`, 'error');
+            }
+        } catch (error) {
+            addLog(`[ERROR] Test failed: ${error.message}`, 'error');
+        }
+    }
+
+    async function testAllConnections() {
+        try {
+            addLog('[TEST] Testing all connections...', 'info');
+            
+            // Test database
+            const dbResponse = await fetch('/test/database');
+            const dbData = await dbResponse.json();
+            
+            if (dbData.success) {
+                addLog(`[SUCCESS] Database: ${dbData.kalki_tables.length} tables found`, 'success');
+            } else {
+                addLog(`[ERROR] Database: ${dbData.error}`, 'error');
+            }
+            
+            // Test export sheet (only if access granted)
+            if (HAS_SHEETS_ACCESS) {
+                await testExportSheet();
+            } else {
+                addLog('[INFO] Google Sheets test skipped - access restricted', 'info');
+            }
+            
+            addLog('[COMPLETE] All tests finished', 'info');
+        } catch (error) {
+            addLog(`[ERROR] Testing failed: ${error.message}`, 'error');
+        }
+    }
+
+    // Activity log functions
+    function addLog(message, type = 'info') {
+        const timestamp = new Date().toLocaleTimeString();
+        const logEntry = { timestamp, message, type };
+        
+        logMessages.unshift(logEntry);
+        if (logMessages.length > maxLogMessages) {
+            logMessages = logMessages.slice(0, maxLogMessages);
+        }
+        
+        updateLogDisplay();
+    }
+
+    function updateLogDisplay() {
+        const logDiv = document.getElementById('activityLog');
+        let html = '';
+        
+        for (const entry of logMessages) {
+            let className = '';
+            let icon = '';
+            
+            switch(entry.type) {
+                case 'success':
+                    className = 'text-success';
+                    icon = '✓';
+                    break;
+                case 'error':
+                    className = 'text-danger';
+                    icon = '✗';
+                    break;
+                case 'warning':
+                    className = 'text-warning';
+                    icon = '⚠';
+                    break;
+                case 'info':
+                    className = 'text-info';
+                    icon = 'ℹ';
+                    break;
+                default:
+                    className = 'text-muted';
+                    icon = '•';
+            }
+            
+            html += `<div class="${className}">${icon} [${entry.timestamp}] ${entry.message}</div>`;
+        }
+        
+        logDiv.innerHTML = html || '<div class="text-muted">No activity logged...</div>';
+        
+        if (autoScroll) {
+            logDiv.scrollTop = 0;
+        }
+    }
+
+    function clearLog() {
+        logMessages = [];
+        updateLogDisplay();
+        addLog('[SYSTEM] Activity log cleared', 'info');
+    }
+
+    function toggleAutoScroll() {
+        autoScroll = !autoScroll;
+        const scrollText = document.getElementById('scrollText');
+        const scrollIcon = document.getElementById('scrollIcon');
+        
+        if (autoScroll) {
+            scrollText.textContent = 'Auto-scroll';
+            scrollIcon.className = 'fas fa-arrows-alt-v';
+            addLog('[SYSTEM] Auto-scroll enabled', 'info');
+        } else {
+            scrollText.textContent = 'Manual';
+            scrollIcon.className = 'fas fa-hand-paper';
+            addLog('[SYSTEM] Auto-scroll disabled', 'info');
+        }
+    }
+
+    // Save filters to server
+    async function saveFiltersToServer(type, filters) {
+        try {
+            if (type === 'sheets' && !HAS_SHEETS_ACCESS) {
+                return; // Skip saving sheets filters if no access
+            }
+
+            const response = await fetch('/export-console/save-filters', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    type: type,
+                    filters: filters
+                })
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                addLog(`[SUCCESS] ${type.toUpperCase()} filters saved`, 'success');
+                setTimeout(() => loadSavedFilters(), 500);
+            }
+        } catch (error) {
+            console.error('Failed to save filters:', error);
+        }
+    }
+
+    // Load saved filters from server
+    async function loadSavedFilters() {
+        try {
+            const response = await fetch('/export-console/get-filters');
+            const data = await response.json();
+            
+            if (data.success) {
+                // Load Google Sheets filters (only if user has access)
+                if (HAS_SHEETS_ACCESS && data.sheets_filters) {
+                    displayAppliedFilters('sheets', data.sheets_filters);
+                } else if (HAS_SHEETS_ACCESS) {
+                    document.getElementById('sheetsAppliedBanner').style.display = 'none';
+                }
+                
+                // Load CSV filters (always available)
+                if (data.csv_filters) {
+                    displayAppliedFilters('csv', data.csv_filters);
+                } else {
+                    document.getElementById('csvAppliedBanner').style.display = 'none';
+                }
+            }
+        } catch (error) {
+            console.error('Failed to load saved filters:', error);
+        }
+    }
+
+    // Display applied filters in banner format
+    function displayAppliedFilters(type, filters) {
+        const bannerDiv = document.getElementById(`${type}AppliedBanner`);
+        const displayDiv = document.getElementById(`${type}FilterDisplay`);
+        const timestampDiv = document.getElementById(`${type}Timestamp`);
+        
+        if (!filters || !filters.filters) {
+            bannerDiv.style.display = "none";
+            return;
+        }
+        
+        const filterData = filters.filters;
+        let hasFilters = false;
+        let html = "";
+
+        // Store
+        if (Array.isArray(filterData.stores) && filterData.stores.length > 0) {
+            hasFilters = true;
+            html += `<div><strong>Stores:</strong> ${filterData.stores.map(store => `<span class="filter-badge">${store}</span>`).join(' ')}</div>`;
+        }
+
+        // Order Date
+        if (filterData.date_from || filterData.date_to) {
+            hasFilters = true;
+            let range = "";
+            range += filterData.date_from ? filterData.date_from : "Start";
+            range += " → ";
+            range += filterData.date_to ? filterData.date_to : "End";
+            html += `<div><strong>Order Date:</strong> <span class="filter-badge">${range}</span></div>`;
+        }
+
+        // Ship Date
+        if (filterData.ship_date_from || filterData.ship_date_to) {
+            hasFilters = true;
+            let range = "";
+            range += filterData.ship_date_from ? filterData.ship_date_from : "Start";
+            range += " → ";
+            range += filterData.ship_date_to ? filterData.ship_date_to : "End";
+            html += `<div><strong>Ship Date:</strong> <span class="filter-badge">${range}</span></div>`;
+        }
+
+        // Multi-selects: show all values
+        const multiFields = [
+          { key: "status", label: "Status" },
+          { key: "spoc_status", label: "SPOC Status" },
+          { key: "source", label: "Source" },
+          { key: "sale_category", label: "Sale Category" },
+          { key: "category", label: "Category" },
+          { key: "division", label: "Division" }
+        ];
+        multiFields.forEach(({key, label}) => {
+            if (Array.isArray(filterData[key]) && filterData[key].length > 0) {
+                hasFilters = true;
+                html += `<div><strong>${label}:</strong> ${filterData[key].map(val => `<span class="filter-badge">${val}</span>`).join(' ')}</div>`;
+            }
+        });
+
+        if (!hasFilters) {
+            displayDiv.innerHTML = `<span class="no-filters-message">No filters applied - All data will be exported</span>`;
+            bannerDiv.style.display = "block";
+            if (filters.timestamp) {
+                const date = new Date(filters.timestamp);
+                timestampDiv.textContent = date.toLocaleString();
+            }
+            return;
+        }
+
+        displayDiv.innerHTML = html;
+        if (filters.timestamp) {
+            const date = new Date(filters.timestamp);
+            timestampDiv.textContent = date.toLocaleString();
+        }
+        bannerDiv.style.display = "block";
+    }
+
+    // Manual Drive Sync
+    async function manualDriveSync() {
+        try {
+            if (!confirm('Upload ALL data from ALL stores to Google Drive?\n\nThis will create a CSV file with all records.')) {
+                return;
+            }
+            
+            addLog('[DRIVE] Starting manual Drive sync...', 'info');
+            
+            // Disable button during sync
+            const btn = event.target;
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+            
+            const response = await fetch('/export-console/manual-drive-sync', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                addLog(`[SUCCESS] Drive sync completed: ${data.records.toLocaleString()} records`, 'success');
+                addLog(`[INFO] Filename: ${data.filename}`, 'info');
+                addLog(`[INFO] Columns: ${data.columns}`, 'info');
+                addLog(`[INFO] ${data.drive_message}`, 'success');
+                
+                // Show success alert
+                alert(`✅ File uploaded to Drive successfully!\n\nRecords: ${data.records.toLocaleString()}\nFilename: ${data.filename}\nColumns: ${data.columns}\n\n${data.drive_message}`);
+            } else {
+                addLog(`[ERROR] Drive sync failed: ${data.error}`, 'error');
+                alert(`❌ Drive sync failed:\n\n${data.error}`);
+            }
+            
+            // Re-enable button
+            btn.disabled = false;
+            btn.innerHTML = originalHTML;
+            
+        } catch (error) {
+            addLog(`[ERROR] Drive sync error: ${error.message}`, 'error');
+            alert(`❌ Network Error:\n\n${error.message}`);
+            
+            // Re-enable button
+            if (event && event.target) {
+                event.target.disabled = false;
+                event.target.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Sync to Drive';
+            }
+        }
+    }
+</script>
+</body>
+</html>

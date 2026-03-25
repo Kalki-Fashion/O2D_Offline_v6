@@ -1,0 +1,21 @@
+{
+  "selected_columns": [
+    "date",
+    "client_name",
+    "client_number",
+    "email",
+    "sgcode_invoice_details",
+    "invoice_order_converted",
+    "order_invoice",
+    "product_value",
+    "disc_amt",
+    "status",
+    "sale_category"
+  ],
+  "timestamp": "2026-02-27T12:16:31.364362Z",
+  "updated_by": {
+    "name": "Ayush Mishra",
+    "email": "aayushm@kalkifashion.in",
+    "role": "admin"
+  }
+}

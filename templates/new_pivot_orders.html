@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders List - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 20px;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            font-size: 13px;
+            padding-top: 60px;
+        }
+
+        /* EXACT NAVIGATION FROM PIVOT */
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-custom .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .navbar-center {
+            display: flex;
+            justify-content: center;
+            flex: 2;
+        }
+
+        .navbar-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex: 1;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            margin: 0;
+            text-decoration: none;
+        }
+
+        .store-badge {
+            background: var(--primary-gradient);
+            color: white !important;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            padding: 0.3rem 0.8rem !important;
+            margin: 0 0.4rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 0.5rem;
+        }
+
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        /* FILTER INFO BAR */
+        .filter-info-bar {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filter-badges {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-badge {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-buttons .btn {
+            font-size: 13px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* ORDERS TABLE CONTAINER */
+        .main-container {
+            padding: 20px 30px 30px;
+        }
+
+        .orders-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: calc(100vh - 200px);
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .orders-table thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .orders-table th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #dee2e6;
+            white-space: nowrap;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .orders-table td {
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .orders-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .orders-table tbody tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        .orders-table tbody tr:nth-child(even):hover {
+            background: #f8f9fa;
+        }
+
+        /* ✅ NEW: Pagination Styles */
+        #paginationControls {
+            font-size: 13px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+
+        #paginationInfo {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        /* IMAGE THUMBNAIL */
+        .img-thumbnail-cell img {
+            max-width: 50px;
+            max-height: 50px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .img-thumbnail-cell img:hover {
+            transform: scale(1.5);
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* DELAY BADGES */
+        .delay-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .delay-badge.critical {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .delay-badge.warning {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .delay-badge.minor {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .delay-badge.no-edd {
+            background: #e0e0e0;
+            color: #616161;
+        }
+
+        /* LOADING */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            background: white;
+            padding: 40px 60px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .loading-spinner .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            margin: 20px 30px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Fixed Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <div class="navbar-left">
+                <a class="navbar-brand" href="/">KALKI</a>
+                <span class="store-badge">
+                    <i class="fas fa-map-marker-alt fa-xs me-1"></i>
+                    {{ user_store|upper }}
+                </span>
+            </div>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-center">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/order-entry">
+                                <i class="fas fa-plus-circle me-1"></i>Order Entry
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/order-management">
+                                <i class="fas fa-tasks me-1"></i>Order Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/new-pivot">
+                                <i class="fas fa-chart-bar me-1"></i>Pivot
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/pivot">
+                                <i class="fas fa-archive me-1"></i>Rack
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('crm_trial.crm_trial') }}">
+                                <i class="fas fa-phone me-1"></i>Trial
+                            </a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="/forecast"><i class="fas fa-chart-line me-1"></i>Forecast</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="navbar-right">
+                <ul class="navbar-nav">
+                    <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                    {% if session.role in ['admin', 'manager'] %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/console">
+                            <i class="fas fa-cogs me-1"></i>Console
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i><span>{{ user_name }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Filter Info Bar -->
+    <div class="filter-info-bar">
+        <div class="filter-badges">
+            <div class="filter-badge"><i class="fas fa-layer-group me-1"></i> <span id="spocStatusName">{{ spoc_status }}</span></div>
+            <div class="filter-badge"><i class="fas fa-calendar me-1"></i> <span id="dateCategoryName">{{ date_category }}</span></div>
+            <div class="filter-badge"><i class="fas fa-store me-1"></i> <span id="storeName">{{ store_filter }}</span></div>
+            <div class="filter-badge" id="searchBadge" style="display:none;">
+                <i class="fas fa-search me-1"></i> <span id="searchTermDisplay"></span>
+            </div>
+        </div>
+        <div class="action-buttons">
+            <button id="refreshBtn" class="btn btn-light"><i class="fas fa-sync-alt"></i> Refresh</button>
+            <button id="exportBtn" class="btn btn-success"><i class="fas fa-file-excel"></i> Export All</button>
+        </div>
+    </div>
+
+    <!-- Error Alert -->
+    <div id="errorAlert" class="alert alert-danger hidden"></div>
+
+    <!-- Orders Table Container -->
+    <div class="main-container">
+        <div class="orders-container">
+            <div class="table-header">
+                <h2><i class="fas fa-list-ul me-2"></i>Orders (<span id="orderCount">0</span>)</h2>
+            </div>
+            <div class="table-wrapper">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>EDD</th>
+                            <th>Order Invoice</th>
+                            <th>Invoice Converted</th>
+                            <th>SG Code</th>
+                            <th>Source</th>
+                            <th>Sale Category</th>
+                            <th>Category</th>
+                            <th>Floor</th>
+                            <th>Expert</th>
+                            <th>SPOC Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr><td colspan="14" class="text-center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- ✅ FIXED: Pagination Controls -->
+            <div id="paginationControls" class="p-3 bg-light border-top d-flex justify-content-between align-items-center" style="display:none;">
+                <div id="paginationInfo" class="text-muted"></div>
+                <div class="d-flex gap-2 align-items-center">
+                    <button id="prevPageBtn" class="btn btn-sm btn-outline-primary" disabled>
+                        <i class="fas fa-chevron-left me-1"></i>Previous
+                    </button>
+                    <span id="pageInfo" class="fw-bold px-3 py-1 bg-white rounded border"></span>
+                    <button id="nextPageBtn" class="btn btn-sm btn-outline-primary" disabled>
+                        Next<i class="fas fa-chevron-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary"></div>
+            <div style="margin-top: 15px; font-weight: 600;">Loading orders...</div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const section = urlParams.get('section') || '{{ section }}';
+        const spocStatus = urlParams.get('spoc_status') || '{{ spoc_status }}';
+        const dateCategory = urlParams.get('date') || '{{ date_category }}';
+        const storeFilter = urlParams.get('store') || '{{ store_filter }}';
+        const sourceFilter = urlParams.get('source') || '';
+        const searchTerm = urlParams.get('search') || '';
+
+        // ✅ FIXED: Pagination variables
+        let ordersData = [];        // Paginated orders for table display
+        let allOrdersData = [];     // ALL orders for export
+        let currentPage = 1;
+        let totalPages = 1;
+        let totalOrders = 0;
+        const perPage = 50;
+
+        console.log('Params:', { section, spocStatus, dateCategory, storeFilter, sourceFilter, searchTerm });
+
+        $(document).ready(function() {
+            $('#spocStatusName').text(spocStatus === 'all_statuses' ? 'All Statuses' : spocStatus);
+            $('#dateCategoryName').text(dateCategory === 'all_dates' ? 'All Dates' : dateCategory);
+            $('#storeName').text(storeFilter === 'all' ? 'All Stores' : storeFilter);
+            
+            // Show search badge if exists
+            if (searchTerm) {
+                $('#searchTermDisplay').text(searchTerm);
+                $('#searchBadge').show();
+            }
+            
+            loadOrders(1);  // Load first page
+            
+            // Event handlers
+            $('#refreshBtn').on('click', () => loadOrders(1));
+            $('#exportBtn').on('click', exportToCSV);
+            $('#prevPageBtn').on('click', () => loadPage(currentPage - 1));
+            $('#nextPageBtn').on('click', () => loadPage(currentPage + 1));
+        });
+
+        // ✅ FIXED: Load orders with pagination support
+        function loadOrders(pageNum = 1) {
+            console.log('Loading orders for:', spocStatus, dateCategory, 'Search:', searchTerm, 'Page:', pageNum);
+            showLoading();
+            
+            const params = {
+                section: section,
+                spoc_status: spocStatus,
+                date: dateCategory,
+                store: storeFilter,
+                page: pageNum,
+                per_page: perPage
+            };
+            
+            if (sourceFilter) params.source = sourceFilter;
+            if (searchTerm) params.search = searchTerm;
+            
+            // Add global filters from URL
+            const globalFilters = ['date_from', 'date_to', 'sale_category', 'global_source'];
+            globalFilters.forEach(filter => {
+                const value = urlParams.get(filter);
+                if (value) params[filter] = value;
+            });
+
+            $.ajax({
+                url: '/new-pivot/api/orders',
+                method: 'GET',
+                data: params,
+                success: function(response) {
+                    console.log('Response:', response);
+                    if (response.success) {
+                        ordersData = response.orders;               // Paginated for table
+                        allOrdersData = response.all_orders;        // ✅ ALL for export
+                        currentPage = response.pagination.page;
+                        totalPages = response.pagination.total_pages;
+                        totalOrders = response.total_orders;
+                        
+                        $('#orderCount').text(totalOrders.toLocaleString());
+                        renderOrders(ordersData);
+                        updatePagination(response.pagination);
+                        
+                        // Update search badge from response
+                        if (response.search_term) {
+                            $('#searchTermDisplay').text(response.search_term);
+                            $('#searchBadge').show();
+                        }
+                    } else {
+                        showError(response.error || 'Failed to load orders');
+                    }
+                    hideLoading();
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error:', error);
+                    showError('Error loading orders: ' + error);
+                    hideLoading();
+                }
+            });
+        }
+
+        // ✅ NEW: Load specific page
+        function loadPage(pageNum) {
+            if (pageNum >= 1 && pageNum <= totalPages) {
+                loadOrders(pageNum);
+            }
+        }
+
+        // ✅ NEW: Update pagination UI
+        function updatePagination(pagination) {
+            $('#paginationControls').toggle(pagination.total_pages > 1);
+            if (pagination.total_pages > 1) {
+                const startIdx = pagination.start_idx;
+                const endIdx = pagination.end_idx;
+                $('#paginationInfo').text(
+                    `Showing ${startIdx}-${endIdx} of ${pagination.total.toLocaleString()} orders`
+                );
+                $('#pageInfo').text(`${pagination.page} / ${pagination.total_pages}`);
+                $('#prevPageBtn').prop('disabled', pagination.page === 1);
+                $('#nextPageBtn').prop('disabled', pagination.page === pagination.total_pages);
+            }
+        }
+
+        function renderOrders(orders) {
+            const tbody = $('#ordersTableBody');
+            tbody.empty();
+            if (orders.length === 0) {
+                tbody.html('<tr><td colspan="14"><div class="empty-state"><i class="fas fa-inbox"></i><h3>No Orders Found</h3><p>Try adjusting your filters</p></div></td></tr>');
+                return;
+            }
+            orders.forEach(order => tbody.append(createOrderRow(order)));
+        }
+
+        function createOrderRow(order) {
+            let delayBadge = '';
+            if (order.delay_flag && order.delay_flag !== 'on-time') {
+                const cls = order.delay_flag.includes('critical') ? 'critical' : 
+                           order.delay_flag.includes('warning') ? 'warning' :
+                           order.delay_flag.includes('minor') ? 'minor' : 'no-edd';
+                delayBadge = `<span class="delay-badge ${cls}">${order.delay_flag}</span>`;
+            }
+
+            let imageHtml = '<span style="color:#ccc;">No Image</span>';
+            if (order.image_thumbnail) {
+                imageHtml = `<a href="${order.image_full || '#'}" target="_blank">
+                    <img src="${order.image_thumbnail}" alt="Order Image" class="img-thumbnail">
+                </a>`;
+            }
+
+            return `<tr>
+                <td class="img-thumbnail-cell">${imageHtml}</td>
+                <td><strong>${order.id || '-'}</strong></td>
+                <td>${order.date_formatted || '-'}</td>
+                <td>${order.edd_formatted || '-'}${delayBadge}</td>
+                <td>${order.order_invoice || '-'}</td>
+                <td>${order.invoice_order_converted || '-'}</td>
+                <td>${order.sgcode_invoice_details || '-'}</td>
+                <td>${order.source || '-'}</td>
+                <td>${order.sale_category || '-'}</td>
+                <td>${order.category || '-'}</td>
+                <td>${order.floor || '-'}</td>
+                <td>${order.kalki_expert || '-'}</td>
+                <td><span style="font-weight:600; color:#667eea;">${order.spoc_status || '-'}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="redirectToUpdate('${order.store}', ${order.id})" title="Update Order">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </td>
+            </tr>`;
+        }
+
+        function redirectToUpdate(store, orderId) {
+            const updateUrl = `/order-update/${orderId}?store=${store}`;
+            console.log('Redirecting to:', updateUrl);
+            window.open(updateUrl, '_blank');
+        }
+
+        // ✅ FIXED: Export ALL orders (not just current page)
+        function exportToCSV() {
+            if (allOrdersData.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            
+            // Debug: Log first order to check data structure
+            if (allOrdersData.length > 0) {
+                console.log('First order data sample:', allOrdersData[0]);
+                console.log('sgcode_invoice_details value:', allOrdersData[0].sgcode_invoice_details);
+            }
+
+            let csv = 'ID,Store,Date,EDD,Order Invoice,Invoice Converted,SG Code Details,Source,Sale Category,Category,Floor,Expert,SPOC Status,Amount,Client Name,Client Number,Client Email\n';
+            allOrdersData.forEach(o => {
+                csv += `"${o.id || ''}","${o.store_display || o.store || ''}","${o.date_formatted || ''}","${o.edd_formatted || ''}","${o.order_invoice||''}","${o.invoice_order_converted||''}",`;
+                csv += `"${o.sgcode_invoice_details||''}","${o.source||''}","${o.sale_category||''}","${o.category||''}","${o.floor||''}","${o.kalki_expert||''}","${o.spoc_status||''}","${o.formatted_amount||''}",`;
+                csv += `"${o.client_name||''}","${o.client_number||''}","${o.email||''}"\n`;
+            });
+            
+            const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `orders_${section}_${spocStatus}_${dateCategory}_${storeFilter}_${searchTerm || 'all'}_ALL_${totalOrders}_rows_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            console.log(`✅ Exported ${allOrdersData.length} orders to CSV`);
+        }
+
+        function showLoading() { 
+            $('#loadingOverlay').removeClass('hidden'); 
+            $('#errorAlert').addClass('hidden');
+        }
+        
+        function hideLoading() { 
+            $('#loadingOverlay').addClass('hidden'); 
+        }
+        
+        function showError(msg) { 
+            $('#errorAlert').text(msg).removeClass('hidden'); 
+            hideLoading();
+        }
+    </script>
+</body>
+</html>

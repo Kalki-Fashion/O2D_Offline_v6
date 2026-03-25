@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - KALKI O2D Stores</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 3rem;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-role {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-store {
+            opacity: 0.8;
+            font-size: 1rem;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .profile-card .card-header {
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-card .card-body {
+            padding: 1.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #666;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-label i {
+            margin-right: 0.5rem;
+            width: 20px;
+            color: #667eea;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .btn-custom {
+            border-radius: 8px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-outline-custom {
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline-custom:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: #667eea !important;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            margin-bottom: 1rem;
+        }
+
+        .form-floating {
+            margin-bottom: 1rem;
+        }
+
+        .form-floating .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .form-floating .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .password-requirements {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .requirement i {
+            width: 16px;
+            margin-right: 0.5rem;
+        }
+
+        .requirement.valid {
+            color: #28a745;
+        }
+
+        .requirement.invalid {
+            color: #dc3545;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #ffffff3d;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .role-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .role-admin { background: #ffeeba; color: #856404; }
+        .role-manager { background: #d1ecf1; color: #0c5460; }
+        .role-staff { background: #d4edda; color: #155724; }
+        .role-viewer { background: #e2e3e5; color: #383d41; }
+
+        .access-info {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .access-info h6 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .access-list {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+
+        .access-list li {
+            margin-bottom: 0.25rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-store me-2"></i>KALKI O2D
+            </a>
+            <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="/overview">
+                        <i class="fas fa-table me-1"></i>Overview
+                    </a>
+                <a class="nav-link" href="/order-management">Orders</a>
+                <a class="nav-link" href="/support">
+                    <i class="fas fa-headset"></i> Support
+                </a>
+                {% if session.role in ['admin', 'manager'] %}
+                <a class="nav-link" href="/console">Console</a>
+                {% endif %}
+
+                <!-- Notifications (Admin Only) -->
+                {% if session.role == 'admin' %}
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle position-relative" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-bell"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge" style="display: none; font-size: 0.65rem;">0</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationsDropdown" style="min-width: 280px;">
+                        <li class="dropdown-header"><strong>Notifications</strong></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <div id="notificationsList">
+                            <li class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin"></i></li>
+                        </div>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center text-primary" href="/auth/users"><i class="fas fa-users-cog me-1"></i> Manage Users</a></li>
+                    </ul>
+                </div>
+                {% endif %}
+
+                <a class="nav-link" href="/settings">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+                <a class="nav-link" href="/support">
+                    <i class="fas fa-headset"></i> Support
+                </a>
+                <a class="nav-link" href="/auth/logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="container text-center">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-name">{{ session.name }}</div>
+            <div class="profile-role">
+                <span class="role-badge role-{{ session.role }}">{{ session.role|title }}</span>
+            </div>
+            <div class="profile-store">
+                <i class="fas fa-store me-1"></i>
+                {{ session.store|title if session.store != 'all' else 'All Stores' }}
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <!-- Profile Information -->
+            <div class="col-lg-4">
+                <div class="profile-card card">
+                    <div class="card-header">
+                        <i class="fas fa-user-circle me-2"></i>Profile Information
+                    </div>
+                    <div class="card-body">
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="fas fa-user"></i>Full Name
+                            </div>
+                            <div class="info-value">{{ session.name }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="fas fa-envelope"></i>Email
+                            </div>
+                            <div class="info-value">{{ session.email }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="fas fa-user-tag"></i>Role
+                            </div>
+                            <div class="info-value">
+                                <span class="role-badge role-{{ session.role }}">{{ session.role|title }}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="fas fa-store"></i>Store
+                            </div>
+                            <div class="info-value">
+                                <span class="badge bg-primary">{{ session.store|title if session.store != 'all' else 'All Stores' }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Access Information -->
+                        <div class="access-info">
+                            <h6><i class="fas fa-shield-alt me-2"></i>Your Access Level</h6>
+                            {% if session.role == 'admin' %}
+                            <ul class="access-list">
+                                <li>Full system access</li>
+                                <li>User management</li>
+                                <li>Approve/reject new users</li>
+                                <li>Reset any user's password</li>
+                                <li>Console access (all stores)</li>
+                                <li>All reports and analytics</li>
+                            </ul>
+                            {% elif session.role == 'manager' %}
+                            <ul class="access-list">
+                                <li>Order management</li>
+                                <li>Console access ({{ session.store|title if session.store != 'all' else 'All Stores' }})</li>
+                                <li>Store reports</li>
+                                <li>Data sync</li>
+                            </ul>
+                            {% elif session.role == 'staff' %}
+                            <ul class="access-list">
+                                <li>Order management</li>
+                                <li>View orders ({{ session.store|title if session.store != 'all' else 'All Stores' }})</li>
+                                <li>Update order status</li>
+                            </ul>
+                            {% else %}
+                            <ul class="access-list">
+                                <li>View orders only</li>
+                                <li>Read-only access</li>
+                            </ul>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change Password -->
+            <div class="col-lg-8">
+                <div class="profile-card card">
+                    <div class="card-header">
+                        <i class="fas fa-key me-2"></i>Change Password
+                    </div>
+                    <div class="card-body">
+                        <div id="alertContainer"></div>
+
+                        <form id="changePasswordForm">
+                            <div class="form-floating">
+                                <input type="password" class="form-control" id="currentPassword"
+                                       name="current_password" placeholder="Current Password" required>
+                                <label for="currentPassword">
+                                    <i class="fas fa-lock me-2"></i>Current Password
+                                </label>
+                            </div>
+
+                            <div class="form-floating">
+                                <input type="password" class="form-control" id="newPassword"
+                                       name="new_password" placeholder="New Password" required>
+                                <label for="newPassword">
+                                    <i class="fas fa-key me-2"></i>New Password
+                                </label>
+                            </div>
+
+                            <div class="password-requirements" id="passwordRequirements">
+                                <div class="requirement" id="lengthReq">
+                                    <i class="fas fa-times"></i>
+                                    At least 6 characters
+                                </div>
+                                <div class="requirement" id="letterReq">
+                                    <i class="fas fa-times"></i>
+                                    At least one letter
+                                </div>
+                                <div class="requirement" id="numberReq">
+                                    <i class="fas fa-times"></i>
+                                    At least one number
+                                </div>
+                            </div>
+
+                            <div class="form-floating">
+                                <input type="password" class="form-control" id="confirmPassword"
+                                       name="confirm_password" placeholder="Confirm New Password" required>
+                                <label for="confirmPassword">
+                                    <i class="fas fa-check-double me-2"></i>Confirm New Password
+                                </label>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary-custom btn-custom" id="changePasswordBtn">
+                                    <span class="btn-text">
+                                        <i class="fas fa-shield-alt me-2"></i>Change Password
+                                    </span>
+                                    <span class="loading-spinner d-none"></span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="profile-card card">
+                    <div class="card-header">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <a href="/order-management" class="btn btn-outline-custom btn-custom w-100">
+                                    <i class="fas fa-clipboard-list me-2"></i>Orders
+                                </a>
+                            </div>
+                            {% if session.role == 'admin' %}
+                            <div class="col-md-4">
+                                <a href="/auth/users" class="btn btn-outline-custom btn-custom w-100">
+                                    <i class="fas fa-users-cog me-2"></i>Manage Users
+                                </a>
+                            </div>
+                            {% endif %}
+                            {% if session.role in ['admin', 'manager'] %}
+                            <div class="col-md-4">
+                                <a href="/console" class="btn btn-outline-custom btn-custom w-100">
+                                    <i class="fas fa-terminal me-2"></i>Console
+                                </a>
+                            </div>
+                            {% endif %}
+                            <div class="col-md-4">
+                                <a href="/dashboard" class="btn btn-outline-custom btn-custom w-100">
+                                    <i class="fas fa-chart-line me-2"></i>Dashboard
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="/auth/logout" class="btn btn-outline-danger btn-custom w-100">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Load notifications for admin (cross-tab cached)
+        {% if session.role == 'admin' %}
+        const _NOTIF_ADMIN_DATA_KEY = 'o2d_notif_admin_data';
+        const _NOTIF_ADMIN_TS_KEY   = 'o2d_notif_admin_ts';
+        const _NOTIF_ADMIN_LOCK_KEY = 'o2d_notif_admin_lock';
+        const _NOTIF_ADMIN_TTL      = 30000; // 30 s
+
+        function _renderAdminNotifications(data) {
+            const badge = document.getElementById('notificationBadge');
+            const list = document.getElementById('notificationsList');
+            if (data.total_count > 0) {
+                badge.textContent = data.total_count > 99 ? '99+' : data.total_count;
+                badge.style.display = 'inline';
+                list.innerHTML = data.notifications.map(n => `
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center py-2" href="${n.link}">
+                            <i class="fas fa-${n.icon} me-2 text-${n.color}"></i>
+                            <div class="flex-grow-1">
+                                <div class="small fw-bold">${n.title}</div>
+                                <small class="text-muted">${n.message}</small>
+                            </div>
+                        </a>
+                    </li>
+                `).join('');
+            } else {
+                badge.style.display = 'none';
+                list.innerHTML = '<li class="text-center py-3 text-muted"><i class="fas fa-check-circle text-success me-2"></i>All caught up!</li>';
+            }
+        }
+
+        async function loadNotifications() {
+            // Serve from cross-tab localStorage cache if still fresh
+            try {
+                const ts  = parseInt(localStorage.getItem(_NOTIF_ADMIN_TS_KEY) || '0');
+                const raw = localStorage.getItem(_NOTIF_ADMIN_DATA_KEY);
+                if (raw && (Date.now() - ts) < _NOTIF_ADMIN_TTL) { _renderAdminNotifications(JSON.parse(raw)); return; }
+            } catch(e) {}
+            // If another tab is already fetching (lock held < 5 s), wait and retry
+            const lockTs = parseInt(localStorage.getItem(_NOTIF_ADMIN_LOCK_KEY) || '0');
+            if ((Date.now() - lockTs) < 5000) { setTimeout(loadNotifications, 1500); return; }
+            localStorage.setItem(_NOTIF_ADMIN_LOCK_KEY, String(Date.now()));
+            try {
+                const response = await fetch('/auth/notifications');
+                const data = await response.json();
+                if (!data.success) return;
+                localStorage.setItem(_NOTIF_ADMIN_DATA_KEY, JSON.stringify(data));
+                localStorage.setItem(_NOTIF_ADMIN_TS_KEY, String(Date.now()));
+                _renderAdminNotifications(data);
+            } catch (error) { console.error('Error loading notifications:', error); }
+            finally { localStorage.removeItem(_NOTIF_ADMIN_LOCK_KEY); }
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', loadNotifications);
+        // Refresh every 60 seconds
+        setInterval(loadNotifications, 60000);
+        {% endif %}
+
+        // Password validation
+        document.getElementById('newPassword').addEventListener('input', function() {
+            const password = this.value;
+            const lengthReq = document.getElementById('lengthReq');
+            const letterReq = document.getElementById('letterReq');
+            const numberReq = document.getElementById('numberReq');
+
+            // Check length
+            if (password.length >= 6) {
+                lengthReq.classList.add('valid');
+                lengthReq.classList.remove('invalid');
+                lengthReq.querySelector('i').className = 'fas fa-check';
+            } else {
+                lengthReq.classList.add('invalid');
+                lengthReq.classList.remove('valid');
+                lengthReq.querySelector('i').className = 'fas fa-times';
+            }
+
+            // Check letter
+            if (/[A-Za-z]/.test(password)) {
+                letterReq.classList.add('valid');
+                letterReq.classList.remove('invalid');
+                letterReq.querySelector('i').className = 'fas fa-check';
+            } else {
+                letterReq.classList.add('invalid');
+                letterReq.classList.remove('valid');
+                letterReq.querySelector('i').className = 'fas fa-times';
+            }
+
+            // Check number
+            if (/[0-9]/.test(password)) {
+                numberReq.classList.add('valid');
+                numberReq.classList.remove('invalid');
+                numberReq.querySelector('i').className = 'fas fa-check';
+            } else {
+                numberReq.classList.add('invalid');
+                numberReq.classList.remove('valid');
+                numberReq.querySelector('i').className = 'fas fa-times';
+            }
+        });
+
+        // Password confirmation validation
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = this.value;
+
+            if (confirmPassword && newPassword !== confirmPassword) {
+                this.setCustomValidity('Passwords do not match');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+
+        // Form submission
+        document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const changePasswordBtn = document.getElementById('changePasswordBtn');
+            const btnText = changePasswordBtn.querySelector('.btn-text');
+            const alertContainer = document.getElementById('alertContainer');
+
+            // Show loading state
+            changePasswordBtn.disabled = true;
+            btnText.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Changing Password...';
+
+            // Clear previous alerts
+            alertContainer.innerHTML = '';
+
+            try {
+                const formData = new FormData(this);
+                const data = {
+                    current_password: formData.get('current_password'),
+                    new_password: formData.get('new_password'),
+                    confirm_password: formData.get('confirm_password')
+                };
+
+                const response = await fetch('/auth/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Show success message
+                    showAlert('success', result.message);
+
+                    // Reset form
+                    this.reset();
+
+                    // Reset password requirements display
+                    document.querySelectorAll('.requirement').forEach(req => {
+                        req.classList.remove('valid');
+                        req.classList.add('invalid');
+                        req.querySelector('i').className = 'fas fa-times';
+                    });
+                } else {
+                    showAlert('danger', result.error || 'Password change failed');
+                }
+
+            } catch (error) {
+                console.error('Change password error:', error);
+                showAlert('danger', 'Network error. Please try again.');
+            } finally {
+                // Reset button state
+                changePasswordBtn.disabled = false;
+                btnText.innerHTML = '<i class="fas fa-shield-alt me-2"></i>Change Password';
+            }
+        });
+
+        function showAlert(type, message) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.appendChild(alert);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

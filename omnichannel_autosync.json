@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "schedule_hour": 4,
+  "schedule_minute": 0,
+  "last_sync": {
+    "time": "2026-03-25 04:01:25",
+    "success": true,
+    "message": "Exported 22268 rows × 11 columns",
+    "records": 22268
+  }
+}

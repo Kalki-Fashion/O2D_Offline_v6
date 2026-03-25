@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - KALKI O2D Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navigation */
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        /* Settings Navigation */
+        .settings-nav {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            position: sticky;
+            top: 80px;
+            z-index: 100;
+        }
+
+        .settings-nav .nav-link {
+            color: #666;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.25rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .settings-nav .nav-link i {
+            width: 24px;
+            margin-right: 0.75rem;
+        }
+
+        .settings-nav .nav-link:hover {
+            background: #f8f9fa;
+            color: var(--primary-color);
+        }
+
+        .settings-nav .nav-link.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .settings-nav .nav-badge {
+            margin-left: auto;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 10px;
+        }
+
+        /* Settings Cards */
+        .settings-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .settings-card .card-header {
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .settings-card .card-header i {
+            color: var(--primary-color);
+            margin-right: 0.75rem;
+        }
+
+        .settings-card .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Settings Item */
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-info h6 {
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .setting-info p {
+            margin-bottom: 0;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .setting-control {
+            margin-left: 1rem;
+            min-width: 150px;
+        }
+
+        /* Form Controls */
+        .form-select, .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        /* Toggle Switch */
+        .form-switch .form-check-input {
+            width: 3rem;
+            height: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-switch .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* Buttons */
+        .btn-custom {
+            border-radius: 8px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-outline-custom {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline-custom:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Admin Badge */
+        .admin-only {
+            position: relative;
+        }
+
+        .admin-only::after {
+            content: 'Admin';
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--warning-color);
+            color: #333;
+            font-size: 0.65rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* System Info Card */
+        .system-stat {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .system-stat h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .system-stat p {
+            margin-bottom: 0;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        /* Activity Log */
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .activity-icon.login { background: #d1ecf1; color: #0c5460; }
+        .activity-icon.settings { background: #fff3cd; color: #856404; }
+        .activity-icon.order { background: #d4edda; color: #155724; }
+        .activity-icon.user { background: #f8d7da; color: #721c24; }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content strong {
+            color: #333;
+        }
+
+        .activity-content small {
+            color: #999;
+        }
+
+        /* Tabs */
+        .nav-tabs-custom {
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav-tabs-custom .nav-link {
+            border: none;
+            color: #666;
+            padding: 1rem 1.5rem;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-tabs-custom .nav-link:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-tabs-custom .nav-link.active {
+            color: var(--primary-color);
+            background: none;
+        }
+
+        .nav-tabs-custom .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 3px 3px 0 0;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.d-none {
+            display: none !important;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        .toast {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .toast-success { border-left: 4px solid var(--success-color); }
+        .toast-error { border-left: 4px solid var(--danger-color); }
+        .toast-info { border-left: 4px solid var(--info-color); }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .settings-nav {
+                position: static;
+            }
+
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .setting-control {
+                margin-left: 0;
+                margin-top: 0.75rem;
+                width: 100%;
+            }
+        }
+
+        /* Notification Dropdown Styles */
+        .notification-dropdown {
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+            border: none;
+            border-radius: 10px;
+        }
+
+        .notification-dropdown .dropdown-header {
+            padding: 0.75rem 1rem;
+            background: #f8f9fa;
+        }
+
+        .notification-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #f1f1f1;
+            transition: background 0.2s;
+        }
+
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .notification-icon.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .notification-icon.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .notification-icon.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .notification-icon.danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .notification-badge {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Section Visibility */
+        .settings-section {
+            display: none;
+        }
+
+        .settings-section.active {
+            display: block;
+        }
+
+        /* Table Styling */
+        .table-settings {
+            margin-bottom: 0;
+        }
+
+        .table-settings th {
+            background: #f8f9fa;
+            font-weight: 600;
+            border-top: none;
+        }
+
+        .table-settings td {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay d-none" id="loadingOverlay">
+        <div class="text-center">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Loading settings...</p>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-store me-2"></i>KALKI O2D
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="/order-management">
+                        <i class="fas fa-clipboard-list me-1"></i> Orders
+                    </a>
+                    <a class="nav-link" href="/dashboard">
+                        <i class="fas fa-chart-line me-1"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/support">
+                        <i class="fas fa-headset me-1"></i> Support
+                    </a>
+                    {% if session.role in ['admin', 'manager'] %}
+                    <a class="nav-link" href="/console">
+                        <i class="fas fa-terminal me-1"></i> Console
+                    </a>
+                    {% endif %}
+
+                    <!-- Notifications Dropdown (Admin Only) -->
+                    {% if session.role == 'admin' %}
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle position-relative" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge" id="notificationBadge" style="display: none; font-size: 0.65rem;">
+                                0
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationsDropdown" style="min-width: 300px;">
+                            <li class="dropdown-header d-flex justify-content-between align-items-center">
+                                <strong>Notifications</strong>
+                                <small class="text-muted" id="notificationCount">0 new</small>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <div id="notificationsList">
+                                <li class="text-center py-3 text-muted">
+                                    <i class="fas fa-spinner fa-spin me-2"></i>Loading...
+                                </li>
+                            </div>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-center text-primary" href="/auth/users">
+                                    <i class="fas fa-users-cog me-1"></i> Manage All Users
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <a class="nav-link" href="/auth/profile">
+                        <i class="fas fa-user me-1"></i> Profile
+                    </a>
+                    <a class="nav-link" href="/auth/logout">
+                        <i class="fas fa-sign-out-alt me-1"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h1><i class="fas fa-cog me-3"></i>Settings</h1>
+                    <p>Customize your experience and manage application preferences</p>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-light btn-custom" onclick="saveAllSettings()">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        <div class="row">
+            <!-- Settings Navigation -->
+            <div class="col-lg-3">
+                <div class="settings-nav">
+                    <nav class="nav flex-column">
+                        <a class="nav-link active" href="#" data-section="preferences">
+                            <i class="fas fa-sliders-h"></i> Preferences
+                        </a>
+                        <a class="nav-link" href="#" data-section="notifications">
+                            <i class="fas fa-bell"></i> Notifications
+                        </a>
+                        <a class="nav-link" href="#" data-section="display">
+                            <i class="fas fa-desktop"></i> Display
+                        </a>
+                        {% if is_admin %}
+                        <a class="nav-link" href="#" data-section="application">
+                            <i class="fas fa-cogs"></i> Application
+                            <span class="nav-badge bg-warning text-dark">Admin</span>
+                        </a>
+                        <a class="nav-link" href="#" data-section="sync">
+                            <i class="fas fa-sync"></i> Sync Settings
+                            <span class="nav-badge bg-warning text-dark">Admin</span>
+                        </a>
+                        <a class="nav-link" href="#" data-section="system">
+                            <i class="fas fa-server"></i> System Info
+                            <span class="nav-badge bg-warning text-dark">Admin</span>
+                        </a>
+                        <a class="nav-link" href="#" data-section="activity">
+                            <i class="fas fa-history"></i> Activity Logs
+                            <span class="nav-badge bg-warning text-dark">Admin</span>
+                        </a>
+                        {% endif %}
+                        <a class="nav-link" href="#" data-section="about">
+                            <i class="fas fa-info-circle"></i> About
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Settings Content -->
+            <div class="col-lg-9">
+                <!-- Preferences Section -->
+                <div class="settings-section active" id="preferences-section">
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-sliders-h"></i> General Preferences</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Theme</h6>
+                                    <p>Choose your preferred color theme</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="setting-theme" data-setting="theme">
+                                        <option value="light">Light</option>
+                                        <option value="dark">Dark</option>
+                                        <option value="auto">Auto (System)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Items Per Page</h6>
+                                    <p>Number of items to display in lists</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="setting-items_per_page" data-setting="items_per_page">
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="200">200</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Default Date Range</h6>
+                                    <p>Default date range for dashboard and reports</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="setting-default_date_range" data-setting="default_date_range">
+                                        <option value="7">Last 7 Days</option>
+                                        <option value="14">Last 14 Days</option>
+                                        <option value="30">Last 30 Days</option>
+                                        <option value="60">Last 60 Days</option>
+                                        <option value="90">Last 90 Days</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Default Export Format</h6>
+                                    <p>Preferred format for data exports</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="setting-default_export_format" data-setting="default_export_format">
+                                        <option value="csv">CSV</option>
+                                        <option value="excel">Excel</option>
+                                        <option value="json">JSON</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Auto Refresh</h6>
+                                    <p>Automatically refresh data on order management page</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="setting-auto_refresh" data-setting="auto_refresh">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="setting-item" id="refresh-interval-setting" style="display: none;">
+                                <div class="setting-info">
+                                    <h6>Refresh Interval</h6>
+                                    <p>How often to refresh data (in seconds)</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="setting-auto_refresh_interval" data-setting="auto_refresh_interval">
+                                        <option value="30">30 seconds</option>
+                                        <option value="60">1 minute</option>
+                                        <option value="120">2 minutes</option>
+                                        <option value="300">5 minutes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-sort"></i> Order Preferences</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Default Order Sort</h6>
+                                    <p>How to sort orders by default</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="setting-default_order_sort" data-setting="default_order_sort">
+                                        <option value="date_desc">Date (Newest First)</option>
+                                        <option value="date_asc">Date (Oldest First)</option>
+                                        <option value="status">Status</option>
+                                        <option value="amount_desc">Amount (Highest First)</option>
+                                        <option value="amount_asc">Amount (Lowest First)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Include Headers in Export</h6>
+                                    <p>Include column headers when exporting data</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="setting-include_headers" data-setting="include_headers" checked>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Section -->
+                <div class="settings-section" id="notifications-section">
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-bell"></i> Notification Preferences</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Email Notifications</h6>
+                                    <p>Receive important updates via email</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="setting-email_notifications" data-setting="email_notifications" checked>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Order Alerts</h6>
+                                    <p>Get notified when new orders arrive</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="setting-order_alerts" data-setting="order_alerts" checked>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Sync Alerts</h6>
+                                    <p>Get notified about sync status changes</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="setting-sync_alerts" data-setting="sync_alerts">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Daily Digest</h6>
+                                    <p>Receive a daily summary email</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="setting-daily_digest" data-setting="daily_digest">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Display Section -->
+                <div class="settings-section" id="display-section">
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-desktop"></i> Display Settings</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Date Format</h6>
+                                    <p>How dates are displayed throughout the application</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="setting-date_format" data-setting="date_format">
+                                        <option value="YYYY-MM-DD">2024-01-15 (ISO)</option>
+                                        <option value="DD/MM/YYYY">15/01/2024 (UK)</option>
+                                        <option value="MM/DD/YYYY">01/15/2024 (US)</option>
+                                        <option value="DD-MMM-YYYY">15-Jan-2024</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Time Format</h6>
+                                    <p>12-hour or 24-hour time format</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="setting-time_format" data-setting="time_format">
+                                        <option value="24h">24-hour (14:30)</option>
+                                        <option value="12h">12-hour (2:30 PM)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Timezone</h6>
+                                    <p>Your preferred timezone for displaying times</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="setting-timezone" data-setting="timezone">
+                                        <option value="Asia/Kolkata">India (IST)</option>
+                                        <option value="UTC">UTC</option>
+                                        <option value="America/New_York">US Eastern</option>
+                                        <option value="America/Los_Angeles">US Pacific</option>
+                                        <option value="Europe/London">UK (GMT/BST)</option>
+                                        <option value="Asia/Dubai">Dubai (GST)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Show Revenue in Dashboard</h6>
+                                    <p>Display revenue metrics on dashboard</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="setting-show_revenue" data-setting="show_revenue" checked>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Show Trends Chart</h6>
+                                    <p>Display order trends chart on dashboard</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="setting-show_trends" data-setting="show_trends" checked>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-download"></i> Import/Export Settings</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-3">Export your settings to a file or import settings from a backup.</p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-custom btn-custom" onclick="exportSettings()">
+                                    <i class="fas fa-download me-2"></i>Export Settings
+                                </button>
+                                <button class="btn btn-outline-custom btn-custom" onclick="document.getElementById('importFile').click()">
+                                    <i class="fas fa-upload me-2"></i>Import Settings
+                                </button>
+                                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importSettings(this)">
+                                <button class="btn btn-outline-danger btn-custom" onclick="resetSettings()">
+                                    <i class="fas fa-undo me-2"></i>Reset to Defaults
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Application Settings (Admin Only) -->
+                {% if is_admin %}
+                <div class="settings-section" id="application-section">
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-cogs"></i> Application Settings</span>
+                            <span class="badge bg-warning text-dark">Admin Only</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                These settings affect all users. Changes take effect immediately.
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Application Name</h6>
+                                    <p>Name displayed in the application header</p>
+                                </div>
+                                <div class="setting-control">
+                                    <input type="text" class="form-control" id="app-setting-app_name" data-app-setting="app_name" value="KALKI O2D Management">
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Maintenance Mode</h6>
+                                    <p>Disable access for non-admin users</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="app-setting-maintenance_mode" data-app-setting="maintenance_mode">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Session Timeout (minutes)</h6>
+                                    <p>How long until inactive users are logged out</p>
+                                </div>
+                                <div class="setting-control">
+                                    <input type="number" class="form-control" id="app-setting-session_timeout" data-app-setting="session_timeout" value="480" min="30" max="1440">
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Max Login Attempts</h6>
+                                    <p>Failed attempts before account lockout</p>
+                                </div>
+                                <div class="setting-control">
+                                    <input type="number" class="form-control" id="app-setting-max_login_attempts" data-app-setting="max_login_attempts" value="5" min="3" max="10">
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Default Items Per Page</h6>
+                                    <p>Default pagination for all users</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="app-setting-default_items_per_page" data-app-setting="default_items_per_page">
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mb-4">
+                        <button class="btn btn-primary-custom btn-custom" onclick="saveAppSettings()">
+                            <i class="fas fa-save me-2"></i>Save Application Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sync Settings (Admin Only) -->
+                <div class="settings-section" id="sync-section">
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-sync"></i> Sync Configuration</span>
+                            <span class="badge bg-warning text-dark">Admin Only</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Auto Sync Enabled</h6>
+                                    <p>Automatically sync data with Google Sheets</p>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="app-setting-auto_sync_enabled" data-app-setting="auto_sync_enabled" checked>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Sync Interval (minutes)</h6>
+                                    <p>How often to sync with Google Sheets</p>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="form-select" id="app-setting-sync_interval" data-app-setting="sync_interval">
+                                        <option value="10">10 minutes</option>
+                                        <option value="15">15 minutes</option>
+                                        <option value="20">20 minutes</option>
+                                        <option value="30">30 minutes</option>
+                                        <option value="60">1 hour</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h6>Batch Sync Size</h6>
+                                    <p>Maximum records per sync batch</p>
+                                </div>
+                                <div class="setting-control">
+                                    <input type="number" class="form-control" id="app-setting-batch_sync_size" data-app-setting="batch_sync_size" value="500" min="100" max="2000">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-store"></i> Store Configurations</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="storeConfigs">
+                                <p class="text-muted">Loading store configurations...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Info (Admin Only) -->
+                <div class="settings-section" id="system-section">
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-server"></i> System Information</span>
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadSystemInfo()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row" id="systemStats">
+                                <div class="col-md-3">
+                                    <div class="system-stat">
+                                        <h3 id="stat-total-users">-</h3>
+                                        <p>Total Users</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="system-stat">
+                                        <h3 id="stat-active-users">-</h3>
+                                        <p>Active Users</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="system-stat">
+                                        <h3 id="stat-total-orders">-</h3>
+                                        <p>Total Orders</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="system-stat">
+                                        <h3 id="stat-log-count">-</h3>
+                                        <p>Activity Logs</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <h6 class="mb-3"><i class="fas fa-database me-2"></i>Database Information</h6>
+                            <div id="dbInfo">
+                                <p class="text-muted">Loading database information...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-tools"></i> Database Maintenance</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-3">Optimize database tables for better performance.</p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-custom btn-custom" onclick="optimizeDatabase()">
+                                    <i class="fas fa-wrench me-2"></i>Optimize Tables
+                                </button>
+                                <button class="btn btn-outline-custom btn-custom" onclick="loadBackupInfo()">
+                                    <i class="fas fa-info-circle me-2"></i>Backup Info
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Logs (Admin Only) -->
+                <div class="settings-section" id="activity-section">
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-history"></i> Activity Logs</span>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary me-2" onclick="loadActivityLogs()">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="clearOldLogs()">
+                                    <i class="fas fa-trash"></i> Clear Old Logs
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="logFilterAction" placeholder="Filter by action...">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="date" class="form-control" id="logFilterDateFrom" placeholder="From date">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="date" class="form-control" id="logFilterDateTo" placeholder="To date">
+                                </div>
+                            </div>
+
+                            <div id="activityLogs">
+                                <p class="text-muted text-center py-4">Loading activity logs...</p>
+                            </div>
+
+                            <div id="logsPagination" class="d-flex justify-content-center mt-3">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- About Section -->
+                <div class="settings-section" id="about-section">
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-info-circle"></i> About KALKI O2D Management</span>
+                        </div>
+                        <div class="card-body text-center py-4">
+                            <div class="mb-4">
+                                <i class="fas fa-store fa-4x text-primary"></i>
+                            </div>
+                            <h4>KALKI O2D Management System</h4>
+                            <p class="text-muted mb-4">Version 2.0.0</p>
+
+                            <div class="row justify-content-center mb-4">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless text-start">
+                                        <tr>
+                                            <td class="text-muted">Developed by:</td>
+                                            <td>KALKI Fashion Tech Team</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Framework:</td>
+                                            <td>Flask + Bootstrap 5</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Database:</td>
+                                            <td>MySQL with Connection Pooling</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Integrations:</td>
+                                            <td>Google Sheets, WebEngage</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <p class="text-muted small">
+                                &copy; 2024-2026 KALKI Fashion. All rights reserved.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <span><i class="fas fa-keyboard"></i> Keyboard Shortcuts</span>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-settings">
+                                <thead>
+                                    <tr>
+                                        <th>Shortcut</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><kbd>Ctrl</kbd> + <kbd>S</kbd></td>
+                                        <td>Save settings</td>
+                                    </tr>
+                                    <tr>
+                                        <td><kbd>Ctrl</kbd> + <kbd>F</kbd></td>
+                                        <td>Search/filter</td>
+                                    </tr>
+                                    <tr>
+                                        <td><kbd>Esc</kbd></td>
+                                        <td>Close modals</td>
+                                    </tr>
+                                    <tr>
+                                        <td><kbd>/</kbd></td>
+                                        <td>Focus search</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // State
+        let userSettings = {};
+        let appSettings = {};
+        let currentLogsPage = 1;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserSettings();
+            {% if is_admin %}
+            loadAppSettings();
+            loadStoreConfigs();
+            loadNotifications();
+            // Refresh notifications every 60 seconds
+            setInterval(loadNotifications, 60000);
+            {% endif %}
+
+            // Navigation handling
+            document.querySelectorAll('.settings-nav .nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.dataset.section;
+                    showSection(section);
+                });
+            });
+
+            // Auto-refresh toggle
+            document.getElementById('setting-auto_refresh').addEventListener('change', function() {
+                document.getElementById('refresh-interval-setting').style.display = this.checked ? 'flex' : 'none';
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault();
+                    saveAllSettings();
+                }
+            });
+
+            // Log filters
+            ['logFilterAction', 'logFilterDateFrom', 'logFilterDateTo'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('change', () => loadActivityLogs());
+                }
+            });
+        });
+
+        function showSection(sectionId) {
+            // Update nav
+            document.querySelectorAll('.settings-nav .nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.section === sectionId) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Update sections
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId + '-section').classList.add('active');
+
+            // Load section-specific data
+            {% if is_admin %}
+            if (sectionId === 'system') {
+                loadSystemInfo();
+            } else if (sectionId === 'activity') {
+                loadActivityLogs();
+            }
+            {% endif %}
+        }
+
+        // Toast notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type} show`;
+            toast.innerHTML = `
+                <div class="toast-header">
+                    <i class="fas fa-${type === 'success' ? 'check-circle text-success' : type === 'error' ? 'exclamation-circle text-danger' : 'info-circle text-info'} me-2"></i>
+                    <strong class="me-auto">${type === 'success' ? 'Success' : type === 'error' ? 'Error' : 'Info'}</strong>
+                    <button type="button" class="btn-close" onclick="this.closest('.toast').remove()"></button>
+                </div>
+                <div class="toast-body">${message}</div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        // Load user settings
+        async function loadUserSettings() {
+            try {
+                const response = await fetch('/api/settings/user');
+                const data = await response.json();
+
+                if (data.success) {
+                    userSettings = data.settings;
+                    applyUserSettings(userSettings);
+                }
+            } catch (error) {
+                console.error('Error loading user settings:', error);
+            }
+        }
+
+        function applyUserSettings(settings) {
+            Object.keys(settings).forEach(key => {
+                const element = document.getElementById('setting-' + key);
+                if (element) {
+                    if (element.type === 'checkbox') {
+                        element.checked = settings[key];
+                    } else {
+                        element.value = settings[key];
+                    }
+                }
+            });
+
+            // Show/hide refresh interval
+            if (settings.auto_refresh) {
+                document.getElementById('refresh-interval-setting').style.display = 'flex';
+            }
+        }
+
+        // Save all settings
+        async function saveAllSettings() {
+            showLoading(true);
+
+            try {
+                // Collect user settings
+                const settings = {};
+                document.querySelectorAll('[data-setting]').forEach(el => {
+                    const key = el.dataset.setting;
+                    if (el.type === 'checkbox') {
+                        settings[key] = el.checked;
+                    } else {
+                        settings[key] = el.value;
+                    }
+                });
+
+                const response = await fetch('/api/settings/user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(settings)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Settings saved successfully!');
+                } else {
+                    showToast(data.error || 'Failed to save settings', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Export settings
+        async function exportSettings() {
+            try {
+                const response = await fetch('/api/settings/export');
+                const data = await response.json();
+
+                if (data.success) {
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'kalki-o2d-settings.json';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Settings exported successfully!');
+                }
+            } catch (error) {
+                showToast('Failed to export settings', 'error');
+            }
+        }
+
+        // Import settings
+        async function importSettings(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+
+                const response = await fetch('/api/settings/import', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ settings: data.settings })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Settings imported successfully!');
+                    loadUserSettings();
+                } else {
+                    showToast(result.error || 'Failed to import settings', 'error');
+                }
+            } catch (error) {
+                showToast('Invalid settings file', 'error');
+            }
+
+            input.value = '';
+        }
+
+        // Reset settings
+        async function resetSettings() {
+            if (!confirm('Are you sure you want to reset all settings to defaults?')) return;
+
+            try {
+                const response = await fetch('/api/settings/user/reset', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Settings reset to defaults!');
+                    applyUserSettings(data.settings);
+                }
+            } catch (error) {
+                showToast('Failed to reset settings', 'error');
+            }
+        }
+
+        // Loading overlay
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').classList.toggle('d-none', !show);
+        }
+
+        {% if is_admin %}
+        // Load notifications (cross-tab cached)
+        const _NOTIF_ADMIN_DATA_KEY = 'o2d_notif_admin_data';
+        const _NOTIF_ADMIN_TS_KEY   = 'o2d_notif_admin_ts';
+        const _NOTIF_ADMIN_LOCK_KEY = 'o2d_notif_admin_lock';
+        const _NOTIF_ADMIN_TTL      = 30000; // 30 s
+
+        function _renderAdminNotifications(data) {
+            const badge = document.getElementById('notificationBadge');
+            const countText = document.getElementById('notificationCount');
+            const list = document.getElementById('notificationsList');
+            if (data.total_count > 0) {
+                badge.textContent = data.total_count > 99 ? '99+' : data.total_count;
+                badge.style.display = 'inline';
+                countText.textContent = `${data.total_count} new`;
+                list.innerHTML = data.notifications.map(n => `
+                    <li>
+                        <a class="dropdown-item notification-item d-flex align-items-center" href="${n.link}">
+                            <div class="notification-icon ${n.color} me-3">
+                                <i class="fas fa-${n.icon}"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">${n.title}</div>
+                                <small class="text-muted">${n.message}</small>
+                            </div>
+                            <span class="badge bg-${n.color === 'warning' ? 'warning text-dark' : n.color}">${n.count}</span>
+                        </a>
+                    </li>
+                `).join('');
+            } else {
+                badge.style.display = 'none';
+                countText.textContent = 'No new';
+                list.innerHTML = `
+                    <li class="text-center py-3 text-muted">
+                        <i class="fas fa-check-circle me-2 text-success"></i>
+                        All caught up!
+                    </li>
+                `;
+            }
+        }
+
+        async function loadNotifications() {
+            // Serve from cross-tab localStorage cache if still fresh
+            try {
+                const ts  = parseInt(localStorage.getItem(_NOTIF_ADMIN_TS_KEY) || '0');
+                const raw = localStorage.getItem(_NOTIF_ADMIN_DATA_KEY);
+                if (raw && (Date.now() - ts) < _NOTIF_ADMIN_TTL) { _renderAdminNotifications(JSON.parse(raw)); return; }
+            } catch(e) {}
+            // If another tab is already fetching (lock held < 5 s), wait and retry
+            const lockTs = parseInt(localStorage.getItem(_NOTIF_ADMIN_LOCK_KEY) || '0');
+            if ((Date.now() - lockTs) < 5000) { setTimeout(loadNotifications, 1500); return; }
+            localStorage.setItem(_NOTIF_ADMIN_LOCK_KEY, String(Date.now()));
+            try {
+                const response = await fetch('/auth/notifications');
+                const data = await response.json();
+                if (!data.success) return;
+                localStorage.setItem(_NOTIF_ADMIN_DATA_KEY, JSON.stringify(data));
+                localStorage.setItem(_NOTIF_ADMIN_TS_KEY, String(Date.now()));
+                _renderAdminNotifications(data);
+            } catch (error) { console.error('Error loading notifications:', error); }
+            finally { localStorage.removeItem(_NOTIF_ADMIN_LOCK_KEY); }
+        }
+
+        // Load app settings
+        async function loadAppSettings() {
+            try {
+                const response = await fetch('/api/settings/app');
+                const data = await response.json();
+
+                if (data.success) {
+                    appSettings = data.settings;
+                    applyAppSettings(appSettings);
+                }
+            } catch (error) {
+                console.error('Error loading app settings:', error);
+            }
+        }
+
+        function applyAppSettings(settingsByCategory) {
+            Object.values(settingsByCategory).flat().forEach(setting => {
+                const element = document.getElementById('app-setting-' + setting.setting_key);
+                if (element) {
+                    if (element.type === 'checkbox') {
+                        element.checked = setting.setting_value === 'true';
+                    } else {
+                        element.value = setting.setting_value;
+                    }
+                }
+            });
+        }
+
+        // Save app settings
+        async function saveAppSettings() {
+            showLoading(true);
+
+            try {
+                const settings = {};
+                document.querySelectorAll('[data-app-setting]').forEach(el => {
+                    const key = el.dataset.appSetting;
+                    if (el.type === 'checkbox') {
+                        settings[key] = el.checked ? 'true' : 'false';
+                    } else {
+                        settings[key] = el.value;
+                    }
+                });
+
+                const response = await fetch('/api/settings/app', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(settings)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(`Application settings saved! (${data.updated_count} updated)`);
+                } else {
+                    showToast(data.error || 'Failed to save settings', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Load store configs
+        async function loadStoreConfigs() {
+            try {
+                const response = await fetch('/api/settings/stores');
+                const data = await response.json();
+
+                if (data.success) {
+                    const container = document.getElementById('storeConfigs');
+                    container.innerHTML = `
+                        <table class="table table-settings">
+                            <thead>
+                                <tr>
+                                    <th>Store</th>
+                                    <th>Status</th>
+                                    <th>Sheet ID</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.stores.map(store => `
+                                    <tr>
+                                        <td><strong>${store.display_name}</strong></td>
+                                        <td>
+                                            ${store.configured
+                                                ? '<span class="badge bg-success">Configured</span>'
+                                                : '<span class="badge bg-warning">Not Configured</span>'}
+                                        </td>
+                                        <td><code class="small">${store.sheet_id || '-'}</code></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('storeConfigs').innerHTML = '<p class="text-danger">Failed to load store configurations.</p>';
+            }
+        }
+
+        // Load system info
+        async function loadSystemInfo() {
+            try {
+                const response = await fetch('/api/settings/system-info');
+                const data = await response.json();
+
+                if (data.success) {
+                    const info = data.system_info;
+                    document.getElementById('stat-total-users').textContent = info.users.total;
+                    document.getElementById('stat-active-users').textContent = info.users.active;
+                    document.getElementById('stat-total-orders').textContent = info.orders.total.toLocaleString();
+                    document.getElementById('stat-log-count').textContent = info.activity_logs.toLocaleString();
+
+                    document.getElementById('dbInfo').innerHTML = `
+                        <table class="table table-sm table-borderless">
+                            <tr><td class="text-muted">Host:</td><td>${info.database.host}</td></tr>
+                            <tr><td class="text-muted">Database:</td><td>${info.database.name}</td></tr>
+                            <tr><td class="text-muted">Pool Size:</td><td>${info.database.pool_size} connections</td></tr>
+                            <tr><td class="text-muted">Server Time:</td><td>${info.server_time}</td></tr>
+                            <tr><td class="text-muted">Python Version:</td><td>${info.python_version}</td></tr>
+                        </table>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading system info:', error);
+            }
+        }
+
+        // Optimize database
+        async function optimizeDatabase() {
+            if (!confirm('This will optimize all database tables. Continue?')) return;
+
+            showLoading(true);
+            try {
+                const response = await fetch('/api/settings/db/optimize', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(`Optimized ${data.tables.length} tables!`);
+                } else {
+                    showToast(data.error || 'Optimization failed', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Load backup info
+        async function loadBackupInfo() {
+            try {
+                const response = await fetch('/api/settings/db/backup-info');
+                const data = await response.json();
+
+                if (data.success) {
+                    const info = data.backup_info;
+                    let html = `
+                        <h6>Database Size: ${info.total_size_mb} MB (${info.table_count} tables)</h6>
+                        <table class="table table-sm">
+                            <thead><tr><th>Table</th><th>Rows</th><th>Data Size</th></tr></thead>
+                            <tbody>
+                                ${info.tables.slice(0, 10).map(t => `
+                                    <tr>
+                                        <td>${t.table_name}</td>
+                                        <td>${(t.table_rows || 0).toLocaleString()}</td>
+                                        <td>${t.data_size_mb || 0} MB</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    alert('Backup Info loaded - check console for details');
+                    console.log('Backup Info:', info);
+                }
+            } catch (error) {
+                showToast('Failed to load backup info', 'error');
+            }
+        }
+
+        // Load activity logs
+        async function loadActivityLogs(page = 1) {
+            currentLogsPage = page;
+            const action = document.getElementById('logFilterAction').value;
+            const dateFrom = document.getElementById('logFilterDateFrom').value;
+            const dateTo = document.getElementById('logFilterDateTo').value;
+
+            let url = `/api/settings/activity-logs?page=${page}&per_page=20`;
+            if (action) url += `&action=${encodeURIComponent(action)}`;
+            if (dateFrom) url += `&date_from=${dateFrom}`;
+            if (dateTo) url += `&date_to=${dateTo}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.success) {
+                    const container = document.getElementById('activityLogs');
+
+                    if (data.logs.length === 0) {
+                        container.innerHTML = '<p class="text-muted text-center py-4">No activity logs found.</p>';
+                    } else {
+                        container.innerHTML = data.logs.map(log => `
+                            <div class="activity-item">
+                                <div class="activity-icon ${getActivityIconClass(log.action)}">
+                                    <i class="fas fa-${getActivityIcon(log.action)}"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div>
+                                        <strong>${log.user_name || 'System'}</strong>
+                                        <span class="text-muted">- ${log.action}</span>
+                                    </div>
+                                    <div><small class="text-muted">${log.details || ''}</small></div>
+                                    <div><small class="text-muted">${log.created_at}</small></div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+
+                    // Pagination
+                    const pagination = document.getElementById('logsPagination');
+                    if (data.pagination.pages > 1) {
+                        let paginationHtml = '<nav><ul class="pagination pagination-sm">';
+                        for (let i = 1; i <= Math.min(data.pagination.pages, 10); i++) {
+                            paginationHtml += `
+                                <li class="page-item ${i === page ? 'active' : ''}">
+                                    <a class="page-link" href="#" onclick="loadActivityLogs(${i}); return false;">${i}</a>
+                                </li>
+                            `;
+                        }
+                        paginationHtml += '</ul></nav>';
+                        pagination.innerHTML = paginationHtml;
+                    } else {
+                        pagination.innerHTML = '';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading activity logs:', error);
+            }
+        }
+
+        function getActivityIcon(action) {
+            const icons = {
+                'login': 'sign-in-alt',
+                'logout': 'sign-out-alt',
+                'settings_update': 'cog',
+                'app_settings_update': 'cogs',
+                'order_create': 'plus',
+                'order_update': 'edit',
+                'user_create': 'user-plus',
+                'user_update': 'user-edit'
+            };
+            return icons[action] || 'history';
+        }
+
+        function getActivityIconClass(action) {
+            if (action.includes('login') || action.includes('logout')) return 'login';
+            if (action.includes('settings')) return 'settings';
+            if (action.includes('order')) return 'order';
+            if (action.includes('user')) return 'user';
+            return 'settings';
+        }
+
+        // Clear old logs
+        async function clearOldLogs() {
+            const days = prompt('Clear logs older than how many days?', '90');
+            if (!days || isNaN(days)) return;
+
+            try {
+                const response = await fetch('/api/settings/activity-logs/clear', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ days: parseInt(days) })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(`Cleared ${data.deleted_count} old logs!`);
+                    loadActivityLogs();
+                } else {
+                    showToast(data.error || 'Failed to clear logs', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+        {% endif %}
+    </script>
+</body>
+</html>

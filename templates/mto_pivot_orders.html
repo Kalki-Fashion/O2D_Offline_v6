@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTO Orders List - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 20px;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            font-size: 13px;
+            padding-top: 60px;
+        }
+
+        /* EXACT NAVIGATION FROM PIVOT */
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-custom .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .navbar-center {
+            display: flex;
+            justify-content: center;
+            flex: 2;
+        }
+
+        .navbar-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex: 1;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            margin: 0;
+            text-decoration: none;
+        }
+
+        .store-badge {
+            background: var(--primary-gradient);
+            color: white !important;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            padding: 0.3rem 0.8rem !important;
+            margin: 0 0.4rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 0.5rem;
+        }
+
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        /* FILTER INFO BAR */
+        .filter-info-bar {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filter-badges {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-badge {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-buttons .btn {
+            font-size: 13px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* ORDERS TABLE CONTAINER */
+        .main-container {
+            padding: 20px 30px 30px;
+        }
+
+        .orders-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: calc(100vh - 200px);
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .orders-table thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .orders-table th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #dee2e6;
+            white-space: nowrap;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .orders-table td {
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .orders-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .orders-table tbody tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        .orders-table tbody tr:nth-child(even):hover {
+            background: #f8f9fa;
+        }
+
+        /* IMAGE THUMBNAIL */
+        .img-thumbnail-cell img {
+            max-width: 50px;
+            max-height: 50px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .img-thumbnail-cell img:hover {
+            transform: scale(1.5);
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* DELAY BADGES */
+        .delay-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .delay-badge.critical { background: #ffebee; color: #c62828; }
+        .delay-badge.warning { background: #fff3e0; color: #ef6c00; }
+        .delay-badge.minor { background: #fff9c4; color: #f57f17; }
+        .delay-badge.no-edd { background: #e0e0e0; color: #616161; }
+
+        /* INDICATORS */
+        .indicator {
+            font-size: 10px;
+            padding: 3px 7px;
+            border-radius: 8px;
+            margin-right: 5px;
+            display: inline-block;
+            margin-bottom: 3px;
+        }
+
+        .indicator.filled { background: #c8e6c9; color: #2e7d32; }
+        .indicator.sent { background: #b3e5fc; color: #0277bd; }
+        .indicator.confirmed { background: #ffe0b2; color: #e65100; }
+        .indicator.dispatched { background: #f8bbd0; color: #c2185b; }
+
+        /* CHECKBOX */
+        .checkbox-cell { text-align: center; }
+        .progress-checkbox { width: 20px; height: 20px; cursor: pointer; }
+        .progress-checkbox:disabled { cursor: not-allowed; opacity: 0.5; }
+
+        /* PAGINATION */
+        .pagination-controls {
+            padding: 16px 20px;
+            text-align: center;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+
+        /* LOADING */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            background: white;
+            padding: 40px 60px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .loading-spinner .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .hidden { display: none; }
+
+        .alert {
+            margin: 20px 30px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Fixed Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <div class="navbar-left">
+                <a class="navbar-brand" href="/">KALKI</a>
+                <span class="store-badge">
+                    <i class="fas fa-map-marker-alt fa-xs me-1"></i>
+                    {{ user_store|upper }}
+                </span>
+            </div>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-center">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/order-entry">
+                                <i class="fas fa-plus-circle me-1"></i>Order Entry
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/order-management">
+                                <i class="fas fa-tasks me-1"></i>Order Management
+                            </a>
+                        </li>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/new-pivot">
+                                <i class="fas fa-chart-bar me-1"></i>Pivot
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/pivot">
+                                <i class="fas fa-archive me-1"></i>Rack
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('crm_trial.crm_trial') }}">
+                                <i class="fas fa-phone me-1"></i>Trial
+                            </a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="/forecast"><i class="fas fa-chart-line me-1"></i>Forecast</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="navbar-right">
+                <ul class="navbar-nav">
+                    <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                    {% if session.role in ['admin', 'manager'] %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/console">
+                            <i class="fas fa-cogs me-1"></i>Console
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i><span>{{ user_name }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Filter Info Bar -->
+    <div class="filter-info-bar">
+        <div class="filter-badges">
+            <div class="filter-badge"><i class="fas fa-layer-group me-1"></i> <span id="spocStatusName">{{ spoc_status }}</span></div>
+            <div class="filter-badge"><i class="fas fa-calendar me-1"></i> <span id="dateCategoryName">{{ date_category }}</span></div>
+            <div class="filter-badge"><i class="fas fa-store me-1"></i> <span id="storeName">{{ store_filter }}</span></div>
+            <div class="filter-badge"><i class="fas fa-tags me-1"></i> Source: <span id="sourceName">{{ source_filter }}</span></div>
+            <div class="filter-badge" id="searchBadge" style="display:none;">
+                <i class="fas fa-search me-1"></i> <span id="searchTermDisplay"></span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="refreshBtn" class="btn btn-light"><i class="fas fa-sync-alt"></i> Refresh</button>
+            <button id="exportBtn" class="btn btn-success"><i class="fas fa-file-excel"></i> Export All</button>
+        </div>
+    </div>
+
+    <!-- Error Alert -->
+    <div id="errorAlert" class="alert alert-danger hidden"></div>
+
+    <!-- Orders Table Container -->
+    <div class="main-container">
+        <div class="orders-container">
+            <div class="table-header">
+                <h2><i class="fas fa-list-ul me-2"></i>MTO Orders (<span id="orderCount">0</span>)</h2>
+            </div>
+            <div class="table-wrapper">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Store</th>
+                            <th>ID</th>
+                            <th>Order Date</th>
+                            <th>EDD</th>
+                            <th>KE</th>
+                            <th>Ord. Inv.</th>
+                            <th>Conv. Inv.</th>
+                            <th>SGCode</th>
+                            <th>Source</th>
+                            <th>Sale Category</th>
+                            <th>Category</th>
+                            <th>Floor</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr><td colspan="14" class="text-center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-controls" id="paginationControls" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary"></div>
+            <div style="margin-top: 15px; font-weight: 600;">Loading MTO orders...</div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const section = urlParams.get('section') || '{{ section }}';
+        const spocStatus = urlParams.get('spoc_status') || '{{ spoc_status }}';
+        const dateCategory = urlParams.get('date') || '{{ date_category }}';
+        const storeFilter = urlParams.get('store') || '{{ store_filter }}';
+        const sourceFilter = urlParams.get('source') || '{{ source_filter }}';
+        const searchTerm = urlParams.get('search') || '';
+        const currentPage = parseInt(urlParams.get('page')) || 1;
+
+        // ✅ FIXED: state vars
+        let ordersData = [];        // page data
+        let allOrdersData = [];     // export data
+        let paginationData = {};
+        let currentPageState = currentPage;
+        const perPage = 50;
+
+        $(document).ready(function() {
+            $('#spocStatusName').text(spocStatus === 'all_statuses' ? 'All Statuses' : spocStatus);
+            $('#dateCategoryName').text(dateCategory === 'all_dates' ? 'All Dates' : dateCategory);
+            $('#storeName').text(storeFilter === 'all' ? 'All Stores' : storeFilter);
+            $('#sourceName').text(sourceFilter === 'all' ? 'All Sources' : sourceFilter);
+
+            if (searchTerm) {
+                $('#searchTermDisplay').text(searchTerm);
+                $('#searchBadge').show();
+            }
+
+            loadOrders(1);
+            $('#refreshBtn').on('click', () => loadOrders(currentPageState));
+            $('#exportBtn').on('click', exportToCSV);
+        });
+
+        function loadOrders(page = currentPageState) {
+            console.log('Loading MTO orders for:', spocStatus, dateCategory, 'Search:', searchTerm, 'Page:', page);
+            showLoading();
+
+            const params = {
+                section: section,
+                spoc_status: spocStatus,
+                date: dateCategory,
+                store: storeFilter,
+                source: sourceFilter,
+                page: page,
+                per_page: perPage
+            };
+
+            if (searchTerm) params.search = searchTerm;
+
+            const globalFilters = ['date_from', 'date_to', 'sale_category', 'global_source'];
+            globalFilters.forEach(filter => {
+                const value = urlParams.get(filter);
+                if (value) params[filter] = value;
+            });
+
+            $.ajax({
+                url: '/mto-pivot/api/orders',
+                method: 'GET',
+                data: params,
+                success: function(response) {
+                    console.log('Response:', response);
+                    if (response.success) {
+                        ordersData = response.orders || [];
+                        allOrdersData = response.all_orders || [];
+                        paginationData = response.pagination || {};
+                        currentPageState = paginationData.page || page;
+
+                        const total = response.total_orders ?? paginationData.total ?? allOrdersData.length ?? 0;
+                        $('#orderCount').text(total.toLocaleString());
+
+                        renderOrders(ordersData);
+                        renderPagination(paginationData);
+
+                        if (response.search_term) {
+                            $('#searchTermDisplay').text(response.search_term);
+                            $('#searchBadge').show();
+                        }
+                    } else {
+                        showError(response.error || 'Failed to load orders');
+                    }
+                    hideLoading();
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error:', error);
+                    showError('Error loading orders: ' + error);
+                    hideLoading();
+                }
+            });
+        }
+
+        function renderOrders(orders) {
+            const tbody = $('#ordersTableBody');
+            tbody.empty();
+            if (!orders || orders.length === 0) {
+                tbody.html('<tr><td colspan="14"><div class="empty-state"><i class="fas fa-inbox"></i><h3>No Orders Found</h3><p>Try adjusting your filters</p></div></td></tr>');
+                return;
+            }
+            orders.forEach(order => tbody.append(createOrderRow(order)));
+        }
+
+        function getCheckboxField(status) {
+            const fields = {
+                'Order Form Pending': 'order_form_filled',
+                'Order Sent - Not Confirmed': 'order_sent_confirmed',
+                'Order Confirmed': 'order_confirmed'
+            };
+            return fields[status] || 'order_form_filled';
+        }
+
+        function createOrderRow(order) {
+            let delayBadge = '';
+            if (order.delay_flag && order.delay_flag !== 'on-time') {
+                const cls = order.delay_flag.includes('critical') ? 'critical' :
+                           order.delay_flag.includes('warning') ? 'warning' :
+                           order.delay_flag.includes('minor') ? 'minor' : 'no-edd';
+                delayBadge = `<span class="delay-badge ${cls}">${order.delay_flag}</span>`;
+            }
+
+            let indicators = '';
+            if (order.is_order_form_filled) indicators += '<span class="indicator filled">✓ Form</span>';
+            if (order.is_order_sent_confirmed) indicators += '<span class="indicator sent">✓ Sent</span>';
+            if (order.is_confirmed) indicators += '<span class="indicator confirmed">✓ Confirmed</span>';
+            if (order.is_dispatched) indicators += '<span class="indicator dispatched">✓ Dispatched</span>';
+
+            let imageHtml = '<span style="color:#ccc;">No Image</span>';
+            if (order.image_thumbnail) {
+                imageHtml = `<a href="${order.image_full || '#'}" target="_blank">
+                    <img src="${order.image_thumbnail}" alt="Order Image" class="img-thumbnail">
+                </a>`;
+            }
+
+            let actionHtml = '';
+            if (order.show_update_button) {
+                actionHtml = `
+                    <button class="btn btn-sm btn-warning" onclick="redirectToUpdate('${order.store}', ${order.id})" title="Update Order">
+                        <i class="fas fa-edit"></i> Update
+                    </button>`;
+            } else if (canProgress(spocStatus)) {
+                actionHtml = `
+                    <div class="checkbox-cell">
+                    <input type="checkbox" class="progress-checkbox"
+                           data-order-id="${order.id}"
+                           data-store="${order.store}"
+                           data-status="${order.spoc_status}"
+                           data-field="${getCheckboxField(order.spoc_status)}"
+                           onchange="progressOrder(this); toggleMTOCheckbox(this)">
+                    <div style="margin-top:5px; font-size:10px;">Progress</div>
+                    </div>`;
+            } else {
+                actionHtml = `
+                    <button class="btn btn-sm btn-primary" onclick="redirectToUpdate('${order.store}', ${order.id})">
+                        <i class="fas fa-edit"></i> Update
+                    </button>`;
+            }
+            actionHtml += `<div style="margin-top:5px;">${indicators}</div>`;
+
+            return `<tr>
+                <td class="img-thumbnail-cell">${imageHtml}</td>
+                <td>${order.store_display || order.store || '-'}</td>
+                <td><strong>${order.id || '-'}</strong></td>
+                <td>${order.date_formatted || '-'}</td>
+                <td>${order.edd_formatted || '-'}${delayBadge}</td>
+                <td>${order.kalki_expert || '-'}</td>
+                <td>${order.order_invoice || '-'}</td>
+                <td>${order.invoice_order_converted || '-'}</td>
+                <td>${order.sgcode_invoice_details || '-'}</td>
+                <td>${order.source || '-'}</td>
+                <td>${order.sale_category || '-'}</td>
+                <td>${order.category || '-'}</td>
+                <td>${order.floor || '-'}</td>
+                <td>${actionHtml}</td>
+            </tr>`;
+        }
+
+        function canProgress(status) {
+            return ['Order Form Pending', 'Order Sent - Not Confirmed', 'Order Confirmed'].includes(status);
+        }
+
+        function redirectToUpdate(store, orderId) {
+            const updateUrl = `/order-update/${orderId}?store=${store}`;
+            window.open(updateUrl, '_blank');
+        }
+
+        function progressOrder(checkbox) {
+            const orderId = $(checkbox).data('order-id');
+            const store = $(checkbox).data('store');
+            const currentStatus = $(checkbox).data('status');
+
+            if (!confirm(`Progress this order from "${currentStatus}" to the next status?`)) {
+                checkbox.checked = false;
+                return;
+            }
+
+            $(checkbox).prop('disabled', true);
+            showLoading();
+
+            $.ajax({
+                url: '/mto-pivot/api/progress-order',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    order_id: orderId,
+                    store: store,
+                    current_status: currentStatus
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        alert(`Order progressed successfully to "${response.next_status}"`);
+                        loadOrders(currentPageState);
+                    } else {
+                        alert('Error: ' + response.error);
+                        $(checkbox).prop('checked', false).prop('disabled', false);
+                        hideLoading();
+                    }
+                },
+                error: function(xhr) {
+                    alert('Failed to progress order: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                    $(checkbox).prop('checked', false).prop('disabled', false);
+                    hideLoading();
+                }
+            });
+        }
+
+        async function toggleMTOCheckbox(checkbox) {
+            const orderId = $(checkbox).data('order-id');
+            const store = $(checkbox).data('store');
+            const field = $(checkbox).data('field');
+            const isChecked = checkbox.checked;
+
+            try {
+                await $.ajax({
+                    url: `/mto-pivot/api/mto-toggle/${orderId}`,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({store, field, value: isChecked})
+                });
+                $(checkbox).css('transform', 'scale(1.2)');
+                setTimeout(() => $(checkbox).css('transform', 'scale(1)'), 200);
+            } catch (error) {
+                console.error('Timeline log failed:', error);
+                checkbox.checked = !isChecked;
+            }
+        }
+
+        // ✅ FIXED pagination UI
+        function renderPagination(pagination) {
+            if (!pagination || !pagination.total_pages || pagination.total_pages <= 1) {
+                $('#paginationControls').hide();
+                return;
+            }
+
+            $('#paginationControls').show();
+
+            const start = pagination.start_idx || 0;
+            const end = pagination.end_idx || 0;
+            const total = pagination.total || 0;
+
+            let html = `
+              <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap">
+                <span class="text-muted" style="font-size:12px;">Showing ${start}-${end} of ${total.toLocaleString()}</span>
+            `;
+
+            html += `
+                <button class="btn btn-sm btn-secondary" ${pagination.has_prev ? '' : 'disabled'}
+                    onclick="loadOrders(${pagination.page - 1})">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span style="font-weight: 600;">Page ${pagination.page} of ${pagination.total_pages}</span>
+                <button class="btn btn-sm btn-secondary" ${pagination.has_next ? '' : 'disabled'}
+                    onclick="loadOrders(${pagination.page + 1})">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+            `;
+
+            $('#paginationControls').html(html);
+        }
+
+        // ✅ FIXED: export ALL rows, not just current page
+        function exportToCSV() {
+            if (!allOrdersData || allOrdersData.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            // Debug: Log first order to check data structure
+            if (allOrdersData.length > 0) {
+                console.log('MTO First order data sample:', allOrdersData[0]);
+                console.log('MTO sgcode_invoice_details value:', allOrdersData[0].sgcode_invoice_details);
+            }
+
+            let csv = 'Store,ID,Date,EDD,Order Invoice,Invoice Converted,SG Code Details,Source,Sale Category,Category,Floor,Expert,SPOC Status,Amount\n';
+            allOrdersData.forEach(o => {
+                csv += `"${o.store_display || o.store || ''}","${o.id || ''}","${o.date_formatted || ''}","${o.edd_formatted || ''}",`;
+                csv += `"${o.order_invoice || ''}","${o.invoice_order_converted || ''}","${o.sgcode_invoice_details || ''}",`;
+                csv += `"${o.source || ''}","${o.sale_category || ''}","${o.category || ''}","${o.floor || ''}","${o.kalki_expert || ''}","${o.spoc_status || ''}","${o.formatted_amount || ''}"\n`;
+            });
+
+            const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mto_orders_${section}_${spocStatus}_${dateCategory}_${storeFilter}_${sourceFilter}_${searchTerm || 'all'}_ALL_${allOrdersData.length}_rows_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function showLoading() { $('#loadingOverlay').removeClass('hidden'); $('#errorAlert').addClass('hidden'); }
+        function hideLoading() { $('#loadingOverlay').addClass('hidden'); }
+        function showError(msg) { $('#errorAlert').text(msg).removeClass('hidden'); }
+    </script>
+</body>
+</html>

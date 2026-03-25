@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ status_display }} Orders - KALKI O2D Stores</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 10px;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+        }
+        
+        html, body {
+            height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* --- Refined Navigation Bar --- */
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+            flex-shrink: 0;
+        }
+
+        .navbar-custom .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .navbar-center {
+            display: flex;
+            justify-content: center;
+            flex: 2;
+        }
+        
+        .navbar-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex: 1;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            margin: 0;
+            text-decoration: none;
+        }
+        
+        /* Bluish Purple Store Badge */
+        .store-badge {
+            background: var(--primary-gradient);
+            color: white !important;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            border: none;
+            text-shadow: none;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            padding: 0.3rem 0.8rem !important;
+            margin: 0 0.4rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+        
+        .navbar-toggler { 
+            border: 1px solid rgba(255, 255, 255, 0.3); 
+        }
+        .navbar-toggler-icon { 
+            filter: brightness(0) invert(1); 
+        }
+        
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 0.5rem;
+        }
+        
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+        
+        /* Main Content */
+        .container-fluid.main-content {
+            padding: 1rem;
+            height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Status Summary - Compact with Back Button */
+        .status-summary {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .status-title {
+            color: #333;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+        }
+        
+        .status-title i {
+            margin-right: 0.5rem;
+            color: #667eea;
+        }
+        
+        /* Back Button */
+        .back-button {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #667eea;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+        
+        .back-button:hover {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            transform: translateX(-3px);
+        }
+        
+        .back-button i {
+            margin-right: 0.5rem;
+        }
+        
+        .summary-metrics {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        
+        .metric-item {
+            flex: 1;
+        }
+        
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.1rem;
+        }
+        
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        /* Search Section - Compact */
+        .search-section {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .search-input {
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius);
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-search {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        /* Orders Table Container - Scrollable */
+        .orders-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        .orders-header {
+            background: #f8f9fa;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .orders-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .orders-count {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+        
+        .table-responsive {
+            flex-grow: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        
+        .orders-table {
+            margin: 0;
+            font-size: 0.85rem;
+        }
+        
+        .orders-table thead th {
+            background: #f8f9fa;
+            border: none;
+            font-weight: 600;
+            color: #333;
+            padding: 0.75rem 0.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 0.8rem;
+        }
+        
+        .orders-table tbody td {
+            padding: 0.6rem 0.5rem;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+            font-size: 0.8rem;
+        }
+        
+        .orders-table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        /* Image Thumbnails - Smaller */
+        .image-thumbnail {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .image-thumbnail:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+        
+        .no-image {
+            width: 40px;
+            height: 40px;
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 0.7rem;
+        }
+        
+        /* Status Badges - Smaller */
+        .status-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        
+        .status-processing {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            color: white;
+        }
+        
+        .status-shipped {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .status-delivered {
+            background: linear-gradient(135deg, #17a2b8, #007bff);
+            color: white;
+        }
+        
+        .status-default {
+            background: #6c757d;
+            color: white;
+        }
+        
+        /* Pagination */
+        .pagination-container {
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            flex-shrink: 0;
+        }
+        
+        .pagination {
+            margin: 0;
+            justify-content: center;
+        }
+        
+        .pagination .page-link {
+            color: #667eea;
+            border: 1px solid #dee2e6;
+            padding: 0.4rem 0.6rem;
+            margin: 0 2px;
+            border-radius: var(--border-radius);
+            font-size: 0.85rem;
+        }
+        
+        .pagination .page-item.active .page-link {
+            background: var(--primary-gradient);
+            border-color: #667eea;
+        }
+        
+        .pagination .page-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #667eea;
+        }
+        
+        /* Image Modal */
+        .image-modal .modal-dialog {
+            max-width: 90vw;
+            max-height: 90vh;
+        }
+        
+        .image-modal .modal-body {
+            padding: 0;
+            text-align: center;
+        }
+        
+        .image-modal img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+        }
+        
+        /* Order Details Modal */
+        .order-details-table {
+            margin: 0;
+        }
+        
+        .order-details-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            width: 30%;
+            padding: 0.75rem;
+        }
+        
+        .order-details-table td {
+            padding: 0.75rem;
+        }
+        
+        /* Loading States */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .loading-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .loading-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            min-width: 300px;
+            box-shadow: var(--shadow);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container-fluid.main-content {
+                padding: 0.75rem;
+            }
+            
+            .search-section {
+                padding: 1rem;
+            }
+            
+            .orders-table {
+                font-size: 0.75rem;
+            }
+            
+            .orders-table thead th,
+            .orders-table tbody td {
+                padding: 0.4rem 0.25rem;
+            }
+            
+            .image-thumbnail,
+            .no-image {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .store-badge {
+                display: block;
+                margin-left: 0;
+                margin-top: 0.5rem;
+                text-align: center;
+            }
+            
+            .summary-metrics {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .navbar-custom .container-fluid {
+                flex-direction: column;
+            }
+            
+            .navbar-left, .navbar-center, .navbar-right {
+                flex: none;
+                width: 100%;
+                justify-content: center;
+                margin: 0.25rem 0;
+            }
+            
+            .summary-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fixed Navigation -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <div class="navbar-left">
+            <a class="navbar-brand" href="/">KALKI</a>
+            <span class="store-badge">
+                <i class="fas fa-map-marker-alt fa-xs me-1"></i>
+                {{ user_store|upper }}
+            </span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-center">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-entry">
+                            <i class="fas fa-plus-circle me-1"></i>Order Entry
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-management">
+                            <i class="fas fa-tasks me-1"></i>Order Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/new-pivot">
+                            <i class="fas fa-chart-bar me-1"></i>Pivot
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pivot">
+                            <i class="fas fa-archive me-1"></i>Rack
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('crm_trial.crm_trial') }}">
+                            <i class="fas fa-phone me-1"></i>Trial
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/forecast"><i class="fas fa-chart-line me-1"></i>Forecast</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <ul class="navbar-nav">
+                <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                {% if session.role in ['admin', 'manager'] %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/console">
+                        <i class="fas fa-cogs me-1"></i>Console
+                    </a>
+                </li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i><span>{{ user_name }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+    
+    <div class="container-fluid main-content">
+        <!-- Status Summary with Back Button -->
+        <div class="status-summary">
+            <div class="summary-header">
+                <h6 class="status-title">
+                    <i class="fas fa-chart-bar"></i>{{ status_display }} Orders Summary
+                </h6>
+                <a href="/order-management" class="back-button">
+                    <i class="fas fa-arrow-left"></i>Back to Order Management
+                </a>
+            </div>
+            <div class="summary-metrics">
+                <div class="metric-item">
+                    <div class="metric-value">{{ summary.count or 0 }}</div>
+                    <div class="metric-label">Total Orders</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">₹{{ "{:,.0f}".format(summary.total_amount or 0) }}</div>
+                    <div class="metric-label">Total Amount</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">₹{{ "{:,.0f}".format(summary.avg_amount or 0) }}</div>
+                    <div class="metric-label">Average Amount</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">{{ current_page }}/{{ total_pages }}</div>
+                    <div class="metric-label">Current Page</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search Section with Date and Store Filters (NEW) -->
+        <div class="search-section">
+            <form method="GET" class="row g-3" id="searchForm">
+                <!-- Store Filter for Admins (NEW) -->
+                {% if user_store == 'all' %}
+                <div class="col-md-2">
+                    <label class="form-label" style="font-size: 0.85rem; font-weight: 500;">Store</label>
+                    <select class="form-control search-input" name="store" id="storeFilter">
+                        <option value="all" {% if store_filter == 'all' %}selected{% endif %}>All Stores</option>
+                        {% for store_key in accessible_stores %}
+                        <option value="{{ store_key }}" {% if store_filter == store_key %}selected{% endif %}>
+                            {{ stores_config[store_key]['display_name'] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                
+                <!-- Date Filters (NEW) -->
+                <div class="col-md-2">
+                    <label class="form-label" style="font-size: 0.85rem; font-weight: 500;">From Date</label>
+                    <input type="date" 
+                           class="form-control search-input" 
+                           name="from_date" 
+                           value="{{ from_date }}" 
+                           max="{{ today_date }}">
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label" style="font-size: 0.85rem; font-weight: 500;">To Date</label>
+                    <input type="date" 
+                           class="form-control search-input" 
+                           name="to_date" 
+                           value="{{ to_date }}" 
+                           max="{{ today_date }}">
+                </div>
+                
+                <!-- Search Box -->
+                <div class="col-md-{% if user_store == 'all' %}4{% else %}6{% endif %}">
+                    <label class="form-label" style="font-size: 0.85rem; font-weight: 500;">Search</label>
+                    <input type="text" 
+                           class="form-control search-input" 
+                           name="search" 
+                           value="{{ search_query }}" 
+                           placeholder="Search by client name, phone, invoice, SGCode, email, rack...">
+                </div>
+                
+                <!-- Buttons -->
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="d-flex gap-2 w-100">
+                        <button type="submit" class="btn btn-search flex-grow-1">
+                            <i class="fas fa-search me-2"></i>Filter
+                        </button>
+                        {% if search_query or from_date or to_date or (user_store == 'all' and store_filter != 'all') %}
+                        <a href="/order-management/{{ status }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Orders Table -->
+        <div class="orders-container">
+            <div class="orders-header">
+                <h6 class="orders-title">
+                    <i class="fas fa-table me-2"></i>{{ status_display }} Orders
+                </h6>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="orders-count">
+                        <strong>{{ total_orders }}</strong> total orders
+                        {% if search_query %}
+                        | Search: "{{ search_query }}"
+                        {% endif %}
+                        {% if from_date or to_date %}
+                        | Date Range:
+                        {% if from_date %}{{ from_date }}{% else %}Start{% endif %}
+                        to
+                        {% if to_date %}{{ to_date }}{% else %}End{% endif %}
+                        {% endif %}
+                    </div>
+                    <a href="/order-management/{{ status }}/export?store={{ store_filter }}&from_date={{ from_date }}&to_date={{ to_date }}&search={{ search_query }}"
+                       class="btn btn-sm btn-success"
+                       title="Export all {{ total_orders }} orders as CSV">
+                        <i class="fas fa-download me-1"></i>Export CSV
+                    </a>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table orders-table">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>ID</th>
+                            {% if is_multi_store %}<th>Store</th>{% endif %}
+                            <th>Date</th>
+                            <th>Client Name</th>
+                            <!-- Phone column hidden -->
+                            <!-- <th>Phone</th> -->
+                            <th>Invoice</th>
+                            <th>SGCode</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Final Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>
+                                {% if order.image_thumbnail %}
+                                <img src="{{ order.image_thumbnail }}" 
+                                     alt="Order Image" 
+                                     class="image-thumbnail"
+                                     onclick="showImageModal('{{ order.image_full or order.image_thumbnail }}', '{{ order.client_name }} - {{ order.order_invoice }}')"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="no-image" style="display:none;">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                {% else %}
+                                <div class="no-image">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ order.id }}</strong></td>
+                            {% if is_multi_store %}
+                            <td>
+                                <span class="badge bg-secondary" style="font-size: 0.7rem;">
+                                    {{ order.store_display }}
+                                </span>
+                            </td>
+                            {% endif %}
+                            <td>{{ order.formatted_date }}</td>
+                            <td>{{ order.client_name or 'N/A' }}</td>
+                            <!-- Phone cell hidden -->
+                            <!-- <td>{{ order.client_number or 'N/A' }}</td> -->
+                            <td>{{ order.order_invoice or 'N/A' }}</td>
+                            <td>{{ order.sgcode_invoice_details or 'N/A' }}</td>
+                            <td>{{ order.category or 'N/A' }}</td>
+                            <td>
+                                <span class="status-badge status-default">
+                                    {{ order.spoc_status or 'Unknown' }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if order.final_amount %}
+                                ₹{{ "{:,.0f}".format(order.final_amount) }}
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="showOrderDetails({{ order.id }}, '{{ order.store_source }}')"
+                                            title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="{% if is_multi_store %}12{% else %}11{% endif %}" class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <h6 class="text-muted">No {{ status_display }} orders found</h6>
+                                {% if search_query or from_date or to_date %}
+                                <p class="text-muted mb-0">Try adjusting your filters</p>
+                                {% else %}
+                                <p class="text-muted mb-0">No orders with {{ status_display }} status</p>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination (UPDATED with all filter parameters) -->
+            {% if total_pages > 1 %}
+            <div class="pagination-container">
+                <nav aria-label="Orders pagination">
+                    <ul class="pagination">
+                        {% if has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="/order-management/{{ status }}?{% if user_store == 'all' and store_filter != 'all' %}store={{ store_filter }}&{% endif %}{% if from_date %}from_date={{ from_date }}&{% endif %}{% if to_date %}to_date={{ to_date }}&{% endif %}{% if search_query %}search={{ search_query }}&{% endif %}page={{ prev_num }}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for page_num in page_range %}
+                        <li class="page-item {{ 'active' if page_num == current_page else '' }}">
+                            <a class="page-link" href="/order-management/{{ status }}?{% if user_store == 'all' and store_filter != 'all' %}store={{ store_filter }}&{% endif %}{% if from_date %}from_date={{ from_date }}&{% endif %}{% if to_date %}to_date={{ to_date }}&{% endif %}{% if search_query %}search={{ search_query }}&{% endif %}page={{ page_num }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                        
+                        {% if has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="/order-management/{{ status }}?{% if user_store == 'all' and store_filter != 'all' %}store={{ store_filter }}&{% endif %}{% if from_date %}from_date={{ from_date }}&{% endif %}{% if to_date %}to_date={{ to_date }}&{% endif %}{% if search_query %}search={{ search_query }}&{% endif %}page={{ next_num }}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="modal fade image-modal" id="imageModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imageModalTitle">Order Image</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <img id="modalImage" src="" alt="Order Image" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal fade" id="orderDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Order Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="orderDetailsContent">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading order details...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner-border text-primary mb-3" role="status"></div>
+            <h5>Loading...</h5>
+            <p class="mb-0">Please wait while we fetch the order data</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        const USER_STORE = '{{ user_store }}';
+        const STATUS = '{{ status }}';
+        
+        document.addEventListener('DOMContentLoaded', loadUserData);
+        
+        async function loadUserData() {
+            try {
+                const response = await fetch('/api/user-session');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('userName').textContent = data.user.name;
+                } else {
+                    console.log('Could not load user session data');
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+        
+        // Show image modal
+        function showImageModal(imageSrc, title) {
+            const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+            const modalImage = document.getElementById('modalImage');
+            const modalTitle = document.getElementById('imageModalTitle');
+            
+            modalImage.src = imageSrc;
+            modalTitle.textContent = title;
+            modal.show();
+        }
+        
+        // Show order details modal
+        async function showOrderDetails(orderId, storeSource) {
+            const modal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+            const content = document.getElementById('orderDetailsContent');
+            
+            // Show loading state
+            content.innerHTML = `
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading order details...</p>
+                </div>`;
+           
+           modal.show();
+           
+           try {
+               const params = new URLSearchParams({
+                   store: storeSource
+               });
+               
+               const response = await fetch(`/api/order-details/${orderId}?${params}`);
+               const data = await response.json();
+               
+               if (data.success) {
+                   displayOrderDetails(data.order);
+               } else {
+                   content.innerHTML = `
+                       <div class="alert alert-danger">
+                           <i class="fas fa-exclamation-triangle me-2"></i>
+                           Error loading order details: ${data.error}
+                       </div>
+                   `;
+               }
+           } catch (error) {
+               console.error('Error fetching order details:', error);
+               content.innerHTML = `
+                   <div class="alert alert-danger">
+                       <i class="fas fa-exclamation-triangle me-2"></i>
+                       Network error. Please try again.
+                   </div>
+               `;
+           }
+       }
+       
+       // Display order details in modal
+       function displayOrderDetails(order) {
+           const content = document.getElementById('orderDetailsContent');
+           
+           content.innerHTML = `
+               <div class="row">
+                   <div class="col-md-6">
+                       <h6>Basic Information</h6>
+                       <table class="table table-sm order-details-table">
+                           <tr>
+                               <th>Order ID</th>
+                               <td>${order.id}</td>
+                           </tr>
+                           <tr>
+                               <th>Store</th>
+                               <td>${order.store_display}</td>
+                           </tr>
+                           <tr>
+                               <th>Date</th>
+                               <td>${order.formatted_date || 'N/A'}</td>
+                           </tr>
+                           <tr>
+                               <th>Client Name</th>
+                               <td>${order.client_name || 'N/A'}</td>
+                           </tr>
+                           <!-- Client Number row hidden -->
+                           <!--
+                           <tr>
+                               <th>Client Number</th>
+                               <td>${order.client_number || 'N/A'}</td>
+                           </tr>
+                           -->
+                           <tr>
+                               <th>Email</th>
+                               <td>${order.email || 'N/A'}</td>
+                           </tr>
+                       </table>
+                   </div>
+                   
+                   <div class="col-md-6">
+                       <h6>Order Details</h6>
+                       <table class="table table-sm order-details-table">
+                           <tr>
+                               <th>Invoice</th>
+                               <td>${order.order_invoice || 'N/A'}</td>
+                           </tr>
+                           <tr>
+                               <th>SGCode</th>
+                               <td>${order.sgcode_invoice_details || 'N/A'}</td>
+                           </tr>
+                           <tr>
+                               <th>Category</th>
+                               <td>${order.category || 'N/A'}</td>
+                           </tr>
+                           <tr>
+                               <th>SPOC Status</th>
+                               <td>
+                                   <span class="status-badge status-default">
+                                       ${order.spoc_status || 'Unknown'}
+                                   </span>
+                               </td>
+                           </tr>
+                           <tr>
+                               <th>Final Amount</th>
+                               <td>${order.final_amount ? '₹' + Number(order.final_amount).toLocaleString() : 'N/A'}</td>
+                           </tr>
+                           <tr>
+                               <th>Kalki Expert</th>
+                               <td>${order.kalki_expert || 'N/A'}</td>
+                           </tr>
+                       </table>
+                   </div>
+               </div>
+               
+               ${order.image_full ? `
+               <div class="row mt-3">
+                   <div class="col-12">
+                       <h6>Order Image</h6>
+                       <img src="${order.image_thumbnail || order.image_full}" 
+                            alt="Order Image" 
+                            class="img-fluid rounded"
+                            style="max-height: 300px; cursor: pointer;"
+                            onclick="showImageModal('${order.image_full}', '${order.client_name} - ${order.order_invoice}')"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                       <div class="alert alert-warning mt-2" style="display: none;">
+                           <i class="fas fa-exclamation-triangle me-2"></i>
+                           Unable to load image. <a href="${order.image_full}" target="_blank">Open in new tab</a>
+                       </div>
+                   </div>
+               </div>
+               ` : ''}
+           `;
+       }
+       
+       // Show loading overlay
+       function showLoading() {
+           document.getElementById('loadingOverlay').classList.add('show');
+       }
+       
+       // Hide loading overlay
+       function hideLoading() {
+           document.getElementById('loadingOverlay').classList.remove('show');
+       }
+       
+       // Initialize page
+       document.addEventListener('DOMContentLoaded', function() {
+           // Handle form submission with loading state
+           document.getElementById('searchForm').addEventListener('submit', function() {
+               showLoading();
+           });
+           
+           // Handle pagination clicks with loading state
+           document.querySelectorAll('.pagination .page-link').forEach(link => {
+               link.addEventListener('click', function() {
+                   showLoading();
+               });
+           });
+           
+           // Handle back button with loading state
+           document.querySelectorAll('.back-button').forEach(btn => {
+               btn.addEventListener('click', function() {
+                   showLoading();
+               });
+           });
+       });
+       
+       // Handle window visibility change
+       document.addEventListener('visibilitychange', function() {
+           if (document.visibilityState === 'visible') {
+               hideLoading();
+           }
+       });
+   </script>
+</body>
+</html>

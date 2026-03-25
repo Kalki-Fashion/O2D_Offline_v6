@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - KALKI O2D Stores</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 2rem 0;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 500px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .register-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .register-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .register-header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .register-body {
+            padding: 2rem;
+        }
+
+        .form-floating {
+            margin-bottom: 1rem;
+        }
+
+        .form-floating .form-control,
+        .form-floating .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .form-floating .form-control:focus,
+        .form-floating .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-register:disabled {
+            opacity: 0.6;
+            transform: none;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e9ecef;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .auth-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .auth-links a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            margin-bottom: 1rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff3d;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .password-requirements {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .requirement i {
+            width: 16px;
+            margin-right: 0.5rem;
+        }
+
+        .requirement.valid {
+            color: #28a745;
+        }
+
+        .requirement.invalid {
+            color: #dc3545;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 576px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .approval-notice {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .approval-notice h6 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+
+        .approval-notice p {
+            color: #856404;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .success-container {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .success-container h4 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .success-container p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .resend-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .resend-section small {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .resend-section a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .resend-section a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <h1><i class="fas fa-user-plus me-2"></i>Create Account</h1>
+            <p>Join KALKI O2D Stores Team</p>
+        </div>
+
+        <div class="register-body">
+            <!-- Registration Form -->
+            <div id="registrationForm">
+                <div class="approval-notice">
+                    <h6><i class="fas fa-info-circle me-2"></i>Admin Approval Required</h6>
+                    <p>After registration, your account will be reviewed by an administrator. You will be notified via email once your account is approved.</p>
+                </div>
+
+                <div id="alertContainer"></div>
+
+                <form id="registerForm">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="name" name="name"
+                               placeholder="Full Name" required>
+                        <label for="name"><i class="fas fa-user me-2"></i>Full Name</label>
+                    </div>
+
+                    <div class="form-floating">
+                        <input type="email" class="form-control" id="email" name="email"
+                               placeholder="name@example.com" required>
+                        <label for="email"><i class="fas fa-envelope me-2"></i>Email Address</label>
+                    </div>
+
+                    <div class="two-column">
+                        <div class="form-floating">
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="staff" selected>Staff</option>
+                                <option value="viewer">Viewer</option>
+                                <option value="manager">Manager</option>
+                            </select>
+                            <label for="role"><i class="fas fa-user-tag me-2"></i>Role</label>
+                        </div>
+
+                        <div class="form-floating">
+                            <select class="form-select" id="store" name="store" required>
+                                <option value="santacruz" selected>Santacruz</option>
+                                <option value="kalaghoda">Kala Ghoda</option>
+                                <option value="ahmedabad">Ahmedabad</option>
+                                <option value="surat">Surat</option>
+                                <option value="indore">Indore</option>
+                                <option value="delhi">Delhi</option>
+                                <option value="pitampura">Pitampura</option>
+                                <option value="hyderabad">Hyderabad</option>
+                                <option value="bangalore">Bangalore</option>
+                                <option value="ludhiana">Ludhiana</option>
+                                <option value="chennai">Chennai</option>
+                                <option value="chhatarpur">Chhatarpur</option>
+                            </select>
+                            <label for="store"><i class="fas fa-store me-2"></i>Store</label>
+                        </div>
+                    </div>
+
+                    <div class="form-floating">
+                        <input type="password" class="form-control" id="password" name="password"
+                               placeholder="Password" required>
+                        <label for="password"><i class="fas fa-lock me-2"></i>Password</label>
+                    </div>
+
+                    <div class="password-requirements" id="passwordRequirements">
+                        <div class="requirement" id="lengthReq">
+                            <i class="fas fa-times"></i>
+                            At least 6 characters
+                        </div>
+                        <div class="requirement" id="letterReq">
+                            <i class="fas fa-times"></i>
+                            At least one letter
+                        </div>
+                        <div class="requirement" id="numberReq">
+                            <i class="fas fa-times"></i>
+                            At least one number
+                        </div>
+                    </div>
+
+                    <div class="form-floating">
+                        <input type="password" class="form-control" id="confirmPassword" name="confirm_password"
+                               placeholder="Confirm Password" required>
+                        <label for="confirmPassword"><i class="fas fa-lock me-2"></i>Confirm Password</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-register" id="registerBtn">
+                        <span class="btn-text">Request Account</span>
+                        <span class="loading-spinner d-none"></span>
+                    </button>
+                </form>
+
+                <div class="divider">
+                    <span>Already have an account?</span>
+                </div>
+
+                <div class="auth-links">
+                    <a href="/auth/login">Sign in here</a>
+                </div>
+            </div>
+
+            <!-- Success Message (hidden by default) -->
+            <div id="successMessage" class="success-container" style="display: none;">
+                <div class="success-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <h4>Check Your Email!</h4>
+                <p>We sent a verification link to <strong id="registeredEmail"></strong>. Click it to confirm your email address — then an admin will review your account.</p>
+                <a href="/auth/login" class="btn btn-primary btn-register">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Login
+                </a>
+                <div class="resend-section">
+                    <small>Didn't receive it? <a id="resendLink" onclick="resendVerification()">Resend verification email</a></small>
+                    <div id="resendStatus" class="mt-2" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Password validation
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const lengthReq = document.getElementById('lengthReq');
+            const letterReq = document.getElementById('letterReq');
+            const numberReq = document.getElementById('numberReq');
+
+            // Check length
+            if (password.length >= 6) {
+                lengthReq.classList.add('valid');
+                lengthReq.classList.remove('invalid');
+                lengthReq.querySelector('i').className = 'fas fa-check';
+            } else {
+                lengthReq.classList.add('invalid');
+                lengthReq.classList.remove('valid');
+                lengthReq.querySelector('i').className = 'fas fa-times';
+            }
+
+            // Check letter
+            if (/[A-Za-z]/.test(password)) {
+                letterReq.classList.add('valid');
+                letterReq.classList.remove('invalid');
+                letterReq.querySelector('i').className = 'fas fa-check';
+            } else {
+                letterReq.classList.add('invalid');
+                letterReq.classList.remove('valid');
+                letterReq.querySelector('i').className = 'fas fa-times';
+            }
+
+            // Check number
+            if (/[0-9]/.test(password)) {
+                numberReq.classList.add('valid');
+                numberReq.classList.remove('invalid');
+                numberReq.querySelector('i').className = 'fas fa-check';
+            } else {
+                numberReq.classList.add('invalid');
+                numberReq.classList.remove('valid');
+                numberReq.querySelector('i').className = 'fas fa-times';
+            }
+        });
+
+        // Form submission
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const registerBtn = document.getElementById('registerBtn');
+            const btnText = registerBtn.querySelector('.btn-text');
+            const spinner = registerBtn.querySelector('.loading-spinner');
+            const alertContainer = document.getElementById('alertContainer');
+
+            // Show loading state
+            registerBtn.disabled = true;
+            btnText.textContent = 'Submitting...';
+            spinner.classList.remove('d-none');
+
+            // Clear previous alerts
+            alertContainer.innerHTML = '';
+
+            try {
+                const formData = new FormData(this);
+                const data = {
+                    name: formData.get('name'),
+                    email: formData.get('email'),
+                    role: formData.get('role'),
+                    store: formData.get('store'),
+                    password: formData.get('password'),
+                    confirm_password: formData.get('confirm_password')
+                };
+
+                const response = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Show success message with the registered email
+                    document.getElementById('registeredEmail').textContent = data.email;
+                    document.getElementById('registrationForm').style.display = 'none';
+                    document.getElementById('successMessage').style.display = 'block';
+                } else {
+                    showAlert('danger', result.error || 'Registration failed');
+                }
+
+            } catch (error) {
+                console.error('Registration error:', error);
+                showAlert('danger', 'Network error. Please try again.');
+            } finally {
+                // Reset button state
+                registerBtn.disabled = false;
+                btnText.textContent = 'Request Account';
+                spinner.classList.add('d-none');
+            }
+        });
+
+        async function resendVerification() {
+            const email = document.getElementById('registeredEmail').textContent;
+            const resendLink = document.getElementById('resendLink');
+            const resendStatus = document.getElementById('resendStatus');
+
+            resendLink.style.pointerEvents = 'none';
+            resendLink.textContent = 'Sending...';
+            resendStatus.style.display = 'none';
+
+            try {
+                const response = await fetch('/auth/resend-verification', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const result = await response.json();
+                resendStatus.style.display = 'block';
+                resendStatus.className = 'mt-2';
+                if (result.success) {
+                    resendStatus.innerHTML = '<small class="text-success"><i class="fas fa-check me-1"></i>' + result.message + '</small>';
+                    resendLink.textContent = 'Resent!';
+                } else {
+                    resendStatus.innerHTML = '<small class="text-danger">' + (result.error || 'Failed to resend.') + '</small>';
+                    resendLink.textContent = 'Resend verification email';
+                    resendLink.style.pointerEvents = '';
+                }
+            } catch (err) {
+                resendStatus.style.display = 'block';
+                resendStatus.innerHTML = '<small class="text-danger">Network error. Please try again.</small>';
+                resendLink.textContent = 'Resend verification email';
+                resendLink.style.pointerEvents = '';
+            }
+        }
+
+        function showAlert(type, message) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.appendChild(alert);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

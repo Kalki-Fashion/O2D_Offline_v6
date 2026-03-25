@@ -1,0 +1,52 @@
+{
+  "sheets": {
+    "filters": {
+      "stores": [],
+      "date_from": "2019-02-11",
+      "date_to": "2026-12-14",
+      "ship_date_from": null,
+      "ship_date_to": null,
+      "status": [],
+      "spoc_status": [
+        "Alteration",
+        "Dispatched to Store",
+        "Given to OC",
+        "Off The Rack",
+        "Online",
+        "Order Confirmed",
+        "Order Form Pending",
+        "Order Sent - Not Confirmed",
+        "Others",
+        "Out For Trial",
+        "Outsource",
+        "QC",
+        "QC Pending",
+        "Re-Work",
+        "Re-alteration",
+        "Ready for Trial",
+        "Sold - Not Received",
+        "Store",
+        "TNA (Transfer Pending)",
+        "Transfer",
+        "Trial"
+      ],
+      "source": [],
+      "sale_category": [],
+      "category": [],
+      "division": []
+    },
+    "timestamp": "2026-03-10T06:41:34.970845Z",
+    "version": 79,
+    "last_editor": {
+      "name": "Abdul Ahad Khan",
+      "email": "billing@kalkifashion.com",
+      "role": "admin"
+    }
+  },
+  "csv": {
+    "filters": null,
+    "timestamp": null,
+    "version": 0,
+    "last_editor": null
+  }
+}

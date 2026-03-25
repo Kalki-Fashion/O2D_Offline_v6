@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders Overview - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 10px;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        html, body {
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation Bar */
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+            flex-shrink: 0;
+        }
+
+        .navbar-custom .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .navbar-center {
+            display: flex;
+            justify-content: center;
+            flex: 2;
+        }
+        
+        .navbar-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex: 1;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            margin: 0;
+            text-decoration: none;
+        }
+        
+        .store-badge {
+            background: var(--primary-gradient);
+            color: white !important;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            border: none;
+            text-shadow: none;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            padding: 0.3rem 0.8rem !important;
+            margin: 0 0.4rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+        
+        .navbar-toggler { border: 1px solid rgba(255, 255, 255, 0.3); }
+        .navbar-toggler-icon { filter: brightness(0) invert(1); }
+        
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 0.5rem;
+        }
+        
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            min-height: 0;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* Table Header */
+        .table-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e9ecef40;
+            flex-shrink: 0;
+        }
+
+        .table-title { font-size: 1.5rem; font-weight: 600; }
+        
+        .search-bar .form-control {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        .search-bar .form-control::placeholder { color: rgba(255, 255, 255, 0.7); }
+
+        /* Filter Panel */
+        .filter-panel {
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 150px;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6c757d;
+            text-transform: uppercase;
+        }
+
+        /* Custom Multi-Select Dropdown */
+        .multiselect-dropdown {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .multiselect-button {
+            width: 100%;
+            padding: 0.4rem 0.75rem;
+            background: white;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .multiselect-button:hover {
+            border-color: #667eea;
+        }
+
+        .multiselect-button.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .multiselect-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            margin-top: 2px;
+        }
+
+        .multiselect-menu.show {
+            display: block;
+        }
+
+        .multiselect-search {
+            padding: 0.5rem;
+            border-bottom: 1px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1;
+        }
+
+        .multiselect-search input {
+            width: 100%;
+            padding: 0.4rem;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .multiselect-options {
+            padding: 0.25rem 0;
+        }
+
+        .multiselect-option {
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .multiselect-option:hover {
+            background: #f8f9fa;
+        }
+
+        .multiselect-option input[type="checkbox"] {
+            cursor: pointer;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: auto;
+        }
+
+        .apply-filters-btn, .clear-filters-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .apply-filters-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .apply-filters-btn:hover {
+            background: #5568d3;
+        }
+
+        .clear-filters-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .clear-filters-btn:hover {
+            background: #c82333;
+        }
+
+        /* Active Filters Display */
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #e7f3ff;
+            border-bottom: 1px solid #bee5eb;
+        }
+
+        .filter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.75rem;
+            background: #667eea;
+            color: white;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .filter-badge i {
+            cursor: pointer;
+        }
+
+        /* Table Styles */
+        .table-responsive-wrapper {
+            overflow: auto;
+            flex-grow: 1;
+        }
+
+        .table { margin-bottom: 0; }
+        
+        .table th, .table td {
+            white-space: nowrap;
+            padding: 0.6rem;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            position: sticky;
+            top: 0;
+            background: #f8f9fa;
+            z-index: 10;
+            font-weight: 600;
+        }
+
+        .photo-thumbnail {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+        
+        .photo-placeholder {
+            width: 60px;
+            height: 60px;
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            border-radius: 4px;
+        }
+        
+        .vendor-dispatch-checkbox {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .vendor-dispatch-checkbox:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        /* Pagination */
+        .pagination-footer {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            flex-shrink: 0;
+        }
+        .total-orders-info { font-size: 0.9rem; font-weight: 500; color: #6c757d; }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content { padding: 0.75rem; }
+            .table-header { flex-direction: column; gap: 1rem; align-items: stretch; }
+            .search-bar { width: 100% !important; }
+            .filter-panel { flex-direction: column; align-items: stretch; }
+            .filter-actions { margin-left: 0; width: 100%; }
+            .apply-filters-btn, .clear-filters-btn { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fixed Navigation -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <div class="navbar-left">
+            <a class="navbar-brand" href="/">KALKI</a>
+            <span class="store-badge">
+                <i class="fas fa-map-marker-alt fa-xs me-1"></i>
+                {{ user_store|upper }}
+            </span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-center">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-entry">
+                            <i class="fas fa-plus-circle me-1"></i>Order Entry
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-management">
+                            <i class="fas fa-tasks me-1"></i>Order Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/new-pivot">
+                            <i class="fas fa-chart-bar me-1"></i>Pivot
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pivot">
+                            <i class="fas fa-archive me-1"></i>Rack
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('crm_trial.crm_trial') }}">
+                            <i class="fas fa-phone me-1"></i>Trial
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/forecast"><i class="fas fa-chart-line me-1"></i>Forecast</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <ul class="navbar-nav">
+                <li><a class="dropdown-item" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                {% if session.role in ['admin', 'manager'] %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/console">
+                        <i class="fas fa-cogs me-1"></i>Console
+                    </a>
+                </li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i><span>{{ user_name }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    
+    <div class="container-fluid main-content">
+        <div class="table-container">
+            <!-- Table Header -->
+            <div class="table-header">
+                <h3 class="table-title">Orders Overview</h3>
+                <div class="search-bar w-50">
+                    <form id="searchForm" method="get" action="{{ url_for('overview.overview') }}">
+                        <input type="hidden" name="store" value="{{ selected_store }}">
+                        <input type="text" class="form-control form-control-sm" name="search" placeholder="Search across all orders..." value="{{ search_query }}">
+                    </form>
+                </div>
+                <div class="btn-group" role="group">
+                    {% if user_store == 'all' and available_stores|length > 1 %}
+                        {% for store in available_stores %}
+                        <a href="{{ url_for('overview.overview', store=store) }}" class="btn btn-sm {{ 'btn-light' if store == selected_store else 'btn-outline-light' }}">
+                            {{ store.title() }}
+                        </a>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Filter Panel with Date Range and Multi-Select Dropdowns -->
+            <div class="filter-panel">
+                <!-- Date Range Filter (FIRST - Added alongside other filters) -->
+                <div class="filter-group">
+                    <label class="filter-label">Date From</label>
+                    <input type="date" 
+                           id="dateFrom" 
+                           class="form-control form-control-sm" 
+                           value="{{ date_from }}"
+                           style="font-size: 0.875rem; padding: 0.4rem 0.75rem;">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Date To</label>
+                    <input type="date" 
+                           id="dateTo" 
+                           class="form-control form-control-sm" 
+                           value="{{ date_to }}"
+                           style="font-size: 0.875rem; padding: 0.4rem 0.75rem;">
+                </div>
+                
+                <!-- ALL EXISTING Multi-select Dropdown filters (PRESERVED) -->
+                {% for column, options in filter_options.items() %}
+                <div class="filter-group">
+                    <label class="filter-label">{{ column.replace('_', ' ').title() }}</label>
+                    <div class="multiselect-dropdown" data-column="{{ column }}">
+                        <button type="button" class="multiselect-button">
+                            <span class="selected-text">All</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="multiselect-menu">
+                            <div class="multiselect-search">
+                                <input type="text" placeholder="Search..." class="search-input">
+                            </div>
+                            <div class="multiselect-options">
+                                {% for option in options %}
+                                <label class="multiselect-option">
+                                    <input type="checkbox" value="{{ option }}" 
+                                           {% if column in active_filters and option in active_filters[column] %}checked{% endif %}>
+                                    <span>{{ option }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <!-- Filter Action Buttons -->
+                <div class="filter-actions">
+                    <button class="apply-filters-btn" onclick="applyFilters()">
+                        <i class="fas fa-filter me-1"></i>Apply Filters
+                    </button>
+                    <button class="clear-filters-btn" onclick="clearAllFilters()">
+                        <i class="fas fa-times me-1"></i>Clear All
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Active Filters Display (Shows Date + Multi-Select filters) -->
+            {% if active_filters or date_from or date_to %}
+            <div class="active-filters">
+                <strong style="margin-right: 0.5rem;">Active Filters:</strong>
+                
+                <!-- Date Range Badges -->
+                {% if date_from %}
+                <span class="filter-badge">
+                    Date From: {{ date_from }}
+                    <i class="fas fa-times" onclick="removeDateFilter('from')"></i>
+                </span>
+                {% endif %}
+                
+                {% if date_to %}
+                <span class="filter-badge">
+                    Date To: {{ date_to }}
+                    <i class="fas fa-times" onclick="removeDateFilter('to')"></i>
+                </span>
+                {% endif %}
+                
+                <!-- Multi-Select Filter Badges -->
+                {% for column, values in active_filters.items() %}
+                    {% for value in values %}
+                    <span class="filter-badge">
+                        {{ column.replace('_', ' ').title() }}: {{ value }}
+                        <i class="fas fa-times" onclick="removeFilterValue('{{ column }}', '{{ value }}')"></i>
+                    </span>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Data Table -->
+            <div class="table-responsive-wrapper">
+                <table class="table table-hover table-bordered table-sm">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">Photo</th>
+                            <th style="width: 80px;">ID</th>
+                            <th style="width: 120px;">Store</th>
+                            <th style="width: 120px;">Date</th>
+                            <th style="width: 140px;">Order Invoice</th>
+                            <th style="width: 140px;">Converted Order</th>
+                            <th style="width: 150px;">SG Code Invoice</th>
+                            <th style="width: 150px;">Kalki Design Number</th>
+                            <th style="width: 120px;">Category</th>
+                            <th style="width: 120px;">SPOC Status</th>
+                            <th style="width: 100px;">Rack</th>
+                            <th style="width: 150px;">Client Name</th>
+                            <th style="width: 130px;">Client Number</th>
+                            <th style="width: 130px;">Kalki Expert</th>
+                            <th style="width: 180px;">Division / Sale Category</th>
+                            <th style="width: 120px;">Product Value</th>
+                            <th style="width: 100px;">Discount</th>
+                            <th style="width: 120px;">Courier Charges</th>
+                            <th style="width: 120px;">Extra Charges</th>
+                            <th style="width: 130px;">Advanced Amount</th>
+                            <th style="width: 130px;">Pending Amount</th>
+                            
+                            {% if orders %}
+                                {% set excluded_cols = ['id', 'store', 'image_link', 'image_thumbnail', 'image_full', 'date', 'formatted_date', 'order_invoice', 'invoice_order_converted', 'sgcode_invoice_details', 'kalki_design_number', 'category', 'spoc_status', 'rack', 'client_name', 'client_number', 'kalki_expert', 'division', 'sale_category', 'product_value', 'disc_amt', 'courier_charges', 'extra_charges', 'advance_amt', 'pending_amt', 'vendor_dispatch', 'vendor_dispatch_date', 'created_at', 'updated_at'] %}
+                                {% for key in orders[0].keys() %}
+                                    {% if key not in excluded_cols %}
+                                        <th>{{ key.replace('_', ' ').title() }}</th>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                            
+                            <th style="width: 120px;">Vendor Dispatch</th>
+                            <th style="width: 150px;">Vendor Dispatch Date</th>
+                            <th style="width: 150px;">Created At</th>
+                            <th style="width: 150px;">Updated At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if orders %}
+                            {% for order in orders %}
+                            <tr>
+                                <td>
+                                    {% if order.image_thumbnail %}
+                                        <a href="{{ order.image_full }}" target="_blank">
+                                            <img src="{{ order.image_thumbnail }}" class="photo-thumbnail" alt="Order Photo">
+                                        </a>
+                                    {% else %}
+                                        <div class="photo-placeholder"><i class="fas fa-image"></i></div>
+                                    {% endif %}
+                                </td>
+                                
+                                <td>{{ order.id }}</td>
+                                <td>{{ order.store or selected_store.title() }}</td>
+                                <td>{{ order.formatted_date }}</td>
+                                <td>{{ order.order_invoice }}</td>
+                                <td>{{ order.invoice_order_converted }}</td>
+                                <td>{{ order.sgcode_invoice_details }}</td>
+                                <td>{{ order.kalki_design_number or '' }}</td>
+                                <td>{{ order.category }}</td>
+                                <td>{{ order.spoc_status }}</td>
+                                <td>{{ order.rack }}</td>
+                                <td>{{ order.client_name }}</td>
+                                <td>{{ order.client_number }}</td>
+                                <td>{{ order.kalki_expert }}</td>
+                                <td>
+                                    {{ order.division }}<br>
+                                    <small class="text-muted">{{ order.sale_category }}</small>
+                                </td>
+                                <td>{{ order.product_value }}</td>
+                                <td>{{ order.disc_amt }}</td>
+                                <td>{{ order.courier_charges }}</td>
+                                <td>{{ order.extra_charges }}</td>
+                                <td>{{ order.advance_amt }}</td>
+                                <td>{{ order.pending_amt }}</td>
+                                
+                                {% set excluded_cols = ['id', 'store', 'image_link', 'image_thumbnail', 'image_full', 'date', 'formatted_date', 'order_invoice', 'invoice_order_converted', 'sgcode_invoice_details', 'kalki_design_number', 'category', 'spoc_status', 'rack', 'client_name', 'client_number', 'kalki_expert', 'division', 'sale_category', 'product_value', 'disc_amt', 'courier_charges', 'extra_charges', 'advance_amt', 'pending_amt', 'vendor_dispatch', 'vendor_dispatch_date', 'created_at', 'updated_at'] %}
+                                {% for key, value in order.items() %}
+                                    {% if key not in excluded_cols %}
+                                        <td>{{ value }}</td>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                <td class="text-center">
+                                    <input type="checkbox" 
+                                           id="vendor-dispatch-{{ order.id }}"
+                                           class="vendor-dispatch-checkbox"
+                                           {% if order.vendor_dispatch_date %}checked{% endif %}
+                                           onchange="updateVendorDispatch({{ order.id }}, '{{ selected_store }}', this)">
+                                </td>
+                                
+                                <td>
+                                    <span id="vendor-date-{{ order.id }}" 
+                                          {% if not order.vendor_dispatch_date %}style="display:none"{% endif %}>
+                                        {{ order.vendor_dispatch_date }}
+                                    </span>
+                                </td>
+                                
+                                <td>{{ order.created_at }}</td>
+                                <td>{{ order.updated_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="100%" class="text-center py-5">No orders found matching your criteria.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Footer -->
+            <div class="pagination-footer">
+                <div class="total-orders-info">
+                    Showing {{ orders|length }} of <strong>{{ total_orders }}</strong> Total Orders
+                </div>
+                {% if total_pages > 1 %}
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item {% if not has_prev %}disabled{% endif %}">
+                            <a class="page-link" href="javascript:void(0)" onclick="goToPage(1)">First</a>
+                        </li>
+                        <li class="page-item {% if not has_prev %}disabled{% endif %}">
+                            <a class="page-link" href="javascript:void(0)" onclick="goToPage({{ prev_num }})">Prev</a>
+                        </li>
+                        {% for p in page_range %}
+                        <li class="page-item {% if p == current_page %}active{% endif %}">
+                            <a class="page-link" href="javascript:void(0)" onclick="goToPage({{ p }})">{{ p }}</a>
+                        </li>
+                        {% endfor %}
+                        <li class="page-item {% if not has_next %}disabled{% endif %}">
+                            <a class="page-link" href="javascript:void(0)" onclick="goToPage({{ next_num }})">Next</a>
+                        </li>
+                        <li class="page-item {% if not has_next %}disabled{% endif %}">
+                            <a class="page-link" href="javascript:void(0)" onclick="goToPage({{ total_pages }})">Last</a>
+                        </li>
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            initializeMultiselect();
+        });
+        
+        async function loadUserData() {
+            try {
+                const response = await fetch('/api/user-session');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('userName').textContent = data.user.name;
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+        
+        // Initialize multi-select dropdowns
+        function initializeMultiselect() {
+            const dropdowns = document.querySelectorAll('.multiselect-dropdown');
+            
+            dropdowns.forEach(dropdown => {
+                const button = dropdown.querySelector('.multiselect-button');
+                const menu = dropdown.querySelector('.multiselect-menu');
+                const searchInput = dropdown.querySelector('.search-input');
+                const options = dropdown.querySelectorAll('.multiselect-option');
+                const checkboxes = dropdown.querySelectorAll('input[type="checkbox"]');
+                
+                // Toggle dropdown
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    
+                    // Close other dropdowns
+                    document.querySelectorAll('.multiselect-menu.show').forEach(m => {
+                        if (m !== menu) m.classList.remove('show');
+                    });
+                    document.querySelectorAll('.multiselect-button.active').forEach(b => {
+                        if (b !== button) b.classList.remove('active');
+                    });
+                    
+                    menu.classList.toggle('show');
+                    button.classList.toggle('active');
+                    
+                    if (menu.classList.contains('show')) {
+                        searchInput.focus();
+                    }
+                });
+                
+                // Search functionality
+                searchInput.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.toLowerCase();
+                    
+                    options.forEach(option => {
+                        const text = option.textContent.toLowerCase();
+                        option.style.display = text.includes(searchTerm) ? 'flex' : 'none';
+                    });
+                });
+                
+                // Update selected count
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', () => {
+                        updateSelectedText(dropdown);
+                    });
+                });
+                
+                // Initial update
+                updateSelectedText(dropdown);
+            });
+            
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', () => {
+                document.querySelectorAll('.multiselect-menu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+                document.querySelectorAll('.multiselect-button.active').forEach(button => {
+                    button.classList.remove('active');
+                });
+            });
+        }
+        
+        function updateSelectedText(dropdown) {
+            const button = dropdown.querySelector('.multiselect-button');
+            const selectedText = button.querySelector('.selected-text');
+            const checkboxes = dropdown.querySelectorAll('input[type="checkbox"]:checked');
+            const count = checkboxes.length;
+            
+            if (count === 0) {
+                selectedText.textContent = 'All';
+            } else if (count === 1) {
+                selectedText.textContent = checkboxes[0].value;
+            } else {
+                selectedText.textContent = `${count} selected`;
+            }
+        }
+        
+        // Apply filters (includes BOTH date range AND multi-select filters)
+        function applyFilters() {
+            const url = new URL(window.location.href);
+            const params = new URLSearchParams();
+            
+            // Keep store and search
+            params.set('store', '{{ selected_store }}');
+            const searchQuery = '{{ search_query }}';
+            if (searchQuery) {
+                params.set('search', searchQuery);
+            }
+            
+            // Add date range filters (NEW)
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            
+            if (dateFrom) {
+                params.set('date_from', dateFrom);
+            }
+            if (dateTo) {
+                params.set('date_to', dateTo);
+            }
+            
+            // Add multi-select filter parameters (PRESERVED)
+            document.querySelectorAll('.multiselect-dropdown').forEach(dropdown => {
+                const column = dropdown.dataset.column;
+                const checkboxes = dropdown.querySelectorAll('input[type="checkbox"]:checked');
+                
+                checkboxes.forEach(checkbox => {
+                    params.append(`filter_${column}`, checkbox.value);
+                });
+            });
+            
+            // Reset to page 1
+            params.set('page', '1');
+            
+            window.location.href = `${url.pathname}?${params.toString()}`;
+        }
+        
+        // Clear all filters (clears BOTH date and multi-select)
+        function clearAllFilters() {
+            const url = new URL(window.location.href);
+            const params = new URLSearchParams();
+            
+            // Keep only store and search
+            params.set('store', '{{ selected_store }}');
+            const searchQuery = '{{ search_query }}';
+            if (searchQuery) {
+                params.set('search', searchQuery);
+            }
+            params.set('page', '1');
+            
+            window.location.href = `${url.pathname}?${params.toString()}`;
+        }
+        
+        // Remove date filter (NEW)
+        function removeDateFilter(type) {
+            const url = new URL(window.location.href);
+            const params = new URLSearchParams(url.search);
+            
+            if (type === 'from') {
+                params.delete('date_from');
+            } else if (type === 'to') {
+                params.delete('date_to');
+            }
+            
+            params.set('page', '1');
+            window.location.href = `${url.pathname}?${params.toString()}`;
+        }
+        
+        // Remove specific filter value (PRESERVED)
+        function removeFilterValue(column, value) {
+            const url = new URL(window.location.href);
+            const params = new URLSearchParams(url.search);
+            
+            // Get all values for this filter
+            const filterKey = `filter_${column}`;
+            const values = params.getAll(filterKey);
+            
+            // Remove all instances of this filter
+            params.delete(filterKey);
+            
+            // Re-add all except the one we're removing
+            values.forEach(v => {
+                if (v !== value) {
+                    params.append(filterKey, v);
+                }
+            });
+            
+            params.set('page', '1');
+            window.location.href = `${url.pathname}?${params.toString()}`;
+        }
+        
+        // Go to specific page (PRESERVED)
+        function goToPage(page) {
+            if (!page) return;
+            
+            const url = new URL(window.location.href);
+            const params = new URLSearchParams(url.search);
+            params.set('page', page);
+            
+            window.location.href = `${url.pathname}?${params.toString()}`;
+        }
+        
+        // Vendor Dispatch Handler (PRESERVED)
+        function updateVendorDispatch(orderId, store, checkbox) {
+            const isChecked = checkbox.checked;
+            checkbox.disabled = true;
+            
+            fetch('/overview/api/update-vendor-dispatch', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    order_id: orderId,
+                    store: store,
+                    is_checked: isChecked
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const dateElement = document.getElementById(`vendor-date-${orderId}`);
+                    if (dateElement) {
+                        if (data.vendor_dispatch_date) {
+                            dateElement.textContent = data.vendor_dispatch_date;
+                            dateElement.style.display = 'inline';
+                        } else {
+                            dateElement.textContent = '';
+                            dateElement.style.display = 'none';
+                        }
+                    }
+                } else {
+                    alert('Error: ' + data.error);
+                    checkbox.checked = !isChecked;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to update vendor dispatch');
+                checkbox.checked = !isChecked;
+            })
+            .finally(() => {
+                checkbox.disabled = false;
+            });
+        }
+
+        // Mask client numbers (PRESERVED)
+        // function maskClientNumbers() {
+        //     const table = document.querySelector('.table tbody');
+        //     if (!table) return;
+            
+        //     const rows = table.querySelectorAll('tr');
+            
+        //     rows.forEach(row => {
+        //         const cells = row.querySelectorAll('td');
+        //         if (cells.length > 12) {
+        //             const clientNumberCell = cells[12];
+        //             const clientNumber = clientNumberCell.textContent.trim();
+                    
+        //             if (clientNumber && clientNumber.length > 4) {
+        //                 const masked = clientNumber.substring(0, 4) + 'xxxxx';
+        //                 clientNumberCell.textContent = masked;
+        //                 clientNumberCell.setAttribute('data-original', clientNumber);
+        //             }
+        //         }
+        //     });
+        // }
+    </script>
+</body>
+</html>

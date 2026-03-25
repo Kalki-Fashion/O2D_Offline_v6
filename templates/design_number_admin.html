@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Number Batch Update - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 2rem;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-card {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .store-btn {
+            margin: 0.5rem;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .status-box {
+            border-left: 4px solid;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+
+        .status-box.processing {
+            border-color: var(--warning-color);
+            background: #fff8e1;
+        }
+
+        .status-box.success {
+            border-color: var(--success-color);
+            background: #e8f5e9;
+        }
+
+        .status-box.error {
+            border-color: var(--danger-color);
+            background: #ffebee;
+        }
+
+        .progress-container {
+            margin: 1rem 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .log-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 5px;
+            padding: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .log-entry {
+            margin: 0.25rem 0;
+        }
+
+        .log-success { color: #4caf50; }
+        .log-error { color: #f44336; }
+        .log-info { color: #2196f3; }
+        .log-warning { color: #ff9800; }
+
+        .btn-control {
+            min-width: 150px;
+            margin: 0.5rem;
+        }
+
+        .connection-status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .connection-status.connected {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .connection-status.disconnected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .alert-custom {
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header-card">
+            <h1 class="mb-0"><i class="fas fa-database me-2"></i>Design Number Batch Update Control Panel</h1>
+            <p class="mb-0 mt-2">Safely update Kalki Design Numbers from IMS Master for all old records</p>
+        </div>
+
+        <!-- Auto-Sync Status -->
+        <div class="control-card">
+            <h4><i class="fas fa-clock me-2"></i>Auto-Update Schedule</h4>
+            <div id="autoSyncStatus" class="mt-3">
+                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div> Loading...
+            </div>
+        </div>
+
+        <!-- Connection Status -->
+        <div class="control-card">
+            <h4><i class="fas fa-plug me-2"></i>IMS Database Connection</h4>
+            <div id="connectionStatus" class="mt-3">
+                <button class="btn btn-primary" onclick="checkConnection()">
+                    <i class="fas fa-sync-alt me-2"></i>Check Connection
+                </button>
+                <div id="connectionResult" class="mt-3"></div>
+            </div>
+        </div>
+
+        <!-- Store Selection -->
+        <div class="control-card">
+            <h4><i class="fas fa-store me-2"></i>Select Store to Update</h4>
+            <div class="alert alert-info alert-custom mt-3">
+                <i class="fas fa-info-circle me-2"></i>
+                This will update only orders that have SG Code but missing Design Number. No existing data will be overwritten.
+            </div>
+            <div class="mt-3">
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('santacruz')">Santacruz</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('delhi')">Delhi</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('pitampura')">Pitampura</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('ahmedabad')">Ahmedabad</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('surat')">Surat</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('hyderabad')">Hyderabad</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('bangalore')">Bangalore</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('indore')">Indore</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('kalaghoda')">Kalaghoda</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('chennai')">Chennai</button>
+                <button class="btn btn-lg btn-outline-primary store-btn" onclick="updateStore('chhatarpur')">Chhatarpur</button>
+            </div>
+            <div class="mt-4">
+                <button class="btn btn-lg btn-success" onclick="updateAllStores()">
+                    <i class="fas fa-sync me-2"></i>Update All Stores
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="control-card" id="statsContainer" style="display: none;">
+            <h4><i class="fas fa-chart-bar me-2"></i>Update Statistics</h4>
+            <div class="stats-grid" id="statsGrid">
+                <!-- Stats will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="control-card" id="progressContainer" style="display: none;">
+            <h4><i class="fas fa-tasks me-2"></i>Update Progress</h4>
+            <div id="progressContent"></div>
+        </div>
+
+        <!-- Live Log -->
+        <div class="control-card" id="logContainer" style="display: none;">
+            <h4><i class="fas fa-terminal me-2"></i>Live Update Log</h4>
+            <div class="log-box" id="logBox">
+                <div class="log-entry log-info">[INFO] Ready to start batch update...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let isUpdating = false;
+        let progressInterval = null;
+
+        // Check IMS Connection
+        async function checkConnection() {
+            const resultDiv = document.getElementById('connectionResult');
+            resultDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div> Checking connection...';
+
+            try {
+                const response = await fetch('/design/api/check-ims-connection');
+                const data = await response.json();
+
+                if (data.success && data.connected) {
+                    resultDiv.innerHTML = `
+                        <span class="connection-status connected">
+                            <i class="fas fa-check-circle me-2"></i>Connected
+                        </span>
+                        <div class="mt-2 text-muted">
+                            IMS Master Database: <strong>${data.total_records.toLocaleString()}</strong> records found
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <span class="connection-status disconnected">
+                            <i class="fas fa-times-circle me-2"></i>Disconnected
+                        </span>
+                        <div class="mt-2 text-danger">${data.error || 'Unable to connect to IMS database'}</div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <span class="connection-status disconnected">
+                        <i class="fas fa-times-circle me-2"></i>Error
+                    </span>
+                    <div class="mt-2 text-danger">${error.message}</div>
+                `;
+            }
+        }
+
+        // Add log entry
+        function addLog(message, type = 'info') {
+            const logBox = document.getElementById('logBox');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${timestamp}] ${message}`;
+            logBox.appendChild(entry);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // Update statistics display
+        function updateStats(data) {
+            const statsContainer = document.getElementById('statsContainer');
+            const statsGrid = document.getElementById('statsGrid');
+            
+            statsContainer.style.display = 'block';
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Processed</div>
+                    <div class="stat-number text-primary">${(data.total_processed || 0).toLocaleString()}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Updated</div>
+                    <div class="stat-number text-success">${(data.updated || 0).toLocaleString()}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Failed</div>
+                    <div class="stat-number text-danger">${(data.failed || 0).toLocaleString()}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Success Rate</div>
+                    <div class="stat-number text-info">
+                        ${data.total_processed > 0 ? Math.round((data.updated / data.total_processed) * 100) : 0}%
+                    </div>
+                </div>
+            `;
+        }
+
+        // Poll for progress
+        function startProgressPolling(store) {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+
+            progressInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/design/api/batch-progress/${store}`);
+                    const progress = await response.json();
+                    
+                    const progressDiv = document.getElementById('progressContent');
+                    
+                    if (progress.status === 'running') {
+                        progressDiv.innerHTML = `
+                            <div class="status-box processing">
+                                <strong>Processing ${store.toUpperCase()}...</strong>
+                                <div class="progress mt-3" style="height: 30px;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-warning" 
+                                         role="progressbar"
+                                         style="width: ${progress.percent}%"
+                                         aria-valuenow="${progress.percent}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+                                        ${progress.percent}%
+                                    </div>
+                                </div>
+                                <div class="mt-3 text-muted">
+                                    <strong>Processed:</strong> ${progress.current.toLocaleString()} / ${progress.total.toLocaleString()} | 
+                                    <strong class="text-success">Updated:</strong> ${progress.updated.toLocaleString()} | 
+                                    <strong class="text-danger">Failed:</strong> ${progress.failed.toLocaleString()}
+                                </div>
+                            </div>
+                        `;
+                    } else if (progress.status === 'completed') {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                    } else if (progress.status === 'error') {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        addLog(`Error: ${progress.error}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error fetching progress:', error);
+                }
+            }, 500); // Poll every 500ms for smooth updates
+        }
+
+        function stopProgressPolling() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+        }
+
+        // Update single store with progress tracking
+        async function updateStore(store) {
+            if (isUpdating) {
+                alert('Update already in progress. Please wait...');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to update all records for ${store.toUpperCase()}?`)) {
+                return;
+            }
+
+            isUpdating = true;
+            document.getElementById('logContainer').style.display = 'block';
+            document.getElementById('progressContainer').style.display = 'block';
+            
+            addLog(`Starting batch update for ${store.toUpperCase()}`, 'info');
+            
+            // Start progress polling
+            startProgressPolling(store);
+
+            try {
+                const response = await fetch('/design/api/batch-update-design-numbers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ store: store })
+                });
+
+                const data = await response.json();
+                
+                stopProgressPolling();
+
+                if (data.success) {
+                    addLog(`✓ ${store.toUpperCase()}: ${data.updated.toLocaleString()} updated, ${data.failed.toLocaleString()} failed`, 'success');
+                    updateStats(data);
+                    
+                    const progressDiv = document.getElementById('progressContent');
+                    progressDiv.innerHTML = `
+                        <div class="status-box success">
+                            <strong><i class="fas fa-check-circle me-2"></i>${store.toUpperCase()} Completed</strong>
+                            <div class="progress mt-3" style="height: 30px;">
+                                <div class="progress-bar bg-success" style="width: 100%">100%</div>
+                            </div>
+                            <div class="mt-3">
+                                <strong>Total Processed:</strong> ${data.total_processed.toLocaleString()} | 
+                                <strong class="text-success">Updated:</strong> ${data.updated.toLocaleString()} | 
+                                <strong class="text-danger">Failed:</strong> ${data.failed.toLocaleString()}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    addLog(`✗ ${store.toUpperCase()}: Error - ${data.error}`, 'error');
+                    const progressDiv = document.getElementById('progressContent');
+                    progressDiv.innerHTML = `
+                        <div class="status-box error">
+                            <strong><i class="fas fa-times-circle me-2"></i>${store.toUpperCase()} Failed</strong>
+                            <div class="mt-2 text-danger">${data.error}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                stopProgressPolling();
+                addLog(`✗ ${store.toUpperCase()}: ${error.message}`, 'error');
+                const progressDiv = document.getElementById('progressContent');
+                progressDiv.innerHTML = `
+                    <div class="status-box error">
+                        <strong><i class="fas fa-times-circle me-2"></i>${store.toUpperCase()} Failed</strong>
+                        <div class="mt-2 text-danger">${error.message}</div>
+                    </div>
+                `;
+            } finally {
+                isUpdating = false;
+            }
+        }
+
+        // Update all stores sequentially
+        async function updateAllStores() {
+            if (isUpdating) {
+                alert('Update already in progress. Please wait...');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to update ALL stores? This may take several minutes.')) {
+                return;
+            }
+
+            const stores = ['santacruz', 'delhi', 'pitampura', 'ahmedabad', 'surat', 'hyderabad', 'bangalore', 'indore', 'kalaghoda', 'chennai', 'chhatarpur'];
+            
+            isUpdating = true;
+            document.getElementById('logContainer').style.display = 'block';
+            document.getElementById('progressContainer').style.display = 'block';
+            
+            addLog('Starting batch update for ALL stores', 'info');
+            
+            let totalUpdated = 0;
+            let totalFailed = 0;
+            let totalProcessed = 0;
+
+            for (const store of stores) {
+                addLog(`Processing ${store.toUpperCase()}... (${stores.indexOf(store) + 1}/${stores.length})`, 'info');
+                
+                startProgressPolling(store);
+
+                try {
+                    const response = await fetch('/design/api/batch-update-design-numbers', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ store: store })
+                    });
+
+                    const data = await response.json();
+                    
+                    stopProgressPolling();
+
+                    if (data.success) {
+                        totalUpdated += data.updated;
+                        totalFailed += data.failed;
+                        totalProcessed += data.total_processed;
+                        addLog(`✓ ${store.toUpperCase()}: ${data.updated.toLocaleString()} updated, ${data.failed.toLocaleString()} failed`, 'success');
+                    } else {
+                        addLog(`✗ ${store.toUpperCase()}: ${data.error}`, 'error');
+                    }
+                } catch (error) {
+                    stopProgressPolling();
+                    addLog(`✗ ${store.toUpperCase()}: ${error.message}`, 'error');
+                }
+            }
+
+            // Final summary
+            updateStats({
+                total_processed: totalProcessed,
+                updated: totalUpdated,
+                failed: totalFailed
+            });
+
+            const progressDiv = document.getElementById('progressContent');
+            progressDiv.innerHTML = `
+                <div class="status-box success">
+                    <strong><i class="fas fa-check-circle me-2"></i>All Stores Completed</strong>
+                    <div class="progress mt-3" style="height: 30px;">
+                        <div class="progress-bar bg-success" style="width: 100%">100%</div>
+                    </div>
+                    <div class="mt-3">
+                        <strong>Total Updated:</strong> ${totalUpdated.toLocaleString()} | 
+                        <strong>Total Failed:</strong> ${totalFailed.toLocaleString()} | 
+                        <strong>Total Processed:</strong> ${totalProcessed.toLocaleString()}
+                    </div>
+                </div>
+            `;
+
+            addLog(`=== BATCH UPDATE COMPLETE === Updated: ${totalUpdated.toLocaleString()}, Failed: ${totalFailed.toLocaleString()}`, 'success');
+            isUpdating = false;
+        }
+
+        // Load auto-sync status
+        async function loadAutoSyncStatus() {
+            try {
+                const response = await fetch('/design/api/auto-sync-status');
+                const data = await response.json();
+                const div = document.getElementById('autoSyncStatus');
+                const badge = data.enabled
+                    ? '<span class="badge bg-success fs-6"><i class="fas fa-check-circle me-1"></i>Active</span>'
+                    : '<span class="badge bg-secondary fs-6"><i class="fas fa-pause-circle me-1"></i>Not registered</span>';
+                div.innerHTML = `
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        ${badge}
+                        <span class="text-muted"><i class="fas fa-calendar-alt me-1"></i><strong>Schedule:</strong> ${data.schedule}</span>
+                        <span class="text-muted"><i class="fas fa-history me-1"></i><strong>Last Run:</strong> ${data.last_run}</span>
+                    </div>
+                    <div class="mt-2 text-muted small">Design numbers are automatically updated every day at <strong>10:30 PM IST</strong> for all stores.</div>
+                `;
+            } catch (e) {
+                document.getElementById('autoSyncStatus').innerHTML = '<span class="text-danger">Could not load status</span>';
+            }
+        }
+
+        // Check connection on page load
+        window.addEventListener('load', () => { checkConnection(); loadAutoSyncStatus(); });
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', stopProgressPolling);
+    </script>
+</body>
+</html>

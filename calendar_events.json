@@ -1,0 +1,256 @@
+{
+    "2020": {
+      "festivals": [
+        {"date": "2020-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2020-02-21", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2020-03-10", "name": "Holi", "category": "festival"},
+        {"date": "2020-04-02", "name": "Ram Navami", "category": "festival"},
+        {"date": "2020-05-25", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2020-08-01", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2020-08-11", "name": "Janmashtami", "category": "festival"},
+        {"date": "2020-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2020-08-22", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2020-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2020-10-25", "name": "Dussehra", "category": "festival"},
+        {"date": "2020-11-14", "name": "Diwali", "category": "major_festival"},
+        {"date": "2020-11-15", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2020-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2020-02-01", "end": "2020-03-31", "name": "Spring Wedding Season", "category": "wedding_season"},
+        {"start": "2020-11-01", "end": "2020-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2020-10-01", "end": "2020-11-30", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2021": {
+      "festivals": [
+        {"date": "2021-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2021-03-11", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2021-03-29", "name": "Holi", "category": "festival"},
+        {"date": "2021-04-21", "name": "Ram Navami", "category": "festival"},
+        {"date": "2021-05-14", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2021-07-21", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2021-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2021-08-30", "name": "Janmashtami", "category": "festival"},
+        {"date": "2021-09-10", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2021-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2021-10-15", "name": "Dussehra", "category": "festival"},
+        {"date": "2021-11-04", "name": "Diwali", "category": "major_festival"},
+        {"date": "2021-11-05", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2021-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2021-02-01", "end": "2021-03-31", "name": "Spring Wedding Season", "category": "wedding_season"},
+        {"start": "2021-11-15", "end": "2021-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2021-10-01", "end": "2021-11-15", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2022": {
+      "festivals": [
+        {"date": "2022-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2022-03-01", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2022-03-18", "name": "Holi", "category": "festival"},
+        {"date": "2022-04-10", "name": "Ram Navami", "category": "festival"},
+        {"date": "2022-05-03", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2022-07-10", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2022-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2022-08-19", "name": "Janmashtami", "category": "festival"},
+        {"date": "2022-08-31", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2022-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2022-10-05", "name": "Dussehra", "category": "festival"},
+        {"date": "2022-10-24", "name": "Diwali", "category": "major_festival"},
+        {"date": "2022-10-25", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2022-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2022-02-01", "end": "2022-03-31", "name": "Spring Wedding Season", "category": "wedding_season"},
+        {"start": "2022-11-01", "end": "2022-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2022-09-15", "end": "2022-11-01", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2023": {
+      "festivals": [
+        {"date": "2023-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2023-02-18", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2023-03-08", "name": "Holi", "category": "festival"},
+        {"date": "2023-03-30", "name": "Ram Navami", "category": "festival"},
+        {"date": "2023-04-22", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2023-06-29", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2023-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2023-09-07", "name": "Janmashtami", "category": "festival"},
+        {"date": "2023-09-19", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2023-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2023-10-24", "name": "Dussehra", "category": "festival"},
+        {"date": "2023-11-12", "name": "Diwali", "category": "major_festival"},
+        {"date": "2023-11-13", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2023-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2023-02-01", "end": "2023-03-31", "name": "Spring Wedding Season", "category": "wedding_season"},
+        {"start": "2023-11-15", "end": "2023-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2023-09-15", "end": "2023-11-15", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2024": {
+      "festivals": [
+        {"date": "2024-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2024-03-08", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2024-03-25", "name": "Holi", "category": "festival"},
+        {"date": "2024-04-11", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2024-04-17", "name": "Ram Navami", "category": "festival"},
+        {"date": "2024-06-17", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2024-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2024-08-26", "name": "Janmashtami", "category": "festival"},
+        {"date": "2024-09-07", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2024-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2024-10-12", "name": "Dussehra", "category": "festival"},
+        {"date": "2024-10-31", "name": "Diwali", "category": "major_festival"},
+        {"date": "2024-11-01", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2024-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2024-02-01", "end": "2024-03-31", "name": "Spring Wedding Season", "category": "wedding_season"},
+        {"start": "2024-11-15", "end": "2024-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2024-09-01", "end": "2024-11-15", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2025": {
+      "festivals": [
+        {"date": "2025-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2025-02-26", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2025-03-14", "name": "Holi", "category": "festival"},
+        {"date": "2025-03-31", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2025-04-06", "name": "Ram Navami", "category": "festival"},
+        {"date": "2025-06-07", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2025-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2025-08-16", "name": "Janmashtami", "category": "festival"},
+        {"date": "2025-08-27", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2025-10-02", "name": "Gandhi Jayanti & Dussehra", "category": "festival"},
+        {"date": "2025-10-20", "name": "Diwali", "category": "major_festival"},
+        {"date": "2025-10-21", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2025-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2025-01-15", "end": "2025-02-15", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2025-02-20", "end": "2025-04-15", "name": "Spring Wedding Season", "category": "wedding_season"},
+        {"start": "2025-11-01", "end": "2025-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2025-09-01", "end": "2025-11-01", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2026": {
+      "festivals": [
+        {"date": "2026-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2026-02-16", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2026-03-03", "name": "Holi", "category": "festival"},
+        {"date": "2026-03-20", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2026-03-27", "name": "Ram Navami", "category": "festival"},
+        {"date": "2026-05-27", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2026-08-05", "name": "Janmashtami", "category": "festival"},
+        {"date": "2026-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2026-08-16", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2026-09-21", "name": "Dussehra", "category": "festival"},
+        {"date": "2026-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2026-11-08", "name": "Diwali", "category": "major_festival"},
+        {"date": "2026-11-09", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2026-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2026-01-15", "end": "2026-02-28", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2026-11-15", "end": "2026-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2026-09-01", "end": "2026-11-15", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2027": {
+      "festivals": [
+        {"date": "2027-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2027-03-06", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2027-03-22", "name": "Holi", "category": "festival"},
+        {"date": "2027-03-09", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2027-04-15", "name": "Ram Navami", "category": "festival"},
+        {"date": "2027-05-16", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2027-07-25", "name": "Janmashtami", "category": "festival"},
+        {"date": "2027-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2027-09-05", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2027-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2027-10-11", "name": "Dussehra", "category": "festival"},
+        {"date": "2027-10-29", "name": "Diwali", "category": "major_festival"},
+        {"date": "2027-10-30", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2027-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2027-01-15", "end": "2027-02-28", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2027-11-01", "end": "2027-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2027-09-01", "end": "2027-11-01", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2028": {
+      "festivals": [
+        {"date": "2028-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2028-02-23", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2028-02-27", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2028-03-11", "name": "Holi", "category": "festival"},
+        {"date": "2028-04-03", "name": "Ram Navami", "category": "festival"},
+        {"date": "2028-05-05", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2028-08-12", "name": "Janmashtami", "category": "festival"},
+        {"date": "2028-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2028-08-22", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2028-09-30", "name": "Dussehra", "category": "festival"},
+        {"date": "2028-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2028-10-17", "name": "Diwali", "category": "major_festival"},
+        {"date": "2028-10-18", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2028-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2028-01-15", "end": "2028-02-28", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2028-11-01", "end": "2028-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2028-09-01", "end": "2028-11-01", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2029": {
+      "festivals": [
+        {"date": "2029-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2029-02-13", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2029-02-16", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2029-03-01", "name": "Holi", "category": "festival"},
+        {"date": "2029-03-24", "name": "Ram Navami", "category": "festival"},
+        {"date": "2029-04-24", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2029-08-02", "name": "Janmashtami", "category": "festival"},
+        {"date": "2029-08-13", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2029-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2029-09-20", "name": "Dussehra", "category": "festival"},
+        {"date": "2029-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2029-10-07", "name": "Diwali", "category": "major_festival"},
+        {"date": "2029-10-08", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2029-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2029-01-15", "end": "2029-02-28", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2029-11-01", "end": "2029-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2029-09-01", "end": "2029-11-01", "name": "Festival Season", "category": "festival_season"}
+      ]
+    },
+    "2030": {
+      "festivals": [
+        {"date": "2030-01-26", "name": "Republic Day", "category": "national_holiday"},
+        {"date": "2030-02-05", "name": "Eid ul-Fitr", "category": "festival"},
+        {"date": "2030-03-04", "name": "Maha Shivratri", "category": "festival"},
+        {"date": "2030-03-21", "name": "Holi", "category": "festival"},
+        {"date": "2030-04-13", "name": "Ram Navami", "category": "festival"},
+        {"date": "2030-04-13", "name": "Eid ul-Adha", "category": "festival"},
+        {"date": "2030-08-15", "name": "Independence Day", "category": "national_holiday"},
+        {"date": "2030-08-22", "name": "Janmashtami", "category": "festival"},
+        {"date": "2030-09-02", "name": "Ganesh Chaturthi", "category": "festival"},
+        {"date": "2030-10-02", "name": "Gandhi Jayanti", "category": "national_holiday"},
+        {"date": "2030-10-09", "name": "Dussehra", "category": "festival"},
+        {"date": "2030-10-27", "name": "Diwali", "category": "major_festival"},
+        {"date": "2030-10-28", "name": "Govardhan Puja", "category": "major_festival"},
+        {"date": "2030-12-25", "name": "Christmas", "category": "festival"}
+      ],
+      "seasons": [
+        {"start": "2030-01-15", "end": "2030-02-28", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2030-11-01", "end": "2030-12-31", "name": "Winter Wedding Season", "category": "wedding_season"},
+        {"start": "2030-09-01", "end": "2030-11-01", "name": "Festival Season", "category": "festival_season"}
+      ]
+    }
+  }
+  

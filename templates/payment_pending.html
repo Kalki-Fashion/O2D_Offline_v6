@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Pending - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 10px;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --pending-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        html, body {
+            height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* --- Navigation Bar --- */
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+            flex-shrink: 0;
+        }
+        .navbar-custom .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+        .navbar-center {
+            display: flex;
+            justify-content: center;
+            flex: 2;
+        }
+        .navbar-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex: 1;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            margin: 0;
+            text-decoration: none;
+        }
+        .store-badge {
+            background: var(--primary-gradient);
+            color: white !important;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            border: none;
+            text-shadow: none;
+        }
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            padding: 0.3rem 0.8rem !important;
+            margin: 0 0.4rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+        .navbar-toggler {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .navbar-toggler-icon {
+            filter: brightness(0) invert(1);
+        }
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 0.5rem;
+        }
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        /* Main Content */
+        .container-fluid.main-content {
+            padding: 1rem;
+            min-height: calc(100vh - 56px);
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 1.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .summary-card.card-pending::before { background: var(--pending-gradient); }
+        .summary-card.card-orders::before { background: var(--primary-gradient); }
+        .summary-card.card-collected::before { background: linear-gradient(135deg, #28a745, #20c997); }
+        .summary-card.card-rate::before { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+
+        .summary-card .card-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-card.card-pending .card-icon { color: #f5576c; }
+        .summary-card.card-orders .card-icon { color: #667eea; }
+        .summary-card.card-collected .card-icon { color: #28a745; }
+        .summary-card.card-rate .card-icon { color: #fd7e14; }
+
+        .summary-card .card-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .summary-card .card-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Filter & Search Section */
+        .filter-section {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input-group {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .search-input {
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            padding: 0.6rem 3rem 0.6rem 1.25rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            outline: none;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .filter-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            background: white;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .filter-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            outline: none;
+        }
+
+        .filter-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #6c757d;
+            white-space: nowrap;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+        .btn-clear {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-clear:hover {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        /* Orders Table */
+        .orders-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .orders-header {
+            background: #f8f9fa;
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .orders-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .orders-count {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: calc(100vh - 380px);
+        }
+
+        .orders-table {
+            margin: 0;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .orders-table thead th {
+            background: #f8f9fa;
+            border: none;
+            font-weight: 600;
+            color: #333;
+            padding: 0.6rem 0.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .orders-table thead th:hover {
+            background: #e9ecef;
+        }
+
+        .orders-table thead th .sort-icon {
+            margin-left: 3px;
+            opacity: 0.4;
+            font-size: 0.65rem;
+        }
+
+        .orders-table thead th.sorted .sort-icon {
+            opacity: 1;
+            color: #667eea;
+        }
+
+        .orders-table tbody td {
+            padding: 0.5rem 0.5rem;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+            font-size: 0.8rem;
+        }
+
+        .orders-table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.04);
+        }
+
+        /* Image thumbnail */
+        .order-image {
+            width: 35px;
+            height: 35px;
+            object-fit: cover;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid #e9ecef;
+        }
+
+        .no-image-icon {
+            width: 35px;
+            height: 35px;
+            background: #f8f9fa;
+            border: 1px dashed #dee2e6;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #adb5bd;
+            font-size: 0.7rem;
+        }
+
+        /* Client info */
+        .client-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.8rem;
+        }
+
+        .client-phone {
+            color: #6c757d;
+            font-size: 0.75rem;
+        }
+
+        /* Amount styling */
+        .amount-pending {
+            color: #dc3545;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .amount-final {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .amount-advance {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        /* Payment status badges */
+        .payment-badge {
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .payment-badge.verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .payment-badge.not-verified {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        /* Store badge */
+        .store-badge-small {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.15rem 0.4rem;
+            border-radius: 8px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* SGCode badge */
+        .sgcode {
+            background: #e9ecef;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        /* Update button */
+        .update-btn {
+            padding: 0.2rem 0.5rem;
+            font-size: 0.7rem;
+            border-radius: 5px;
+        }
+
+        /* Pending amount bar - visual indicator */
+        .pending-bar {
+            height: 3px;
+            border-radius: 2px;
+            background: #e9ecef;
+            margin-top: 3px;
+            overflow: hidden;
+        }
+
+        .pending-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: var(--pending-gradient);
+            transition: width 0.8s ease;
+        }
+
+        /* Pagination */
+        .pagination-container {
+            padding: 0.75rem 1.5rem;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .pagination {
+            margin: 0;
+            justify-content: center;
+        }
+
+        .pagination .page-link {
+            color: #667eea;
+            border: 1px solid #dee2e6;
+            padding: 0.4rem 0.6rem;
+            margin: 0 2px;
+            border-radius: var(--border-radius);
+            font-size: 0.85rem;
+        }
+
+        .pagination .page-item.active .page-link {
+            background: var(--primary-gradient);
+            border-color: #667eea;
+        }
+
+        .pagination .page-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #667eea;
+        }
+
+        /* Store breakdown mini cards */
+        .store-breakdown {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        .store-mini-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .store-mini-card .store-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .store-mini-card .store-count {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.1rem 0.4rem;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .store-mini-card .store-amount {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .loading-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loading-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            min-width: 300px;
+            box-shadow: var(--shadow);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #dee2e6;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h5 {
+            color: #6c757d;
+        }
+
+        .empty-state p {
+            color: #adb5bd;
+        }
+
+        /* Animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .summary-card {
+            animation: fadeInUp 0.4s ease forwards;
+        }
+
+        .summary-card:nth-child(1) { animation-delay: 0.05s; }
+        .summary-card:nth-child(2) { animation-delay: 0.1s; }
+        .summary-card:nth-child(3) { animation-delay: 0.15s; }
+        .summary-card:nth-child(4) { animation-delay: 0.2s; }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-input-group {
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container-fluid.main-content {
+                padding: 0.75rem;
+            }
+            .summary-cards {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+            }
+            .summary-card {
+                padding: 0.75rem;
+            }
+            .summary-card .card-value {
+                font-size: 1.1rem;
+            }
+            .navbar-custom .container-fluid {
+                flex-direction: column;
+            }
+            .navbar-left, .navbar-center, .navbar-right {
+                flex: none;
+                width: 100%;
+                justify-content: center;
+                margin: 0.25rem 0;
+            }
+            .table-responsive {
+                max-height: calc(100vh - 450px);
+            }
+            .orders-table .hide-mobile {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .summary-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <div class="navbar-left">
+                <a class="navbar-brand" href="/dashboard">KALKI</a>
+                {% if user_store == 'all' %}
+                <span class="store-badge">
+                    <i class="fas fa-globe fa-xs me-1"></i>All Stores
+                </span>
+                {% else %}
+                <span class="store-badge">
+                    <i class="fas fa-map-marker-alt fa-xs me-1"></i>{{ user_store.title() }}
+                </span>
+                {% endif %}
+            </div>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-center">
+                    <ul class="navbar-nav">
+                        <li class="nav-item"><a class="nav-link" href="/order-entry"><i class="fas fa-plus-circle me-1"></i>Order Entry</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/overview/"><i class="fas fa-table me-1"></i>Overview</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/order-management"><i class="fas fa-tasks me-1"></i>Order Mgmt</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="/payment-pending"><i class="fas fa-clock me-1"></i>Payment Pending</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('crm_trial.crm_trial') }}"><i class="fas fa-phone me-1"></i>CRM Trial</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/pivot"><i class="fas fa-table me-1"></i>Pivot Table</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/forecast"><i class="fas fa-chart-line me-1"></i>Forecast</a></li>
+                    </ul>
+                </div>
+                <div class="navbar-right">
+                    <ul class="navbar-nav">
+                        <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                        {% if user_role in ['admin', 'manager'] %}
+                        <li class="nav-item"><a class="nav-link" href="/reports"><i class="fas fa-chart-bar me-1"></i>Reports</a></li>
+                        {% endif %}
+                        {% if user_role == 'admin' %}
+                        <li class="nav-item"><a class="nav-link" href="/console"><i class="fas fa-cogs me-1"></i>Console</a></li>
+                        {% endif %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1"></i><span id="userName">User</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                                <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid main-content">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card card-pending">
+                <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="card-value">&#8377;{{ "{:,.0f}".format(total_pending_amount) }}</div>
+                <div class="card-label">Total Pending Amount</div>
+            </div>
+            <div class="summary-card card-orders">
+                <div class="card-icon"><i class="fas fa-file-invoice"></i></div>
+                <div class="card-value">{{ total_pending_orders }}</div>
+                <div class="card-label">Pending Orders</div>
+            </div>
+            <div class="summary-card card-collected">
+                <div class="card-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="card-value">&#8377;{{ "{:,.0f}".format(total_advance_amount) }}</div>
+                <div class="card-label">Total Advance Collected</div>
+            </div>
+            <div class="summary-card card-rate">
+                <div class="card-icon"><i class="fas fa-percentage"></i></div>
+                <div class="card-value">{{ "%.1f"|format(collection_rate) }}%</div>
+                <div class="card-label">Collection Rate</div>
+            </div>
+        </div>
+
+        <!-- Store-wise breakdown (for multi-store) -->
+        {% if is_multi_store and store_wise_summary|length > 1 %}
+        <div class="store-breakdown mb-3">
+            {% for store_key, store_data in store_wise_summary.items() %}
+            {% if store_data.order_count > 0 %}
+            <div class="store-mini-card">
+                <span class="store-name">{{ store_data.display_name }}</span>
+                <span class="store-count">{{ store_data.order_count }}</span>
+                <span class="store-amount">&#8377;{{ "{:,.0f}".format(store_data.pending_amount) }}</span>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Filter & Search Section -->
+        <div class="filter-section">
+            <form method="GET" action="/payment-pending" id="filterForm">
+                <div class="filter-row">
+                    <div class="search-input-group">
+                        <input type="text" class="search-input" name="search"
+                               value="{{ search_query }}"
+                               placeholder="Search client name, phone, invoice, email, KE...">
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+
+                    {% if is_multi_store %}
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="filter-label">Store:</label>
+                        <select class="filter-select" name="store_filter" onchange="this.form.submit()">
+                            <option value="all" {% if store_filter == 'all' %}selected{% endif %}>All Stores</option>
+                            {% for store in accessible_stores %}
+                            <option value="{{ store }}" {% if store_filter == store %}selected{% endif %}>{{ store.title() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="filter-label">Sort:</label>
+                        <select class="filter-select" name="sort" onchange="this.form.submit()">
+                            <option value="pending_amt_desc" {% if sort_by == 'pending_amt_desc' %}selected{% endif %}>Pending: High to Low</option>
+                            <option value="pending_amt_asc" {% if sort_by == 'pending_amt_asc' %}selected{% endif %}>Pending: Low to High</option>
+                            <option value="final_amount_desc" {% if sort_by == 'final_amount_desc' %}selected{% endif %}>Amount: High to Low</option>
+                            <option value="date_desc" {% if sort_by == 'date_desc' %}selected{% endif %}>Date: Newest First</option>
+                            <option value="date_asc" {% if sort_by == 'date_asc' %}selected{% endif %}>Date: Oldest First</option>
+                            <option value="client_name_asc" {% if sort_by == 'client_name_asc' %}selected{% endif %}>Name: A to Z</option>
+                        </select>
+                    </div>
+
+                    <!-- Date Range Filter -->
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <label class="filter-label">Date:</label>
+                        <input type="date" class="filter-select" name="date_from"
+                               value="{{ date_from }}"
+                               placeholder="From"
+                               title="Order date from"
+                               style="min-width:130px;">
+                        <span class="filter-label" style="padding:0;">–</span>
+                        <input type="date" class="filter-select" name="date_to"
+                               value="{{ date_to }}"
+                               placeholder="To"
+                               title="Order date to"
+                               style="min-width:130px;">
+                        {% if date_from or date_to %}
+                        <button type="button" class="btn-clear" style="padding:0.3rem 0.5rem;"
+                                onclick="clearDates()" title="Clear date filter">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+
+                    {% if search_query or store_filter != 'all' or date_from or date_to %}
+                    <a href="/payment-pending" class="btn-clear">
+                        <i class="fas fa-times me-1"></i>Clear All
+                    </a>
+                    {% endif %}
+
+                    <button type="button" class="btn-export" onclick="exportCSV()">
+                        <i class="fas fa-download me-1"></i>Export CSV
+                    </button>
+                </div>
+
+                <!-- Preserve sort when using store filter -->
+                {% if sort_by and sort_by != 'pending_amt_desc' %}
+                <input type="hidden" name="sort" value="{{ sort_by }}">
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="orders-container">
+            <div class="orders-header">
+                <h6 class="orders-title">
+                    <i class="fas fa-clock me-2" style="color: #f5576c;"></i>Payment Pending Orders
+                </h6>
+                <div class="orders-count">
+                    <strong>{{ total_pending_orders }}</strong> orders |
+                    Avg Pending: <strong>&#8377;{{ "{:,.0f}".format(avg_pending) }}</strong>
+                    {% if search_query %}
+                    | Search: "{{ search_query }}"
+                    {% endif %}
+                    {% if date_from or date_to %}
+                    | Date: <strong>{{ date_from or '…' }}</strong> → <strong>{{ date_to or '…' }}</strong>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table orders-table">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            {% if is_multi_store %}
+                            <th>Store</th>
+                            {% endif %}
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th class="hide-mobile">Invoice</th>
+                            <th class="hide-mobile">SGCode</th>
+                            <th class="hide-mobile">Category</th>
+                            <th class="hide-mobile">KE</th>
+                            <th>Final Amt</th>
+                            <th>Advance</th>
+                            <th>Pending</th>
+                            <th class="hide-mobile">Verified</th>
+                            <th class="hide-mobile">SPOC</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <!-- Photo -->
+                            <td>
+                                {% if order.image_thumbnail %}
+                                <img src="{{ order.image_thumbnail }}" alt="" class="order-image"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="no-image-icon" style="display:none;"><i class="fas fa-image"></i></div>
+                                {% else %}
+                                <div class="no-image-icon"><i class="fas fa-image"></i></div>
+                                {% endif %}
+                            </td>
+
+                            <!-- Store (multi-store only) -->
+                            {% if is_multi_store %}
+                            <td><span class="store-badge-small">{{ order.store_display }}</span></td>
+                            {% endif %}
+
+                            <!-- Date -->
+                            <td>{{ order.formatted_date }}</td>
+
+                            <!-- Client Info -->
+                            <td>
+                                <div class="client-name">{{ order.client_name or 'N/A' }}</div>
+                                <div class="client-phone">{{ order.client_number or 'N/A' }}</div>
+                                {% if order.email %}
+                                <div class="client-phone" style="font-size: 0.7rem;">{{ order.email }}</div>
+                                {% endif %}
+                            </td>
+
+                            <!-- Invoice -->
+                            <td class="hide-mobile">
+                                <div><strong>{{ order.order_invoice or 'N/A' }}</strong></div>
+                                {% if order.invoice_order_converted %}
+                                <div style="font-size: 0.7rem; color: #6c757d;">{{ order.invoice_order_converted }}</div>
+                                {% endif %}
+                            </td>
+
+                            <!-- SGCode -->
+                            <td class="hide-mobile">
+                                {% if order.sgcode_invoice_details %}
+                                <span class="sgcode">{{ order.sgcode_invoice_details }}</span>
+                                {% else %}
+                                <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Category -->
+                            <td class="hide-mobile">{{ order.category or 'N/A' }}</td>
+
+                            <!-- Kalki Expert -->
+                            <td class="hide-mobile">{{ order.kalki_expert or 'N/A' }}</td>
+
+                            <!-- Final Amount -->
+                            <td class="amount-final">{{ order.final_amount_formatted }}</td>
+
+                            <!-- Advance Amount -->
+                            <td class="amount-advance">{{ order.advance_amt_formatted }}</td>
+
+                            <!-- Pending Amount -->
+                            <td>
+                                <div class="amount-pending">
+                                    {{ order.display_pending_amt_formatted }}
+                                    {% if order.data_inconsistent %}
+                                    <span title="Stored pending amount appears incorrect; showing computed value (Final − Advance)" style="color:#fd7e14;font-size:0.65rem;vertical-align:middle;">&#9888;</span>
+                                    {% endif %}
+                                </div>
+                                {% if order.final_amount and order.display_pending_amt %}
+                                {% set raw_pct = (order.display_pending_amt|float / order.final_amount|float * 100) if order.final_amount|float > 0 else 0 %}
+                                {% set pct = raw_pct if raw_pct <= 100 else 100 %}
+                                <div class="pending-bar">
+                                    <div class="pending-bar-fill" style="width: {{ "%.0f"|format(pct) }}%"></div>
+                                </div>
+                                {% endif %}
+                            </td>
+
+                            <!-- Payment Verified -->
+                            <td class="hide-mobile">
+                                <span class="payment-badge {{ order.payment_verified_class }}">
+                                    {{ order.payment_verified_display }}
+                                </span>
+                            </td>
+
+                            <!-- SPOC Status -->
+                            <td class="hide-mobile">
+                                <span class="status-badge">{{ order.spoc_status or 'N/A' }}</span>
+                            </td>
+
+                            <!-- Action -->
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-primary update-btn"
+                                            onclick="navigateToOrderUpdate('{{ order.id }}', '{{ order.store_source }}')"
+                                            title="Update Order">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info update-btn"
+                                            onclick="showOrderDetails('{{ order.id }}', '{{ order.store_source }}')"
+                                            title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="{{ 14 if is_multi_store else 13 }}" class="text-center py-5">
+                                <div class="empty-state">
+                                    <i class="fas fa-check-circle"></i>
+                                    <h5>No Pending Payments</h5>
+                                    <p>All payments are up to date{% if search_query %} for "{{ search_query }}"{% endif %}.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+            <div class="pagination-container">
+                <nav aria-label="Payment pending pagination">
+                    <ul class="pagination">
+                        {% macro page_qs(p) %}page={{ p }}{% if store_filter != 'all' %}&store_filter={{ store_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if sort_by != 'pending_amt_desc' %}&sort={{ sort_by }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% endmacro %}
+
+                        {% if has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="/payment-pending?{{ page_qs(prev_num) }}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for page_num in page_range %}
+                        <li class="page-item {{ 'active' if page_num == current_page else '' }}">
+                            <a class="page-link" href="/payment-pending?{{ page_qs(page_num) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% endfor %}
+
+                        {% if has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="/payment-pending?{{ page_qs(next_num) }}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal fade" id="orderDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: var(--primary-gradient); color: white;">
+                    <h5 class="modal-title"><i class="fas fa-file-invoice me-2"></i>Order Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="orderDetailsContent">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">Loading order details...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner-border text-primary mb-3" role="status"></div>
+            <h5>Loading...</h5>
+            <p class="mb-0">Please wait...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const IS_MULTI_STORE = {{ 'true' if is_multi_store else 'false' }};
+
+        // Load user name
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('/api/user-session');
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('userName').textContent = data.user.name;
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        });
+
+        // Navigate to order update
+        function navigateToOrderUpdate(orderId, storeSource) {
+            let updateUrl = `/order-update/${orderId}`;
+            if (IS_MULTI_STORE && storeSource) {
+                updateUrl += `?store=${storeSource}`;
+            }
+            window.open(updateUrl, '_blank');
+        }
+
+        // Show order details in modal
+        async function showOrderDetails(orderId, storeSource) {
+            const modal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+            const content = document.getElementById('orderDetailsContent');
+
+            content.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Loading order details...</p>
+                </div>`;
+            modal.show();
+
+            try {
+                const params = new URLSearchParams({ store: storeSource });
+                const response = await fetch(`/api/order-details/${orderId}?${params}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const order = data.order;
+
+                    // --- Compute reliable amounts client-side ---
+                    const finalAmt   = parseFloat(order.final_amount)  || 0;
+                    const advanceAmt = parseFloat(order.advance_amt)   || 0;
+                    const storedPending = parseFloat(order.pending_amt) || 0;
+                    const computedPending = Math.max(0, finalAmt - advanceAmt);
+
+                    // Detect if stored pending deviates significantly from computed
+                    const pendingRatio = computedPending > 0 ? storedPending / computedPending : Infinity;
+                    const pendingInconsistent = finalAmt > 0 && (
+                        pendingRatio > 1.2 || pendingRatio < 0.8 || storedPending > finalAmt
+                    );
+                    const displayPending = pendingInconsistent ? computedPending : storedPending;
+
+                    // Prefer extra_charges_amount (manual) over extra_charges (sheet-synced)
+                    // when the sheet value looks corrupted (> 10× product value or > 1 crore).
+                    const productVal = parseFloat(order.product_value) || 0;
+                    const ecSynced   = parseFloat(order.extra_charges) || 0;
+                    const ecManual   = parseFloat(order.extra_charges_amount) || 0;
+                    const ecCorrupted = productVal > 0 && ecSynced > Math.max(productVal * 10, 1e7);
+                    const displayEC  = ecCorrupted ? (ecManual || null) : (ecSynced || null);
+
+                    const fmt = n => n != null && n !== '' ? '₹' + Number(n).toLocaleString('en-IN') : 'N/A';
+
+                    const pendingWarning = pendingInconsistent
+                        ? `<span style="font-size:0.7rem;color:#fd7e14;margin-left:4px;" title="Stored value appears incorrect; showing computed (Final − Advance)">⚠️ computed</span>`
+                        : '';
+
+                    content.innerHTML = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="mb-3" style="color: #667eea; font-weight: 700;">Customer Information</h6>
+                                <table class="table table-sm">
+                                    <tr><th style="width:40%">Client Name</th><td><strong>${order.client_name || 'N/A'}</strong></td></tr>
+                                    <tr><th>Phone</th><td>${order.client_number || 'N/A'}</td></tr>
+                                    <tr><th>Email</th><td>${order.email || 'N/A'}</td></tr>
+                                    <tr><th>Store</th><td>${data.store_display || 'N/A'}</td></tr>
+                                    <tr><th>Order Date</th><td>${order.date || 'N/A'}</td></tr>
+                                    <tr><th>EDD</th><td>${order.edd || 'N/A'}</td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="mb-3" style="color: #667eea; font-weight: 700;">Order Information</h6>
+                                <table class="table table-sm">
+                                    <tr><th style="width:40%">Invoice</th><td>${order.order_invoice || 'N/A'}</td></tr>
+                                    <tr><th>SGCode</th><td>${order.sgcode_invoice_details || 'N/A'}</td></tr>
+                                    <tr><th>Category</th><td>${order.category || 'N/A'}</td></tr>
+                                    <tr><th>Sale Category</th><td>${order.sale_category || 'N/A'}</td></tr>
+                                    <tr><th>Kalki Expert</th><td>${order.kalki_expert || 'N/A'}</td></tr>
+                                    <tr><th>SPOC Status</th><td>${order.spoc_status || 'N/A'}</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="mb-3" style="color: #f5576c; font-weight: 700;">Payment Details</h6>
+                                <table class="table table-sm">
+                                    <tr><th style="width:40%">Product Value</th><td>${fmt(order.product_value)}</td></tr>
+                                    <tr><th>Discount</th><td>${fmt(order.disc_amt)}</td></tr>
+                                    <tr><th>Courier Charges</th><td>${fmt(order.courier_charges)}</td></tr>
+                                    <tr><th>Extra Charges</th><td>${fmt(displayEC)}</td></tr>
+                                    <tr style="background: #f8f9fa;"><th><strong>Final Amount</strong></th><td><strong style="color: #333; font-size: 1.05rem;">${fmt(order.final_amount)}</strong></td></tr>
+                                    <tr><th>Advance Paid</th><td><span style="color: #28a745; font-weight: 600;">${fmt(order.advance_amt)}</span></td></tr>
+                                    <tr style="background: #fff5f5;"><th><strong>Pending Amount</strong></th><td><strong style="color: #dc3545; font-size: 1.1rem;">${fmt(displayPending)}</strong>${pendingWarning}</td></tr>
+                                    <tr><th>Return Amount</th><td>${fmt(order.return_amt)}</td></tr>
+                                    <tr><th>Payment Verified</th><td><span class="payment-badge ${order.payment_verified && String(order.payment_verified).toLowerCase() === 'yes' ? 'verified' : 'not-verified'}">${order.payment_verified || 'Not Verified'}</span></td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="mb-3" style="color: #667eea; font-weight: 700;">Shipping & Status</h6>
+                                <table class="table table-sm">
+                                    <tr><th style="width:40%">Status</th><td>${order.status || 'N/A'}</td></tr>
+                                    <tr><th>Ship Date</th><td>${order.ship_date || 'N/A'}</td></tr>
+                                    <tr><th>Shipped By</th><td>${order.shipped_by || 'N/A'}</td></tr>
+                                    <tr><th>Tracking No</th><td>${order.tracking_no || 'N/A'}</td></tr>
+                                    <tr><th>Rack</th><td>${order.rack || 'N/A'}</td></tr>
+                                    <tr><th>Stylist</th><td>${order.stylist || 'N/A'}</td></tr>
+                                </table>
+                                ${order.remarks ? `
+                                <h6 class="mb-2 mt-3" style="color: #6c757d; font-weight: 700;">Remarks</h6>
+                                <div class="alert alert-light" style="font-size: 0.85rem;">${order.remarks}</div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Error loading order details: ${data.error}
+                        </div>`;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                content.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Network error. Please try again.
+                    </div>`;
+            }
+        }
+
+        // Export CSV
+        function exportCSV() {
+            const params = new URLSearchParams(window.location.search);
+            const exportUrl = `/api/payment-pending/export-csv?${params.toString()}`;
+
+            // Show loading
+            document.getElementById('loadingOverlay').classList.add('show');
+
+            // Trigger download
+            const link = document.createElement('a');
+            link.href = exportUrl;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // Hide loading after a delay
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').classList.remove('show');
+            }, 2000);
+        }
+
+        // Clear only date fields and re-submit
+        function clearDates() {
+            const form = document.getElementById('filterForm');
+            form.querySelector('[name="date_from"]').value = '';
+            form.querySelector('[name="date_to"]').value = '';
+            form.submit();
+        }
+
+        // Handle Enter key in search
+        document.querySelector('.search-input')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('filterForm').submit();
+            }
+        });
+
+        // Animate pending bars on load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.querySelectorAll('.pending-bar-fill').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => { bar.style.width = width; }, 100);
+                });
+            }, 300);
+        });
+
+        // Escape to close loading
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.getElementById('loadingOverlay').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

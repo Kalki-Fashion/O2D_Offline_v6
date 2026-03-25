@@ -1,0 +1,46 @@
+{
+  "sheets": {
+    "filters": {
+      "stores": [],
+      "date_from": "2026-02-01",
+      "date_to": "2026-12-14",
+      "ship_date_from": null,
+      "ship_date_to": null,
+      "status": [],
+      "spoc_status": [],
+      "source": [],
+      "sale_category": [],
+      "category": [],
+      "division": []
+    },
+    "timestamp": "2026-02-19T04:45:02.138255Z",
+    "version": 15,
+    "last_editor": {
+      "name": "Abdul Ahad Khan",
+      "email": "billing@kalkifashion.com",
+      "role": "admin"
+    }
+  },
+  "csv": {
+    "filters": {
+      "stores": [],
+      "date_from": "0226-02-11",
+      "date_to": "2026-12-14",
+      "ship_date_from": null,
+      "ship_date_to": null,
+      "status": [],
+      "spoc_status": [],
+      "source": [],
+      "sale_category": [],
+      "category": [],
+      "division": []
+    },
+    "timestamp": "2026-03-07T16:03:35.842754Z",
+    "version": 12,
+    "last_editor": {
+      "name": "Ayush Mishra",
+      "email": "aayushm@kalkifashion.in",
+      "role": "admin"
+    }
+  }
+}

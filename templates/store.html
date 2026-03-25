@@ -1,0 +1,487 @@
+{% extends "base.html" %}
+
+{% block title %}{{ store.title() }} Store - Kalki O2D{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>{{ store.title() }} Store</h1>
+        <p class="lead">Database: {{ config.table }}</p>
+        <p><strong>Sheet ID:</strong> <code>{{ config.sheet_id }}</code></p>
+        <a href="/" class="btn btn-secondary mb-3">← Back to All Stores</a>
+    </div>
+</div>
+
+<!-- Auto-Sync Status -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5>🤖 Auto-Sync Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div id="auto-sync-status">
+                            {% if auto_sync_enabled %}
+                                <span class="badge bg-success fs-6">✅ AUTO-SYNC ENABLED</span>
+                                <p class="mt-2 mb-0">Automatically syncs rows when "Sync Status" = "Yes" (every 30 seconds)</p>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6">⏸️ AUTO-SYNC DISABLED</span>
+                                <p class="mt-2 mb-0">Manual sync only</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary" onclick="toggleAutoSync()">
+                                <span id="toggle-text">
+                                    {% if auto_sync_enabled %}🛑 Disable Auto-Sync{% else %}🤖 Enable Auto-Sync{% endif %}
+                                </span>
+                            </button>
+                            <button class="btn btn-outline-success" onclick="syncPending('{{ store }}')">
+                                ⚡ Sync Pending Rows Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Instructions for Sync Status Column -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5>📋 How Auto-Sync Works</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>1. Add "Sync Status" Column</h6>
+                        <ul class="list-unstyled">
+                            <li>✅ Add a column titled "Sync Status" in your Main tab</li>
+                            <li>📝 This column should NOT match any database column</li>
+                            <li>🔄 It's used only for triggering auto-sync</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>2. Trigger Sync</h6>
+                        <ul class="list-unstyled">
+                            <li>✏️ Set "Sync Status" = "Yes" for rows to sync</li>
+                            <li>🤖 Auto-sync will detect and sync these rows</li>
+                            <li>✅ Status changes to "Synced" after successful sync</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3">
+                    <strong>💡 Pro Tip:</strong> You can use data validation in Google Sheets to create a dropdown with "Yes" and "No" options for the Sync Status column.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Main Tab: Data Entry -->
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5>Main Tab</h5>
+                <small>Primary Data Entry with Auto-Sync</small>
+            </div>
+            <div class="card-body">
+                <p><strong>Sheet → Database sync</strong></p>
+                <p>Automatic sync based on "Sync Status" column.</p>
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-warning" onclick="syncPending('{{ store }}')">
+                        ⚡ Sync Pending Rows
+                    </button>
+                </div>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        Only syncs rows where Sync Status = "Yes"
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Tab -->
+    <div class="col-md-3">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5>Processing Tab</h5>
+                <small>Enhanced with Formula Support</small>
+            </div>
+            <div class="card-body">
+                <p><strong>Enhanced two-way sync</strong></p>
+                <p>Fixed column order with formula preservation.</p>
+                
+                <div class="d-grid gap-2 mb-2">
+                    <button class="btn btn-info" onclick="syncDbToTab('{{ store }}', 'processing')">
+                        📤 Database → Processing
+                    </button>
+                    <button class="btn btn-warning" onclick="syncTabToDb('{{ store }}', 'processing')">
+                        📥 Processing → Database
+                    </button>
+                </div>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <strong>Enhanced Features:</strong><br>
+                        • Fixed column order<br>
+                        • Preserves header & formulas<br>
+                        • Formula columns auto-calculated<br>
+                        • Data starts from row 3
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- More Client Tab -->
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5>More Client Tab</h5>
+                <small>Traditional Sync</small>
+            </div>
+            <div class="card-body">
+                <p><strong>Two-way sync</strong></p>
+                <p>View and edit orders requiring more client interaction.</p>
+                
+                <div class="d-grid gap-2 mb-2">
+                    <button class="btn btn-info" onclick="syncDbToTab('{{ store }}', 'more_client')">
+                        📤 Database → More Client
+                    </button>
+                    <button class="btn btn-primary" onclick="syncTabToDb('{{ store }}', 'more_client')">
+                        📥 More Client → Database
+                    </button>
+                </div>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        Shows orders with status: "more client"
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shipped Tab -->
+    <div class="col-md-3">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5>Shipped Tab</h5>
+                <small>Enhanced with Formula Support</small>
+            </div>
+            <div class="card-body">
+                <p><strong>Enhanced two-way sync</strong></p>
+                <p>Fixed column order with formula preservation.</p>
+                
+                <div class="d-grid gap-2 mb-2">
+                    <button class="btn btn-info" onclick="syncDbToTab('{{ store }}', 'shipped')">
+                        📤 Database → Shipped
+                    </button>
+                    <button class="btn btn-success" onclick="syncTabToDb('{{ store }}', 'shipped')">
+                        📥 Shipped → Database
+                    </button>
+                </div>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <strong>Enhanced Features:</strong><br>
+                        • Fixed column order<br>
+                        • Preserves header & formulas<br>
+                        • Formula columns auto-calculated<br>
+                        • Shows shipped/delivered orders
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Tabs Special Requirements -->
+<div class="mt-4">
+    <div class="card border-danger">
+        <div class="card-header bg-danger text-white">
+            <h5>⚠️ Enhanced Processing & Shipped Tabs - Special Features</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Fixed Column Order & Structure</h6>
+                    <ul class="list-unstyled">
+                        <li>✅ Columns arranged in database schema order</li>
+                        <li>🔒 Header row (Row 1) is preserved during sync</li>
+                        <li>📊 Formula row (Row 2) is never overwritten</li>
+                        <li>📈 Data starts from Row 3 onwards</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6>Formula Columns (Auto-Calculated)</h6>
+                    <ul class="list-unstyled">
+                        <li>📅 <strong>client_date</strong> - Calculated by formula</li>
+                        <li>📊 <strong>spoc_status</strong> - Calculated by formula</li>
+                        <li>⏰ <strong>difference_date</strong> - Calculated by formula</li>
+                        <li>🏴 <strong>flags</strong> - Calculated by formula</li>
+                        <li>🚚 <strong>delivery</strong> - Calculated by formula</li>
+                        <li>📦 <strong>ship_difference</strong> - Calculated by formula</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="alert alert-warning mt-3">
+                <strong>⚠️ Important:</strong> 
+                <ul class="mb-0">
+                    <li><strong>DB → Sheet:</strong> Formula columns are NOT overwritten (they remain as formulas)</li>
+                    <li><strong>Sheet → DB:</strong> Formula results ARE synced to database when changed</li>
+                    <li><strong>Structure:</strong> Header and formula rows are always preserved</li>
+                    <li><strong>Null Values:</strong> Empty cells in formulas are handled properly</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links to Google Sheets -->
+<div class="mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h5>🔗 Quick Links to Google Sheets</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <a href="https://docs.google.com/spreadsheets/d/{{ config.sheet_id }}/edit#gid=0" 
+                       target="_blank" class="btn btn-outline-primary w-100 mb-2">
+                        📊 Open Main Tab
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="https://docs.google.com/spreadsheets/d/{{ config.sheet_id }}/edit#gid=1" 
+                       target="_blank" class="btn btn-outline-warning w-100 mb-2">
+                        📊 Open Processing Tab
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="https://docs.google.com/spreadsheets/d/{{ config.sheet_id }}/edit#gid=2" 
+                       target="_blank" class="btn btn-outline-info w-100 mb-2">
+                        📊 Open More Client Tab
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="https://docs.google.com/spreadsheets/d/{{ config.sheet_id }}/edit#gid=3" 
+                       target="_blank" class="btn btn-outline-success w-100 mb-2">
+                        📊 Open Shipped Tab
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sync Information -->
+<div class="mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h5>ℹ️ Sync Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <h6>Main Tab</h6>
+                    <ul class="list-unstyled">
+                        <li>✅ Sheet → Database (One-way)</li>
+                        <li>📝 Primary data entry point</li>
+                        <li>🤖 Auto-sync with "Sync Status"</li>
+                        <li>🔍 Essential field validation</li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>Processing Tab (Enhanced)</h6>
+                    <ul class="list-unstyled">
+                        <li>🔄 Enhanced two-way sync</li>
+                        <li>📊 Fixed column order</li>
+                        <li>🧮 Formula preservation</li>
+                        <li>⚡ Smart data handling</li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>More Client Tab</h6>
+                    <ul class="list-unstyled">
+                        <li>🔄 Traditional two-way sync</li>
+                        <li>📊 Dynamic column mapping</li>
+                        <li>🚀 Updates sync back to DB</li>
+                        <li>⚡ Standard functionality</li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>Shipped Tab (Enhanced)</h6>
+                    <ul class="list-unstyled">
+                        <li>🔄 Enhanced two-way sync</li>
+                        <li>📦 Delivery tracking</li>
+                        <li>🧮 Formula preservation</li>
+                        <li>🎯 Order completion focus</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Display -->
+<div class="mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h5>📊 Last Sync Status</h5>
+        </div>
+        <div class="card-body">
+            <div id="sync-status" class="alert alert-info">
+                Ready to sync data. Add "Sync Status" column and set to "Yes" for auto-sync, or use manual sync buttons.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-sync functions
+function toggleAutoSync() {
+    showLoading('Toggling auto-sync...');
+    
+    fetch('/auto-sync/toggle', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateAutoSyncStatus(data.auto_sync_enabled);
+            showSuccess(`Auto-sync ${data.auto_sync_enabled ? 'enabled' : 'disabled'}`);
+        } else {
+            showError(data.error || 'Failed to toggle auto-sync');
+        }
+    })
+    .catch(error => {
+        showError('Network error: ' + error.message);
+    });
+}
+
+function updateAutoSyncStatus(enabled) {
+    const statusDiv = document.getElementById('auto-sync-status');
+    const toggleText = document.getElementById('toggle-text');
+    
+    if (enabled) {
+        statusDiv.innerHTML = `
+            <span class="badge bg-success fs-6">✅ AUTO-SYNC ENABLED</span>
+            <p class="mt-2 mb-0">Automatically syncs rows when "Sync Status" = "Yes" (every 30 seconds)</p>
+        `;
+        toggleText.textContent = '🛑 Disable Auto-Sync';
+    } else {
+        statusDiv.innerHTML = `
+            <span class="badge bg-secondary fs-6">⏸️ AUTO-SYNC DISABLED</span>
+            <p class="mt-2 mb-0">Manual sync only</p>
+        `;
+        toggleText.textContent = '🤖 Enable Auto-Sync';
+    }
+}
+
+function syncPending(store) {
+    showLoading('Syncing pending rows...');
+    
+    fetch(`/sync/pending/${store}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let message = `Synced ${data.synced_count} pending rows`;
+                if (data.errors && data.errors.length > 0) {
+                    message += `<br><small>Errors: ${data.errors.join(', ')}</small>`;
+                }
+                showSuccess(message);
+            } else {
+                showError(data.error || 'Sync failed');
+            }
+        })
+        .catch(error => {
+            showError('Network error: ' + error.message);
+        });
+}
+
+function syncDbToTab(store, tab) {
+    showLoading(`Syncing Database to ${tab} tab...`);
+    
+    fetch(`/sync/db-to-tab/${store}/${tab}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess(data.message);
+            } else {
+                showError(data.error || 'Sync failed');
+            }
+        })
+        .catch(error => {
+            showError('Network error: ' + error.message);
+        });
+}
+
+function syncTabToDb(store, tab) {
+    showLoading(`Syncing ${tab} tab to Database...`);
+    
+    fetch(`/sync/tab-to-db/${store}/${tab}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let message = data.message;
+                if (data.errors && data.errors.length > 0) {
+                    message += `<br><small>Errors: ${data.errors.join(', ')}</small>`;
+                }
+                showSuccess(message);
+            } else {
+                showError(data.error || 'Sync failed');
+            }
+        })
+        .catch(error => {
+            showError('Network error: ' + error.message);
+        });
+}
+
+function showLoading(message) {
+    const statusDiv = document.getElementById('sync-status');
+    statusDiv.className = 'alert alert-info';
+    statusDiv.innerHTML = `<i class="spinner-border spinner-border-sm me-2"></i>${message}`;
+}
+
+function showSuccess(message) {
+    const statusDiv = document.getElementById('sync-status');
+    statusDiv.className = 'alert alert-success';
+    statusDiv.innerHTML = `<i class="bi bi-check-circle me-2"></i>${message}`;
+}
+
+function showError(message) {
+    const statusDiv = document.getElementById('sync-status');
+    statusDiv.className = 'alert alert-danger';
+    statusDiv.innerHTML = `<i class="bi bi-exclamation-triangle me-2"></i>${message}`;
+}
+
+// Check auto-sync status on page load
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/auto-sync/status')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateAutoSyncStatus(data.auto_sync_enabled);
+            }
+        })
+        .catch(error => {
+            console.log('Could not fetch auto-sync status:', error);
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASP Dashboard — KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --grad-main : linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --grad-nav  : linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --shadow    : 0 4px 16px rgba(0,0,0,0.09);
+            --shadow-sm : 0 2px 8px rgba(0,0,0,0.07);
+            --radius    : 14px;
+            --radius-sm : 8px;
+            --primary   : #667eea;
+        }
+        html, body { height:100%; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:#f0f2f5; margin:0; padding:0; color:#1a1a2e; }
+
+        /* ── NAVBAR ── */
+        .navbar-custom { background:var(--grad-nav); box-shadow:var(--shadow); padding:0.25rem 1rem; }
+        .navbar-custom .container-fluid { display:flex; justify-content:space-between; align-items:center; }
+        .navbar-left   { display:flex; align-items:center; gap:0.75rem; flex:1; }
+        .navbar-center { display:flex; justify-content:center; flex:2; }
+        .navbar-right  { display:flex; justify-content:flex-end; align-items:center; flex:1; }
+        .navbar-brand  { font-weight:700; font-size:1.5rem; color:#1c1c1c !important; text-shadow:0 0 5px rgba(255,255,255,0.7); margin:0; text-decoration:none; }
+        .store-badge   { background:var(--grad-main); color:white !important; padding:0.25rem 0.65rem; border-radius:12px; font-size:0.75rem; font-weight:600; white-space:nowrap; }
+        .nav-link      { color:rgba(255,255,255,0.85) !important; font-weight:500; padding:0.3rem 0.8rem !important; margin:0 0.2rem; border-radius:10px; transition:all 0.2s; white-space:nowrap; }
+        .nav-link:hover, .nav-link.active { background:rgba(255,255,255,0.2); color:white !important; }
+        .dropdown-menu { border:none; border-radius:10px; box-shadow:var(--shadow); }
+        .dropdown-item:hover { background:#f8f9fa; color:#667eea; }
+
+        /* ── LAYOUT ── */
+        .main-content { padding:1.25rem; }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            background:var(--grad-main); border-radius:var(--radius); padding:1.4rem 1.75rem;
+            color:white; margin-bottom:1.25rem; box-shadow:var(--shadow);
+            display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;
+        }
+        .page-header h4 { margin:0; font-weight:700; font-size:1.25rem; }
+        .page-header .subtitle { opacity:0.85; font-size:0.82rem; margin-top:2px; }
+        .header-badges { display:flex; gap:0.5rem; flex-wrap:wrap; }
+        .header-badge { background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); padding:0.2rem 0.65rem; border-radius:20px; font-size:0.72rem; font-weight:600; }
+        .auto-refresh-badge { background:rgba(40,167,69,0.3); border-color:rgba(40,167,69,0.5); }
+
+        /* ── FILTER BAR ── */
+        .filter-bar {
+            background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm);
+            padding:0.85rem 1.25rem; margin-bottom:1.25rem;
+            display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;
+        }
+        .filter-group { display:flex; flex-direction:column; gap:2px; }
+        .filter-group label { font-size:0.68rem; font-weight:700; color:#6c757d; letter-spacing:0.03em; text-transform:uppercase; margin:0; }
+        .filter-bar select, .filter-bar input[type="date"] {
+            border:1.5px solid #e9ecef; border-radius:var(--radius-sm); padding:0.35rem 0.6rem;
+            font-size:0.82rem; background:white; outline:none; transition:border-color 0.2s;
+        }
+        .filter-bar select:focus, .filter-bar input[type="date"]:focus { border-color:#667eea; box-shadow:0 0 0 3px rgba(102,126,234,0.12); }
+        .btn-apply  { background:var(--grad-main); color:white; border:none; border-radius:var(--radius-sm); padding:0.4rem 1.1rem; font-size:0.82rem; font-weight:600; cursor:pointer; transition:all 0.2s; }
+        .btn-apply:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(102,126,234,0.4); }
+        .btn-clear-f { background:#f0f2f5; color:#555; border:none; border-radius:var(--radius-sm); padding:0.4rem 0.9rem; font-size:0.82rem; font-weight:600; cursor:pointer; transition:background 0.2s; }
+        .btn-clear-f:hover { background:#e2e6ea; }
+        .quick-select { border:1.5px solid #e9ecef; border-radius:var(--radius-sm); padding:0.35rem 0.6rem; font-size:0.78rem; font-weight:600; cursor:pointer; outline:none; }
+        .quick-select:focus { border-color:#667eea; }
+
+        /* ── KPI GRID ── */
+        .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:0.85rem; margin-bottom:1.25rem; }
+        .kpi-card {
+            background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm);
+            padding:1rem 1.1rem; display:flex; align-items:center; gap:0.85rem;
+            border-left:4px solid transparent; transition:transform 0.2s, box-shadow 0.2s;
+            cursor:pointer; user-select:none;
+        }
+        .kpi-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.13); }
+        .kpi-card:active { transform:translateY(0); }
+
+        /* ── KPI DRILLDOWN PANEL ── */
+        .kpi-panel-overlay {
+            position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1050;
+            display:none; align-items:flex-start; justify-content:flex-end;
+        }
+        .kpi-panel-overlay.open { display:flex; }
+        .kpi-panel {
+            background:white; width:min(92vw, 1100px); height:100vh; overflow:hidden;
+            display:flex; flex-direction:column; box-shadow:-6px 0 40px rgba(0,0,0,0.18);
+            animation:slideInRight 0.22s ease;
+        }
+        @keyframes slideInRight { from{transform:translateX(100%)} to{transform:translateX(0)} }
+        .kpi-panel-header {
+            padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between;
+            border-bottom:2px solid #f0f2f5; flex-shrink:0;
+        }
+        .kpi-panel-title { font-size:1.05rem; font-weight:700; color:#1a1a2e; display:flex; align-items:center; gap:0.6rem; }
+        .kpi-panel-count { font-size:0.78rem; background:#f0f2f5; color:#6c757d; padding:0.2rem 0.65rem; border-radius:20px; font-weight:600; }
+        .kpi-panel-close { background:none; border:none; font-size:1.4rem; cursor:pointer; color:#6c757d; line-height:1; padding:0.2rem 0.5rem; border-radius:8px; }
+        .kpi-panel-close:hover { background:#f0f2f5; color:#1a1a2e; }
+        .kpi-panel-body { flex:1; overflow-y:auto; padding:0; }
+        .kpi-panel-loading { display:flex; align-items:center; justify-content:center; height:200px; color:#6c757d; gap:0.5rem; font-size:0.95rem; }
+
+        /* Drilldown table */
+        .dd-table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+        .dd-table thead th {
+            position:sticky; top:0; background:#1a1a2e; color:white;
+            padding:0.5rem 0.65rem; text-align:left; font-weight:600;
+            font-size:0.72rem; letter-spacing:0.03em; white-space:nowrap; z-index:2;
+        }
+        .dd-table tbody tr { border-bottom:1px solid #f0f2f5; }
+        .dd-table tbody tr:hover { background:#f8f9ff; }
+        .dd-table tbody td { padding:0.45rem 0.65rem; vertical-align:middle; white-space:nowrap; }
+        .dd-pill { display:inline-block; padding:0.18rem 0.55rem; border-radius:20px; font-size:0.7rem; font-weight:600; }
+        .dd-pill.interested    { background:#d4edda; color:#155724; }
+        .dd-pill.not-interested{ background:#f8d7da; color:#721c24; }
+        .dd-pill.callback      { background:#fff3cd; color:#856404; }
+        .dd-pill.not-connected { background:#f8d7da; color:#721c24; }
+        .dd-pill.connected     { background:#d1ecf1; color:#0c5460; }
+        .dd-pill.voicemail     { background:#e8d5ff; color:#5b21b6; }
+        .dd-pill.yes           { background:#d4edda; color:#155724; }
+        .dd-pill.empty         { background:#f0f2f5; color:#6c757d; }
+        .kpi-card:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+        .kpi-card.blue   { border-color:#667eea; }
+        .kpi-card.teal   { border-color:#11998e; }
+        .kpi-card.green  { border-color:#28a745; }
+        .kpi-card.orange { border-color:#fd7e14; }
+        .kpi-card.purple { border-color:#8e2de2; }
+        .kpi-card.red    { border-color:#dc3545; }
+        .kpi-card.pink   { border-color:#e83e8c; }
+        .kpi-card.indigo { border-color:#6610f2; }
+        .kpi-card.amber  { border-color:#ff8c00; }
+        .kpi-icon { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.05rem; color:white; flex-shrink:0; }
+        .kpi-icon.blue   { background:linear-gradient(135deg,#667eea,#764ba2); }
+        .kpi-icon.teal   { background:linear-gradient(135deg,#11998e,#38ef7d); }
+        .kpi-icon.green  { background:linear-gradient(135deg,#28a745,#20c997); }
+        .kpi-icon.orange { background:linear-gradient(135deg,#f7971e,#ffd200); }
+        .kpi-icon.purple { background:linear-gradient(135deg,#8e2de2,#4a00e0); }
+        .kpi-icon.red    { background:linear-gradient(135deg,#e74c3c,#c0392b); }
+        .kpi-icon.pink   { background:linear-gradient(135deg,#e83e8c,#fd7e14); }
+        .kpi-icon.indigo { background:linear-gradient(135deg,#6610f2,#0d6efd); }
+        .kpi-icon.amber  { background:linear-gradient(135deg,#ff8c00,#ffd200); }
+        .kpi-val  { font-size:1.5rem; font-weight:800; color:#1a1a2e; line-height:1; }
+        .kpi-lbl  { font-size:0.68rem; color:#6c757d; font-weight:600; margin-top:3px; text-transform:uppercase; letter-spacing:0.02em; }
+        .kpi-sub  { font-size:0.7rem; font-weight:700; margin-top:1px; }
+        .kpi-sub.good  { color:#11998e; }
+        .kpi-sub.mid   { color:#fd7e14; }
+        .kpi-sub.bad   { color:#dc3545; }
+
+        /* ── SECTION HEADER ── */
+        .section-title { font-size:0.95rem; font-weight:700; color:#1a1a2e; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.5rem; }
+        .section-title i { color:#667eea; font-size:0.9rem; }
+
+        /* ── CHART GRID ── */
+        .charts-grid  { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
+        .charts-grid3 { display:grid; grid-template-columns:2fr 1fr; gap:1rem; margin-bottom:1rem; }
+        .chart-card   { background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:1.1rem 1.25rem; }
+        .chart-card.wide { grid-column:1/-1; }
+        .chart-title  { font-size:0.8rem; font-weight:700; color:#444; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.5rem; }
+        .chart-title i { color:#667eea; }
+        .chart-wrap   { position:relative; height:230px; }
+        .chart-wrap.tall { height:270px; }
+
+        /* ── TABLE CARD ── */
+        .table-card { background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow:hidden; margin-bottom:1.25rem; }
+        .table-card-header {
+            padding:0.8rem 1.25rem; background:linear-gradient(135deg,#1a1a2e,#16213e);
+            color:white; display:flex; align-items:center; justify-content:space-between; gap:0.75rem;
+        }
+        .table-card-header h6 { margin:0; font-size:0.88rem; font-weight:700; display:flex; align-items:center; gap:0.5rem; }
+        .table-card-header .meta { font-size:0.72rem; opacity:0.75; }
+        .btn-csv { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); color:white; border-radius:6px; padding:0.2rem 0.65rem; font-size:0.72rem; font-weight:600; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+        .btn-csv:hover { background:rgba(255,255,255,0.22); }
+
+        /* ── TABS ── */
+        .tab-bar { display:flex; gap:0; border-bottom:2px solid #f0f0f0; padding:0 1.25rem; background:white; }
+        .tab-btn { padding:0.55rem 1rem; font-size:0.78rem; font-weight:600; color:#6c757d; border:none; background:none; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; transition:all 0.2s; white-space:nowrap; }
+        .tab-btn:hover { color:#667eea; }
+        .tab-btn.active { color:#667eea; border-bottom-color:#667eea; }
+        .tab-pane { display:none; }
+        .tab-pane.active { display:block; }
+
+        /* ── DATA TABLE SHARED ── */
+        .lb-table { border-collapse:collapse; width:100%; font-size:0.79rem; }
+        .lb-table thead th {
+            background:#f8f9fa; padding:0.55rem 0.75rem; text-align:left;
+            font-weight:700; color:#495057; border-bottom:2px solid #dee2e6;
+            white-space:nowrap; cursor:pointer; user-select:none; position:sticky; top:0; z-index:1;
+        }
+        .lb-table thead th:hover { background:#eef0f2; }
+        .lb-table thead th.sorted-asc::after  { content:' ▲'; color:#667eea; font-size:0.65rem; }
+        .lb-table thead th.sorted-desc::after { content:' ▼'; color:#667eea; font-size:0.65rem; }
+        .lb-table tbody td { padding:0.48rem 0.75rem; border-bottom:1px solid #f2f2f2; vertical-align:middle; }
+        .lb-table tbody tr:hover td { background:#f8f0ff; }
+        .lb-table tbody tr.total-row td { background:#f0f0ff; font-weight:800; border-top:2px solid #667eea; }
+        .lb-table tbody tr.total-row:hover td { background:#ebebff; }
+
+        /* ── PIVOT TABLE ── */
+        .pivot-table { border-collapse:collapse; width:100%; font-size:0.78rem; }
+        .pivot-table thead tr th {
+            background:linear-gradient(135deg,#1a1a2e,#16213e); color:white;
+            padding:0.5rem 0.75rem; font-weight:700; border:1px solid rgba(255,255,255,0.1);
+            text-align:center; white-space:nowrap; position:sticky; top:0; z-index:1;
+        }
+        .pivot-table thead tr th:first-child { text-align:left; }
+        .pivot-table tbody td { padding:0.42rem 0.75rem; border-bottom:1px solid #f2f2f2; vertical-align:middle; }
+        .pivot-table tbody tr:hover td:not(.no-hover) { background:#f8f0ff; }
+        .pivot-table tbody tr.sc-total-row td { background:#eef0ff; font-weight:800; color:#333; border-top:2px solid #667eea; }
+        .pivot-table tbody tr.sc-total-row:hover td { background:#e8eaff; }
+        .pivot-table tbody tr.grand-total-row td { background:linear-gradient(135deg,#1a1a2e,#16213e); color:white; font-weight:800; border-top:3px solid #667eea; }
+        .pivot-table tbody tr.grand-total-row:hover td { background:linear-gradient(135deg,#1a1a2e,#16213e) !important; }
+        .num-cell  { text-align:right; font-variant-numeric:tabular-nums; }
+        .amt-cell  { text-align:right; font-weight:700; color:#155724; font-variant-numeric:tabular-nums; }
+        .amt-cell-wh { text-align:right; font-weight:700; color:white; font-variant-numeric:tabular-nums; }
+
+        /* ── BADGES / PILLS ── */
+        .rank-badge { width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:800; color:white; flex-shrink:0; }
+        .rank-1 { background:linear-gradient(135deg,#ffd700,#ff8c00); }
+        .rank-2 { background:linear-gradient(135deg,#c0c0c0,#808080); }
+        .rank-3 { background:linear-gradient(135deg,#cd7f32,#8b4513); }
+        .rank-n { background:#dee2e6; color:#495057; }
+        .pill { display:inline-block; padding:0.12rem 0.5rem; border-radius:20px; font-size:0.7rem; font-weight:700; }
+        .pill-teal   { background:#d1f0ec; color:#0e6655; }
+        .pill-green  { background:#d4edda; color:#155724; }
+        .pill-orange { background:#fff3cd; color:#856404; }
+        .pill-red    { background:#f8d7da; color:#721c24; }
+        .pill-grey   { background:#e9ecef; color:#495057; }
+        .pill-blue   { background:#cce5ff; color:#004085; }
+        .pill-purple { background:#e9d5ff; color:#5b21b6; }
+
+        /* ── MINI PROGRESS ── */
+        .progress-mini { height:4px; border-radius:3px; background:#f0f0f0; overflow:hidden; margin-top:3px; min-width:50px; }
+        .progress-mini-bar { height:100%; border-radius:3px; transition:width 0.6s ease; }
+        .bar-blue   { background:linear-gradient(90deg,#667eea,#764ba2); }
+        .bar-green  { background:linear-gradient(90deg,#11998e,#38ef7d); }
+        .bar-orange { background:linear-gradient(90deg,#f7971e,#ffd200); }
+        .bar-purple { background:linear-gradient(90deg,#8e2de2,#4a00e0); }
+
+        /* ── LOADING ── */
+        .loading-overlay { position:fixed; inset:0; background:rgba(255,255,255,0.75); display:flex; align-items:center; justify-content:center; z-index:9999; backdrop-filter:blur(3px); }
+        .loading-overlay.hidden { display:none; }
+        .spinner-lg { width:3rem; height:3rem; }
+
+        /* ── TOAST ── */
+        .toast-container { position:fixed; bottom:1.5rem; right:1.5rem; z-index:9999; }
+        .a-toast { background:#333; color:white; padding:0.65rem 1.1rem; border-radius:8px; margin-top:0.4rem; font-size:0.83rem; box-shadow:var(--shadow); animation:slideIn 0.3s ease; }
+        .a-toast.success { background:#155724; }
+        .a-toast.error   { background:#721c24; }
+        @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+        /* ── EMPTY STATE ── */
+        .empty-state { text-align:center; padding:2.5rem 1rem; color:#aaa; }
+        .empty-state i { font-size:2rem; margin-bottom:0.6rem; display:block; opacity:0.4; }
+
+        /* ── SCROLLABLE TABLE WRAPPER ── */
+        .table-scroll { overflow-x:auto; max-height:500px; overflow-y:auto; }
+        .table-scroll-lg { overflow-x:auto; max-height:580px; overflow-y:auto; }
+
+        /* ── DIVIDER ── */
+        .section-divider { height:1px; background:linear-gradient(to right,#667eea22,#764ba222,transparent); margin:0.25rem 0 1.25rem; }
+
+        @media(max-width:768px) {
+            .charts-grid, .charts-grid3 { grid-template-columns:1fr; }
+            .kpi-grid { grid-template-columns:repeat(2,1fr); }
+            .chart-card.wide { grid-column:1; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <div class="navbar-left">
+            <a class="navbar-brand" href="/">KALKI</a>
+            <span class="store-badge"><i class="fas fa-map-marker-alt fa-xs me-1"></i>{{ user_store|upper }}</span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                style="border:1px solid rgba(255,255,255,0.3);">
+            <span class="navbar-toggler-icon" style="filter:brightness(0) invert(1);"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-center">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="/asp-app"><i class="fas fa-funnel-dollar me-1"></i>FMS Leads</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/asp-app/sc-leads"><i class="fas fa-user-tie me-1"></i>SC Tracker</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/asp-app/analytics"><i class="fas fa-chart-line me-1"></i>SC Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/asp-app/call-tracker"><i class="fas fa-phone-volume me-1"></i>ASP Dashboard</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <ul class="navbar-nav">
+                <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                {% if session.role in ['admin','manager'] %}
+                <li class="nav-item"><a class="nav-link" href="/console"><i class="fas fa-cogs me-1"></i>Console</a></li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i>{{ user_name }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="text-center">
+        <div class="spinner-border text-primary spinner-lg" role="status"></div>
+        <div class="mt-2 text-muted" style="font-size:0.8rem;">Loading data…</div>
+    </div>
+</div>
+
+<div class="container-fluid main-content">
+
+    <!-- ── PAGE HEADER ── -->
+    <div class="page-header">
+        <div>
+            <h4><i class="fas fa-phone-volume me-2"></i>Live ASP Dashboard</h4>
+            <div class="subtitle" id="dateRangeLabel">Real-time call analytics — store-wise, SC-wise, with full funnel insights</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <div class="header-badges">
+                <span class="header-badge auto-refresh-badge" id="arBadge"><i class="fas fa-sync-alt me-1"></i>Auto-refresh ON</span>
+                <span class="header-badge" id="lastUpdated" style="display:none;"></span>
+            </div>
+            <button class="btn btn-light btn-sm" onclick="loadData()" style="font-weight:600;border-radius:8px;">
+                <i class="fas fa-sync-alt me-1"></i>Refresh Now
+            </button>
+        </div>
+    </div>
+
+    <!-- ── FILTER BAR ── -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>From Date</label>
+            <input type="date" id="fDateFrom">
+        </div>
+        <div class="filter-group">
+            <label>To Date</label>
+            <input type="date" id="fDateTo">
+        </div>
+        <div class="filter-group">
+            <label>Store</label>
+            <select id="fStore" style="min-width:130px;">
+                <option value="">All Stores</option>
+                {% for s in stores_list %}
+                <option value="{{ s }}">{{ s.replace('_',' ').title() }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>SC / CRM Agent</label>
+            <select id="fSc" style="min-width:160px;">
+                <option value="">All SCs</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Outcome</label>
+            <select id="fOutcome" style="min-width:155px;">
+                <option value="">All Outcomes</option>
+            </select>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:flex-end;">
+            <button class="btn-apply" onclick="loadData()"><i class="fas fa-filter me-1"></i>Apply</button>
+            <button class="btn-clear-f" onclick="clearFilters()"><i class="fas fa-times me-1"></i>Clear</button>
+        </div>
+        <div class="filter-group ms-auto">
+            <label>Quick Range</label>
+            <select class="quick-select" id="quickDate" onchange="applyQuickDate()">
+                <option value="">Select…</option>
+                <option value="today">Today</option>
+                <option value="yesterday">Yesterday</option>
+                <option value="7">Last 7 Days</option>
+                <option value="14">Last 14 Days</option>
+                <option value="30">Last 30 Days</option>
+                <option value="mtd">Month to Date</option>
+                <option value="all">All Time</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- ── KPI CARDS ── -->
+    <div class="kpi-grid" id="kpiGrid">
+        <!-- Rendered by JS -->
+    </div>
+
+    <!-- ── DAILY TREND CHART ── -->
+    <div class="chart-card" style="margin-bottom:1rem;">
+        <div class="chart-title"><i class="fas fa-chart-area"></i> Daily Call Activity Trend</div>
+        <div class="chart-wrap tall"><canvas id="chartTrend"></canvas></div>
+    </div>
+
+    <!-- ── STORE FUNNEL + OUTCOME DONUT ── -->
+    <div class="charts-grid3" style="margin-bottom:1rem;">
+        <div class="chart-card">
+            <div class="chart-title"><i class="fas fa-store"></i> Store-wise Funnel — Calls → Visits → Purchases</div>
+            <div class="chart-wrap tall"><canvas id="chartStoreFunnel"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title"><i class="fas fa-chart-pie"></i> Call Outcome Distribution</div>
+            <div class="chart-wrap tall"><canvas id="chartOutcome"></canvas></div>
+        </div>
+    </div>
+
+    <!-- ── SC CALLS + SC REVENUE ── -->
+    <div class="charts-grid" style="margin-bottom:1.25rem;">
+        <div class="chart-card">
+            <div class="chart-title"><i class="fas fa-users"></i> Calls per SC — Outcome Breakdown</div>
+            <div class="chart-wrap tall"><canvas id="chartSCCalls"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title"><i class="fas fa-rupee-sign"></i> Revenue by SC</div>
+            <div class="chart-wrap tall"><canvas id="chartSCRevenue"></canvas></div>
+        </div>
+    </div>
+
+    <!-- ── SC LEADERBOARD TABLE ── -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <h6><i class="fas fa-trophy"></i>SC Performance Leaderboard</h6>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="meta" id="scMeta"></span>
+                <button class="btn-csv" onclick="exportCSV('scTable','sc_leaderboard')"><i class="fas fa-download me-1"></i>CSV</button>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="lb-table" id="scTable">
+                <thead>
+                    <tr>
+                        <th style="width:36px;">#</th>
+                        <th onclick="sortSC('sc_name')">SC / CRM Agent</th>
+                        <th onclick="sortSC('total')" title="Total leads assigned to this SC">Total Assigned Lead</th>
+                        <th onclick="sortSC('called')" title="Leads where a call was made (has outcome)">Total Called</th>
+                        <th onclick="sortSC('connected')">Connected</th>
+                        <th onclick="sortSC('interested')">Interested</th>
+                        <th onclick="sortSC('callback')">Callback</th>
+                        <th onclick="sortSC('not_interested')">Not Interested</th>
+                        <th onclick="sortSC('not_connected')">Not Connected</th>
+                        <th onclick="sortSC('conn_rate')" title="Connected ÷ Total Called">Conn. Rate</th>
+                        <th onclick="sortSC('visits')">Store Visits</th>
+                        <th onclick="sortSC('visit_rate')" title="Visits ÷ Total Called">Visit Rate</th>
+                        <th onclick="sortSC('purchases')">Purchases</th>
+                        <th onclick="sortSC('conv_rate')" title="Purchases ÷ Visits">Conv. Rate</th>
+                        <th onclick="sortSC('revenue')">Revenue (₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="scTableBody">
+                    <tr><td colspan="15"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i>Loading…</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── STORE TABLE ── -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <h6><i class="fas fa-store"></i>Store-wise Performance</h6>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="meta" id="storeMeta"></span>
+                <button class="btn-csv" onclick="exportCSV('storeTable','store_performance')"><i class="fas fa-download me-1"></i>CSV</button>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="lb-table" id="storeTable">
+                <thead>
+                    <tr>
+                        <th style="width:36px;">#</th>
+                        <th>Store</th>
+                        <th title="All calls assigned (all outcomes)">Total Calls</th>
+                        <th>Connected</th>
+                        <th>Interested</th>
+                        <th>Callback</th>
+                        <th>Not Connected</th>
+                        <th>Store Visits</th>
+                        <th title="Visits ÷ Total Calls">Visit Rate</th>
+                        <th>Purchases</th>
+                        <th title="Purchases ÷ Visits">Conv. Rate</th>
+                        <th>Revenue (₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="storeTableBody">
+                    <tr><td colspan="12"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i>Loading…</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── LEAD SOURCE SECTION ── -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <h6><i class="fas fa-layer-group"></i>Lead Source Breakdown</h6>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="meta" id="lsMeta"></span>
+                <button class="btn-csv" id="lsCsvBtn" onclick="exportLeadSourceCSV()"><i class="fas fa-download me-1"></i>CSV</button>
+            </div>
+        </div>
+        <!-- Charts above lead source table -->
+        <div style="padding:1rem 1.25rem 0;">
+            <div class="charts-grid3">
+                <div class="chart-card" style="box-shadow:var(--shadow-sm);">
+                    <div class="chart-title"><i class="fas fa-layer-group"></i> <span id="lsChartTitle">Lead Source — Calls, Visits & Purchases</span></div>
+                    <div class="chart-wrap"><canvas id="chartLeadSourceBar"></canvas></div>
+                </div>
+                <div class="chart-card" style="box-shadow:var(--shadow-sm);">
+                    <div class="chart-title"><i class="fas fa-chart-pie"></i> <span id="lsRevChartTitle">Lead Source — Revenue Share</span></div>
+                    <div class="chart-wrap"><canvas id="chartLeadSourceRev"></canvas></div>
+                </div>
+            </div>
+        </div>
+        <!-- Tabs -->
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchLSTab('lead_source',this)">Lead Source</button>
+            <button class="tab-btn" onclick="switchLSTab('main_source',this)">Main Source</button>
+        </div>
+        <!-- Lead Source tab -->
+        <div class="tab-pane active" id="tab-lead_source">
+            <div class="table-scroll">
+                <table class="lb-table" id="lsTable">
+                    <thead>
+                        <tr>
+                            <th style="width:36px;">#</th>
+                            <th>Lead Source</th>
+                            <th title="All calls with this lead source">Count of Calling Date</th>
+                            <th>Count of Visit Done</th>
+                            <th>Count of Purchase Made</th>
+                            <th title="Visits ÷ Calls">Visit Rate</th>
+                            <th title="Purchases ÷ Visits">Conv. Rate</th>
+                            <th>Sum of Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lsTableBody">
+                        <tr><td colspan="8"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i>Loading…</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Main Source tab -->
+        <div class="tab-pane" id="tab-main_source">
+            <div class="table-scroll">
+                <table class="lb-table" id="msTable">
+                    <thead>
+                        <tr>
+                            <th style="width:36px;">#</th>
+                            <th>Main Source / Campaign</th>
+                            <th title="All calls with this main source">Count of Calling Date</th>
+                            <th>Count of Visit Done</th>
+                            <th>Count of Purchase Made</th>
+                            <th title="Visits ÷ Calls">Visit Rate</th>
+                            <th title="Purchases ÷ Visits">Conv. Rate</th>
+                            <th>Sum of Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="msTableBody">
+                        <tr><td colspan="8"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i>Loading…</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── SC × STORE PIVOT TABLE ── -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <h6><i class="fas fa-th"></i>Pivot: SC × Store Breakdown</h6>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="meta" id="pivotMeta"></span>
+                <button class="btn-csv" onclick="exportCSV('pivotTable','pivot_sc_store')"><i class="fas fa-download me-1"></i>CSV</button>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="pivot-table" id="pivotTable">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;min-width:140px;">Assigned To CRM</th>
+                        <th style="text-align:left;min-width:120px;">Store</th>
+                        <th class="num-cell">Count of Calling Date</th>
+                        <th class="num-cell">Count of Visit Done</th>
+                        <th class="num-cell">Count of Purchase Made</th>
+                        <th class="num-cell" style="min-width:100px;">Sum of Amount (₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="pivotBody">
+                    <tr><td colspan="6"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i>Loading…</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── DATE-WISE PIVOT: SC × STORE × DATE ── -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <h6><i class="fas fa-calendar-alt"></i>Date-wise Pivot: SC × Store × Calling Date</h6>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="meta" id="datePivotMeta"></span>
+                <button class="btn-csv" onclick="exportCSV('datePivotTable','pivot_sc_store_date')"><i class="fas fa-download me-1"></i>CSV</button>
+            </div>
+        </div>
+        <div class="table-scroll-lg">
+            <table class="pivot-table" id="datePivotTable">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;min-width:140px;">Assigned To CRM</th>
+                        <th style="text-align:left;min-width:120px;">Store</th>
+                        <th style="min-width:100px;">Calling Date</th>
+                        <th class="num-cell">Count of Calling Date</th>
+                        <th class="num-cell">Count of Visit Done</th>
+                        <th class="num-cell">Count of Purchase Made</th>
+                        <th class="num-cell" style="min-width:100px;">Sum of Amount (₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="datePivotBody">
+                    <tr><td colspan="7"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i>Loading…</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div><!-- /.main-content -->
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ── KPI DRILLDOWN PANEL ── -->
+<div class="kpi-panel-overlay" id="kpiPanelOverlay" onclick="closeKpiPanel(event)">
+    <div class="kpi-panel" onclick="event.stopPropagation()">
+        <div class="kpi-panel-header">
+            <div class="kpi-panel-title">
+                <i id="kpiPanelIcon" class="fas fa-users"></i>
+                <span id="kpiPanelTitle">Leads</span>
+                <span class="kpi-panel-count" id="kpiPanelCount">0 leads</span>
+            </div>
+            <button class="kpi-panel-close" onclick="closeKpiPanel()" title="Close">✕</button>
+        </div>
+        <div class="kpi-panel-body">
+            <div class="kpi-panel-loading" id="kpiPanelLoading">
+                <i class="fas fa-spinner fa-spin"></i> Loading leads…
+            </div>
+            <table class="dd-table" id="kpiDdTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Store</th>
+                        <th>SC / CRM</th>
+                        <th>Calling Date</th>
+                        <th>Response</th>
+                        <th>Connected@</th>
+                        <th>Appt. Date</th>
+                        <th>Visit</th>
+                        <th>Purchased</th>
+                        <th>Amount (₹)</th>
+                        <th>Purchase Date</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody id="kpiDdBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+let allData      = null;
+let scSortKey    = 'called';
+let scSortDir    = 'desc';
+let scDataCache  = [];
+let lsMode       = 'lead_source';   // 'lead_source' | 'main_source'
+let charts       = {};
+let autoRefreshTimer = null;
+const AUTO_REFRESH_MS = 5 * 60 * 1000; // 5 minutes
+
+const OUTCOME_COLORS = {
+    'Connected'     : '#11998e',
+    'Interested'    : '#28a745',
+    'Not Interested': '#6c757d',
+    'Callback'      : '#fd7e14',
+    'Not Connected' : '#dc3545',
+    'Voicemail'     : '#764ba2',
+    'Unknown'       : '#adb5bd',
+};
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+    // Default: last 30 days
+    const today = new Date();
+    const from  = new Date(today);
+    from.setDate(from.getDate() - 29);
+    document.getElementById('fDateFrom').value = from.toISOString().slice(0,10);
+    document.getElementById('fDateTo').value   = today.toISOString().slice(0,10);
+    loadData();
+    startAutoRefresh();
+});
+
+/* ═══════════════════════════════════════════════════════
+   AUTO-REFRESH
+═══════════════════════════════════════════════════════ */
+function startAutoRefresh() {
+    if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+    autoRefreshTimer = setInterval(() => {
+        loadData(true); // silent = true
+    }, AUTO_REFRESH_MS);
+}
+
+/* ═══════════════════════════════════════════════════════
+   FILTERS
+═══════════════════════════════════════════════════════ */
+function clearFilters() {
+    ['fDateFrom','fDateTo','fStore','fSc','fOutcome','quickDate'].forEach(id => {
+        document.getElementById(id).value = '';
+    });
+    loadData();
+}
+
+function buildParams() {
+    const p = new URLSearchParams();
+    const df = document.getElementById('fDateFrom').value;
+    const dt = document.getElementById('fDateTo').value;
+    const st = document.getElementById('fStore').value;
+    const sc = document.getElementById('fSc').value;
+    const oc = document.getElementById('fOutcome').value;
+    if (df) p.set('date_from', df);
+    if (dt) p.set('date_to',   dt);
+    if (st) p.set('store',     st);
+    if (sc) p.set('sc',        sc);
+    if (oc) p.set('outcome',   oc);
+    return p;
+}
+
+function applyQuickDate() {
+    const val = document.getElementById('quickDate').value;
+    if (!val) return;
+    const today = new Date();
+    let from = new Date(today);
+    let to   = new Date(today);
+    if (val === 'all') {
+        document.getElementById('fDateFrom').value = '';
+        document.getElementById('fDateTo').value   = '';
+        loadData(); return;
+    }
+    if (val === 'today') {
+        // from = today, to = today
+    } else if (val === 'yesterday') {
+        from.setDate(today.getDate() - 1);
+        to.setDate(today.getDate() - 1);
+    } else if (val === 'mtd') {
+        from = new Date(today.getFullYear(), today.getMonth(), 1);
+    } else {
+        from.setDate(today.getDate() - parseInt(val) + 1);
+    }
+    document.getElementById('fDateFrom').value = from.toISOString().slice(0,10);
+    document.getElementById('fDateTo').value   = to.toISOString().slice(0,10);
+    loadData();
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOAD DATA
+═══════════════════════════════════════════════════════ */
+function loadData(silent=false) {
+    if (!silent) document.getElementById('loadingOverlay').classList.remove('hidden');
+    fetch(`/asp-app/call-tracker/api/data?${buildParams()}`)
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            if (!d.success) { showToast('Error: ' + d.error, 'error'); return; }
+            allData = d;
+
+            // Repopulate dropdowns (preserve selection)
+            const curSc = document.getElementById('fSc').value;
+            const curOc = document.getElementById('fOutcome').value;
+            document.getElementById('fSc').innerHTML =
+                '<option value="">All SCs</option>' +
+                d.sc_list.map(s => `<option value="${esc(s)}" ${s===curSc?'selected':''}>${esc(s)}</option>`).join('');
+            document.getElementById('fOutcome').innerHTML =
+                '<option value="">All Outcomes</option>' +
+                d.outcome_list.map(o => `<option value="${esc(o)}" ${o===curOc?'selected':''}>${esc(o)}</option>`).join('');
+
+            updateDateLabel();
+            renderKPIs(d.summary);
+            renderCharts(d);
+            renderSCTable(d.sc_stats);
+            renderStoreTable(d.store_stats);
+            renderLeadSourceTable(d.lead_source_stats, d.main_source_stats);
+            renderPivot(d.pivot_rows);
+            renderDatePivot(d.date_pivot_rows);
+
+            const now = new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
+            const upd = document.getElementById('lastUpdated');
+            upd.textContent = `Updated ${now}`;
+            upd.style.display = '';
+        })
+        .catch(e => {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            showToast('Network error: ' + e, 'error');
+        });
+}
+
+function updateDateLabel() {
+    const df = document.getElementById('fDateFrom').value;
+    const dt = document.getElementById('fDateTo').value;
+    const st = document.getElementById('fStore').value;
+    let txt = '';
+    if (df && dt) txt = `${fmt(df)} – ${fmt(dt)}`;
+    else if (df)  txt = `From ${fmt(df)}`;
+    else if (dt)  txt = `Up to ${fmt(dt)}`;
+    else          txt = 'All Time';
+    if (st) txt += `  ·  ${st.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}`;
+    document.getElementById('dateRangeLabel').textContent = txt;
+}
+
+function fmt(d) {
+    if (!d) return '';
+    const [y,m,dd] = d.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${parseInt(dd)} ${months[parseInt(m)-1]} ${y}`;
+}
+function fmtDate(d) {
+    if (!d) return '';
+    const [y,m,dd] = d.split('-');
+    return `${dd}/${m}/${y}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   KPI CARDS
+═══════════════════════════════════════════════════════ */
+function renderKPIs(s) {
+    // connection_rate color
+    const crCol = s.connection_rate>=70?'good':s.connection_rate>=50?'mid':'bad';
+    const vrCol = s.visit_rate>=20?'good':s.visit_rate>=10?'mid':'bad';
+    const prCol = s.purchase_rate>=40?'good':s.purchase_rate>=20?'mid':'bad';
+
+    document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card blue" onclick="openKpiPanel('all_calls','Total Calls Made','fa-phone-alt')">
+            <div class="kpi-icon blue"><i class="fas fa-phone-alt"></i></div>
+            <div>
+                <div class="kpi-val">${s.total_called.toLocaleString('en-IN')}</div>
+                <div class="kpi-lbl">Total Calls Made</div>
+                <div class="kpi-sub" style="color:#667eea;">${s.total_leads.toLocaleString()} leads total</div>
+            </div>
+        </div>
+        <div class="kpi-card teal" onclick="openKpiPanel('connected','Connected','fa-phone-volume')">
+            <div class="kpi-icon teal"><i class="fas fa-phone-volume"></i></div>
+            <div>
+                <div class="kpi-val">${s.connected.toLocaleString('en-IN')}</div>
+                <div class="kpi-lbl">Connected</div>
+                <div class="kpi-sub ${crCol}">${s.connection_rate}% conn. rate</div>
+            </div>
+        </div>
+        <div class="kpi-card green" onclick="openKpiPanel('interested','Interested','fa-thumbs-up')">
+            <div class="kpi-icon green"><i class="fas fa-thumbs-up"></i></div>
+            <div>
+                <div class="kpi-val">${s.interested.toLocaleString('en-IN')}</div>
+                <div class="kpi-lbl">Interested</div>
+            </div>
+        </div>
+        <div class="kpi-card orange" onclick="openKpiPanel('callback','Callback','fa-redo-alt')">
+            <div class="kpi-icon orange"><i class="fas fa-redo-alt"></i></div>
+            <div>
+                <div class="kpi-val">${s.callback.toLocaleString('en-IN')}</div>
+                <div class="kpi-lbl">Callback</div>
+            </div>
+        </div>
+        <div class="kpi-card red" onclick="openKpiPanel('not_connected','Not Connected','fa-phone-slash')">
+            <div class="kpi-icon red"><i class="fas fa-phone-slash"></i></div>
+            <div>
+                <div class="kpi-val">${s.not_connected.toLocaleString('en-IN')}</div>
+                <div class="kpi-lbl">Not Connected</div>
+            </div>
+        </div>
+        <div class="kpi-card amber" onclick="openKpiPanel('not_interested','Not Interested','fa-thumbs-down')">
+            <div class="kpi-icon amber"><i class="fas fa-thumbs-down"></i></div>
+            <div>
+                <div class="kpi-val">${s.not_interested.toLocaleString('en-IN')}</div>
+                <div class="kpi-lbl">Not Interested</div>
+            </div>
+        </div>
+        <div class="kpi-card purple" onclick="openKpiPanel('store_visits','Store Visits','fa-store')">
+            <div class="kpi-icon purple"><i class="fas fa-store"></i></div>
+            <div>
+                <div class="kpi-val">${s.visits_done.toLocaleString('en-IN')}</div>
+                <div class="kpi-lbl">Store Visits</div>
+                <div class="kpi-sub ${vrCol}">${s.visit_rate}% of calls</div>
+            </div>
+        </div>
+        <div class="kpi-card pink" onclick="openKpiPanel('purchases','Purchases Made','fa-shopping-bag')">
+            <div class="kpi-icon pink"><i class="fas fa-shopping-bag"></i></div>
+            <div>
+                <div class="kpi-val">${s.purchases_made.toLocaleString('en-IN')}</div>
+                <div class="kpi-lbl">Purchases Made</div>
+                <div class="kpi-sub ${prCol}">${s.purchase_rate}% of visits</div>
+            </div>
+        </div>
+        <div class="kpi-card indigo" onclick="openKpiPanel('revenue','Total Revenue','fa-rupee-sign')">
+            <div class="kpi-icon indigo"><i class="fas fa-rupee-sign"></i></div>
+            <div>
+                <div class="kpi-val">${fmtMoney(s.total_revenue)}</div>
+                <div class="kpi-lbl">Total Revenue</div>
+                <div class="kpi-sub" style="color:#6610f2;">₹${fmtMoneyFull(s.total_revenue)}</div>
+            </div>
+        </div>
+    `;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════════════════════ */
+function destroyChart(key) { if (charts[key]) { charts[key].destroy(); delete charts[key]; } }
+
+function renderCharts(d) {
+    renderTrend(d.daily_trend);
+    renderStoreFunnel(d.store_stats);
+    renderOutcome(d.outcome_dist);
+    renderSCCalls(d.sc_stats);
+    renderSCRevenue(d.sc_stats);
+    renderLeadSourceCharts(lsMode === 'lead_source' ? d.lead_source_stats : d.main_source_stats, lsMode);
+}
+
+/* ── Daily Trend ── */
+function renderTrend(trend) {
+    destroyChart('trend');
+    if (!trend || !trend.length) return;
+    const ctx = document.getElementById('chartTrend').getContext('2d');
+    charts['trend'] = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: trend.map(t => fmtDate(t.date)),
+            datasets: [
+                {
+                    label: 'Total Calls',
+                    data: trend.map(t => t.called),
+                    borderColor: '#667eea', backgroundColor: 'rgba(102,126,234,0.10)',
+                    tension: 0.4, fill: true, pointRadius: 3, pointHoverRadius: 5, yAxisID: 'y',
+                },
+                {
+                    label: 'Connected',
+                    data: trend.map(t => t.connected),
+                    borderColor: '#11998e', backgroundColor: 'rgba(17,153,142,0.08)',
+                    tension: 0.4, fill: true, pointRadius: 3, pointHoverRadius: 5, yAxisID: 'y',
+                },
+                {
+                    label: 'Interested',
+                    data: trend.map(t => t.interested),
+                    borderColor: '#28a745', tension: 0.4, fill: false, pointRadius: 2, yAxisID: 'y',
+                    borderDash: [5,3],
+                },
+                {
+                    label: 'Store Visits',
+                    data: trend.map(t => t.visits),
+                    borderColor: '#8e2de2', tension: 0.4, fill: false, pointRadius: 2, yAxisID: 'y',
+                    borderDash: [7,3],
+                },
+                {
+                    label: 'Revenue (₹)',
+                    data: trend.map(t => t.revenue),
+                    borderColor: '#fd7e14', tension: 0.4, fill: false, pointRadius: 2, yAxisID: 'y1',
+                },
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { font:{size:10}, boxWidth:12, padding:12 } },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            if (ctx.dataset.label === 'Revenue (₹)') return ` Revenue: ₹${fmtMoneyFull(ctx.raw)}`;
+                            return ` ${ctx.dataset.label}: ${ctx.raw}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x:  { grid:{color:'#f0f0f0'}, ticks:{font:{size:9}, maxRotation:45, maxTicksLimit:25} },
+                y:  { position:'left',  beginAtZero:true, grid:{color:'#f5f5f5'}, ticks:{font:{size:10}} },
+                y1: { position:'right', beginAtZero:true, grid:{drawOnChartArea:false},
+                      ticks:{font:{size:10}, callback: v => '₹'+fmtMoney(v)} },
+            }
+        }
+    });
+}
+
+/* ── Store Funnel ── */
+function renderStoreFunnel(storeStats) {
+    destroyChart('storeFunnel');
+    if (!storeStats || !storeStats.length) return;
+    const top = storeStats.slice(0, 12);
+    const ctx = document.getElementById('chartStoreFunnel').getContext('2d');
+    charts['storeFunnel'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: top.map(s => s.store.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())),
+            datasets: [
+                { label:'Calls',     data:top.map(s=>s.called),    backgroundColor:'rgba(102,126,234,0.85)', borderRadius:3 },
+                { label:'Visits',    data:top.map(s=>s.visits),    backgroundColor:'rgba(142,45,226,0.80)',  borderRadius:3 },
+                { label:'Purchases', data:top.map(s=>s.purchases), backgroundColor:'rgba(40,167,69,0.85)',  borderRadius:3 },
+            ]
+        },
+        options: {
+            responsive:true, maintainAspectRatio:false,
+            plugins:{ legend:{ position:'top', labels:{font:{size:10}, boxWidth:12} } },
+            scales:{
+                x:{ ticks:{font:{size:9}, maxRotation:35}, grid:{color:'#f0f0f0'} },
+                y:{ beginAtZero:true, ticks:{font:{size:10}}, grid:{color:'#f5f5f5'} },
+            }
+        }
+    });
+}
+
+/* ── Outcome Donut ── */
+function renderOutcome(dist) {
+    destroyChart('outcome');
+    if (!dist || !Object.keys(dist).length) return;
+    const labels = Object.keys(dist);
+    const values = Object.values(dist);
+    const colors = labels.map(l => OUTCOME_COLORS[l] || '#adb5bd');
+    const ctx = document.getElementById('chartOutcome').getContext('2d');
+    const total = values.reduce((a,b)=>a+b,0);
+    charts['outcome'] = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels, datasets:[{ data:values, backgroundColor:colors, borderWidth:2, borderColor:'#fff' }] },
+        options: {
+            responsive:true, maintainAspectRatio:false, cutout:'60%',
+            plugins:{
+                legend:{ position:'bottom', labels:{font:{size:9}, padding:8, boxWidth:12} },
+                tooltip:{ callbacks:{ label: c=>`${c.label}: ${c.raw} (${((c.raw/total)*100).toFixed(1)}%)` } }
+            }
+        }
+    });
+}
+
+/* ── SC Calls Stacked Bar ── */
+function renderSCCalls(scStats) {
+    destroyChart('scCalls');
+    if (!scStats || !scStats.length) return;
+    const top = scStats.slice(0, 15);
+    const ctx = document.getElementById('chartSCCalls').getContext('2d');
+    charts['scCalls'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: top.map(s => s.sc_name),
+            datasets: [
+                { label:'Connected',      data:top.map(s=>s.connected),     backgroundColor:'rgba(17,153,142,0.85)',  borderRadius:3 },
+                { label:'Interested',     data:top.map(s=>s.interested),    backgroundColor:'rgba(40,167,69,0.80)',   borderRadius:3 },
+                { label:'Callback',       data:top.map(s=>s.callback),      backgroundColor:'rgba(253,126,20,0.80)',  borderRadius:3 },
+                { label:'Not Interested', data:top.map(s=>s.not_interested),backgroundColor:'rgba(108,117,125,0.7)', borderRadius:3 },
+                { label:'Not Connected',  data:top.map(s=>s.not_connected), backgroundColor:'rgba(220,53,69,0.70)',   borderRadius:3 },
+            ]
+        },
+        options: {
+            responsive:true, maintainAspectRatio:false,
+            plugins:{ legend:{ position:'top', labels:{font:{size:9}, boxWidth:10} } },
+            scales:{
+                x:{ stacked:true, ticks:{font:{size:9}, maxRotation:40}, grid:{color:'#f0f0f0'} },
+                y:{ stacked:true, beginAtZero:true, ticks:{font:{size:10}}, grid:{color:'#f5f5f5'} },
+            }
+        }
+    });
+}
+
+/* ── SC Revenue Horizontal Bar ── */
+function renderSCRevenue(scStats) {
+    destroyChart('scRevenue');
+    if (!scStats) return;
+    const sorted = [...scStats].filter(s=>s.revenue>0).sort((a,b)=>b.revenue-a.revenue).slice(0,12);
+    if (!sorted.length) return;
+    const ctx = document.getElementById('chartSCRevenue').getContext('2d');
+    charts['scRevenue'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: sorted.map(s => s.sc_name),
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: sorted.map(s => s.revenue),
+                backgroundColor: sorted.map((_,i) => `hsl(${140 - i*8},60%,45%)`),
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive:true, maintainAspectRatio:false,
+            plugins:{
+                legend:{ display:false },
+                tooltip:{ callbacks:{ label: c=>`₹${fmtMoneyFull(c.raw)}` } }
+            },
+            scales:{
+                x:{ beginAtZero:true, ticks:{font:{size:9}, callback: v=>'₹'+fmtMoney(v)}, grid:{color:'#f5f5f5'} },
+                y:{ ticks:{font:{size:9}}, grid:{color:'#f0f0f0'} },
+            }
+        }
+    });
+}
+
+/* ── Lead Source Charts ── */
+function renderLeadSourceCharts(stats, mode) {
+    destroyChart('lsBar');
+    destroyChart('lsRev');
+    if (!stats || !stats.length) return;
+
+    const keyName = mode === 'main_source' ? 'main_source' : 'lead_source';
+    const top = stats.slice(0, 14);
+    const ctx1 = document.getElementById('chartLeadSourceBar').getContext('2d');
+    charts['lsBar'] = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: top.map(s => s[keyName]),
+            datasets: [
+                { label:'Calls',     data:top.map(s=>s.called),    backgroundColor:'rgba(102,126,234,0.85)', borderRadius:3 },
+                { label:'Visits',    data:top.map(s=>s.visits),    backgroundColor:'rgba(142,45,226,0.80)',  borderRadius:3 },
+                { label:'Purchases', data:top.map(s=>s.purchases), backgroundColor:'rgba(40,167,69,0.85)',  borderRadius:3 },
+            ]
+        },
+        options:{
+            responsive:true, maintainAspectRatio:false,
+            plugins:{ legend:{ position:'top', labels:{font:{size:10}, boxWidth:12} } },
+            scales:{
+                x:{ ticks:{font:{size:9}, maxRotation:40}, grid:{color:'#f0f0f0'} },
+                y:{ beginAtZero:true, ticks:{font:{size:10}}, grid:{color:'#f5f5f5'} },
+            }
+        }
+    });
+
+    const withRev = stats.filter(s=>s.revenue>0).slice(0,12);
+    if (!withRev.length) return;
+    const total = withRev.reduce((a,b)=>a+b.revenue,0);
+    const ctx2 = document.getElementById('chartLeadSourceRev').getContext('2d');
+    charts['lsRev'] = new Chart(ctx2, {
+        type: 'doughnut',
+        data:{
+            labels: withRev.map(s=>s[keyName]),
+            datasets:[{ data:withRev.map(s=>s.revenue), backgroundColor:withRev.map((_,i)=>`hsl(${140-i*22},60%,48%)`), borderWidth:2, borderColor:'#fff' }]
+        },
+        options:{
+            responsive:true, maintainAspectRatio:false, cutout:'55%',
+            plugins:{
+                legend:{ position:'bottom', labels:{font:{size:9}, padding:7, boxWidth:12} },
+                tooltip:{ callbacks:{ label: c=>`${c.label}: ₹${fmtMoneyFull(c.raw)} (${((c.raw/total)*100).toFixed(1)}%)` } }
+            }
+        }
+    });
+}
+
+/* ═══════════════════════════════════════════════════════
+   SC LEADERBOARD TABLE
+═══════════════════════════════════════════════════════ */
+function renderSCTable(stats) {
+    scDataCache = stats;
+    scSortAndRender();
+}
+
+function sortSC(key) {
+    if (scSortKey === key) {
+        scSortDir = scSortDir === 'desc' ? 'asc' : 'desc';
+    } else {
+        scSortKey = key;
+        scSortDir = 'desc';
+    }
+    scSortAndRender();
+}
+
+function scSortAndRender() {
+    const sorted = [...scDataCache].sort((a,b) => {
+        let av = a[scSortKey], bv = b[scSortKey];
+        if (typeof av === 'string') av = av.toLowerCase();
+        if (typeof bv === 'string') bv = bv.toLowerCase();
+        if (av < bv) return scSortDir==='asc' ? -1 : 1;
+        if (av > bv) return scSortDir==='asc' ?  1 : -1;
+        return 0;
+    });
+
+    // Update header sort indicator
+    const keyMap = ['','sc_name','total','called','connected','interested','callback','not_interested','not_connected','conn_rate','visits','visit_rate','purchases','conv_rate','revenue'];
+    document.querySelectorAll('#scTable thead th').forEach((th,i) => {
+        th.classList.remove('sorted-asc','sorted-desc');
+        if (keyMap[i] === scSortKey) th.classList.add(scSortDir==='asc'?'sorted-asc':'sorted-desc');
+    });
+
+    const maxCalls = Math.max(...sorted.map(s=>s.called), 1);
+    const maxRev   = Math.max(...sorted.map(s=>s.revenue), 1);
+
+    document.getElementById('scMeta').textContent = `${sorted.length} SC${sorted.length!==1?'s':''}`;
+
+    if (!sorted.length) {
+        document.getElementById('scTableBody').innerHTML = `<tr><td colspan="15"><div class="empty-state"><i class="fas fa-user-slash"></i>No data found</div></td></tr>`;
+        return;
+    }
+
+    // Grand totals row
+    let gTotal=0, gCalled=0, gConnected=0, gInterested=0, gCallback=0, gNotInt=0, gNotConn=0, gVisits=0, gPurchases=0, gRev=0;
+    sorted.forEach(sc=>{ gTotal+=sc.total; gCalled+=sc.called; gConnected+=sc.connected; gInterested+=sc.interested; gCallback+=sc.callback; gNotInt+=sc.not_interested; gNotConn+=sc.not_connected; gVisits+=sc.visits; gPurchases+=sc.purchases; gRev+=sc.revenue; });
+
+    const rows = sorted.map((sc, i) => {
+        const rank   = i+1;
+        const rCls   = rank===1?'rank-1':rank===2?'rank-2':rank===3?'rank-3':'rank-n';
+        const callW  = (sc.called/maxCalls*100).toFixed(1);
+        const revW   = (sc.revenue/maxRev*100).toFixed(1);
+        const connCol= sc.conn_rate>=70?'#155724':sc.conn_rate>=50?'#856404':'#721c24';
+        const visitCol=sc.visit_rate>=20?'#155724':sc.visit_rate>=10?'#856404':'#6c757d';
+        return `<tr>
+            <td><span class="rank-badge ${rCls}">${rank}</span></td>
+            <td><strong>${esc(sc.sc_name)}</strong></td>
+            <td><span style="font-weight:700;">${(sc.total||0).toLocaleString()}</span></td>
+            <td>
+                <span style="font-weight:700;">${sc.called.toLocaleString()}</span>
+                <div class="progress-mini"><div class="progress-mini-bar bar-blue" style="width:${callW}%"></div></div>
+            </td>
+            <td><span class="pill pill-teal">${sc.connected}</span></td>
+            <td><span class="pill pill-green">${sc.interested}</span></td>
+            <td><span class="pill pill-orange">${sc.callback}</span></td>
+            <td><span class="pill pill-grey">${sc.not_interested}</span></td>
+            <td><span class="pill pill-red">${sc.not_connected}</span></td>
+            <td><span style="font-weight:700;color:${connCol};">${sc.conn_rate}%</span>
+                <div class="progress-mini"><div class="progress-mini-bar bar-green" style="width:${sc.conn_rate}%"></div></div></td>
+            <td><span style="font-weight:700;color:#8e2de2;">${sc.visits}</span></td>
+            <td><span style="font-weight:700;color:${visitCol};">${sc.visit_rate}%</span>
+                <div class="progress-mini"><div class="progress-mini-bar bar-purple" style="width:${Math.min(sc.visit_rate,100)}%"></div></div></td>
+            <td><span style="font-weight:700;color:#155724;">${sc.purchases}</span></td>
+            <td><span style="font-weight:700;color:${sc.conv_rate>=40?'#155724':sc.conv_rate>=20?'#856404':'#6c757d'};">${sc.conv_rate}%</span></td>
+            <td>
+                <span style="font-weight:800;color:#155724;">${sc.revenue>0?fmtMoneyFull(sc.revenue):'—'}</span>
+                <div class="progress-mini"><div class="progress-mini-bar bar-orange" style="width:${revW}%"></div></div>
+            </td>
+        </tr>`;
+    }).join('');
+
+    const totRow = `<tr class="total-row">
+        <td></td><td><strong>Grand Total</strong></td>
+        <td><strong>${gTotal.toLocaleString()}</strong></td>
+        <td><strong>${gCalled.toLocaleString()}</strong></td>
+        <td><span class="pill pill-teal">${gConnected}</span></td>
+        <td><span class="pill pill-green">${gInterested}</span></td>
+        <td><span class="pill pill-orange">${gCallback}</span></td>
+        <td><span class="pill pill-grey">${gNotInt}</span></td>
+        <td><span class="pill pill-red">${gNotConn}</span></td>
+        <td><strong>${gCalled?((gConnected/gCalled)*100).toFixed(1):0}%</strong></td>
+        <td><strong style="color:#8e2de2;">${gVisits}</strong></td>
+        <td><strong>${gCalled?((gVisits/gCalled)*100).toFixed(1):0}%</strong></td>
+        <td><strong style="color:#155724;">${gPurchases}</strong></td>
+        <td><strong>${gVisits?((gPurchases/gVisits)*100).toFixed(1):0}%</strong></td>
+        <td><strong style="color:#155724;">${gRev>0?fmtMoneyFull(gRev):'—'}</strong></td>
+    </tr>`;
+
+    document.getElementById('scTableBody').innerHTML = rows + totRow;
+}
+
+/* ═══════════════════════════════════════════════════════
+   STORE TABLE
+═══════════════════════════════════════════════════════ */
+function renderStoreTable(stats) {
+    document.getElementById('storeMeta').textContent = `${stats.length} store${stats.length!==1?'s':''}`;
+    if (!stats.length) {
+        document.getElementById('storeTableBody').innerHTML = `<tr><td colspan="12"><div class="empty-state"><i class="fas fa-store-slash"></i>No data found</div></td></tr>`;
+        return;
+    }
+    const maxRev = Math.max(...stats.map(s=>s.revenue), 1);
+
+    let gCalled=0,gConn=0,gInt=0,gCb=0,gNotConn=0,gVisits=0,gPurch=0,gRev=0;
+    stats.forEach(st=>{ gCalled+=st.called; gConn+=st.connected; gInt+=st.interested; gCb+=(st.callback||0); gNotConn+=(st.not_connected||0); gVisits+=st.visits; gPurch+=st.purchases; gRev+=st.revenue; });
+
+    const rows = stats.map((st, i) => `<tr>
+        <td><span class="rank-badge rank-n" style="background:hsl(${200+i*18},55%,50%);color:white;">${i+1}</span></td>
+        <td><strong style="text-transform:capitalize;">${esc(st.store.replace(/_/g,' '))}</strong></td>
+        <td>${st.called.toLocaleString()}</td>
+        <td><span class="pill pill-teal">${st.connected}</span></td>
+        <td><span class="pill pill-green">${st.interested}</span></td>
+        <td><span class="pill pill-orange">${st.callback||0}</span></td>
+        <td><span class="pill pill-red">${st.not_connected||0}</span></td>
+        <td><span style="font-weight:700;color:#8e2de2;">${st.visits}</span></td>
+        <td><span style="font-weight:700;color:${st.visit_rate>=20?'#155724':st.visit_rate>=10?'#856404':'#6c757d'};">${st.visit_rate}%</span></td>
+        <td><span style="font-weight:700;color:#155724;">${st.purchases}</span></td>
+        <td><span style="font-weight:700;color:${st.conv_rate>=40?'#155724':st.conv_rate>=20?'#856404':'#6c757d'};">${st.conv_rate}%</span></td>
+        <td>
+            <span style="font-weight:800;color:#155724;">${st.revenue>0?fmtMoneyFull(st.revenue):'—'}</span>
+            <div class="progress-mini"><div class="progress-mini-bar bar-green" style="width:${(st.revenue/maxRev*100).toFixed(1)}%"></div></div>
+        </td>
+    </tr>`).join('');
+
+    const totRow = `<tr class="total-row">
+        <td></td><td><strong>Grand Total</strong></td>
+        <td><strong>${gCalled.toLocaleString()}</strong></td>
+        <td><span class="pill pill-teal">${gConn}</span></td>
+        <td><span class="pill pill-green">${gInt}</span></td>
+        <td><span class="pill pill-orange">${gCb}</span></td>
+        <td><span class="pill pill-red">${gNotConn}</span></td>
+        <td><strong style="color:#8e2de2;">${gVisits}</strong></td>
+        <td><strong>${gCalled?((gVisits/gCalled)*100).toFixed(1):0}%</strong></td>
+        <td><strong style="color:#155724;">${gPurch}</strong></td>
+        <td><strong>${gVisits?((gPurch/gVisits)*100).toFixed(1):0}%</strong></td>
+        <td><strong style="color:#155724;">${gRev>0?fmtMoneyFull(gRev):'—'}</strong></td>
+    </tr>`;
+
+    document.getElementById('storeTableBody').innerHTML = rows + totRow;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LEAD SOURCE TABLE + TABS
+═══════════════════════════════════════════════════════ */
+let _lsData = [], _msData = [];
+
+function switchLSTab(mode, btn) {
+    lsMode = mode;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + mode).classList.add('active');
+
+    const label = mode === 'main_source' ? 'Main Source' : 'Lead Source';
+    document.getElementById('lsChartTitle').textContent = `${label} — Calls, Visits & Purchases`;
+    document.getElementById('lsRevChartTitle').textContent = `${label} — Revenue Share`;
+
+    if (allData) {
+        const data = mode === 'main_source' ? allData.main_source_stats : allData.lead_source_stats;
+        renderLeadSourceCharts(data, mode);
+    }
+}
+
+function renderLeadSourceTable(lsStats, msStats) {
+    _lsData = lsStats || [];
+    _msData = msStats || [];
+    renderSourceTableInto('lsTableBody', _lsData, 'lead_source');
+    renderSourceTableInto('msTableBody', _msData, 'main_source');
+    const total = _lsData.length;
+    document.getElementById('lsMeta').textContent = `${total} source${total!==1?'s':''}`;
+}
+
+function renderSourceTableInto(bodyId, stats, keyName) {
+    if (!stats || !stats.length) {
+        document.getElementById(bodyId).innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="fas fa-layer-group"></i>No data</div></td></tr>`;
+        return;
+    }
+    const maxCalled = Math.max(...stats.map(s=>s.called), 1);
+    const maxRev    = Math.max(...stats.map(s=>s.revenue), 1);
+    let grandCalled=0, grandVisits=0, grandPurchases=0, grandRev=0;
+    stats.forEach(s=>{ grandCalled+=s.called; grandVisits+=s.visits; grandPurchases+=s.purchases; grandRev+=s.revenue; });
+
+    const rows = stats.map((s, i) => {
+        const callW = (s.called/maxCalled*100).toFixed(1);
+        const revW  = (s.revenue/maxRev*100).toFixed(1);
+        return `<tr>
+            <td><span class="rank-badge rank-n" style="background:hsl(${200+i*18},55%,50%);color:white;">${i+1}</span></td>
+            <td><strong>${esc(s[keyName])}</strong></td>
+            <td>
+                <span style="font-weight:700;">${s.called.toLocaleString()}</span>
+                <div class="progress-mini"><div class="progress-mini-bar bar-blue" style="width:${callW}%"></div></div>
+            </td>
+            <td><span style="font-weight:700;color:#8e2de2;">${s.visits}</span></td>
+            <td><span style="font-weight:700;color:#155724;">${s.purchases}</span></td>
+            <td><span style="font-weight:700;color:${s.visit_rate>=20?'#155724':s.visit_rate>=10?'#856404':'#6c757d'};">${s.visit_rate}%</span></td>
+            <td><span style="font-weight:700;color:${s.conv_rate>=40?'#155724':s.conv_rate>=20?'#856404':'#6c757d'};">${s.conv_rate}%</span></td>
+            <td>
+                <span style="font-weight:800;color:#155724;">${s.revenue>0?fmtMoneyFull(s.revenue):'—'}</span>
+                <div class="progress-mini"><div class="progress-mini-bar bar-green" style="width:${revW}%"></div></div>
+            </td>
+        </tr>`;
+    }).join('');
+
+    const grand = `<tr class="total-row">
+        <td></td>
+        <td><strong>Grand Total</strong></td>
+        <td><strong>${grandCalled.toLocaleString()}</strong></td>
+        <td><strong style="color:#8e2de2;">${grandVisits}</strong></td>
+        <td><strong style="color:#155724;">${grandPurchases}</strong></td>
+        <td></td><td></td>
+        <td><strong style="color:#155724;">${grandRev>0?fmtMoneyFull(grandRev):'—'}</strong></td>
+    </tr>`;
+
+    document.getElementById(bodyId).innerHTML = rows + grand;
+}
+
+function exportLeadSourceCSV() {
+    const id = lsMode === 'main_source' ? 'msTable' : 'lsTable';
+    exportCSV(id, lsMode + '_breakdown');
+}
+
+/* ═══════════════════════════════════════════════════════
+   PIVOT TABLE  (SC × Store)
+═══════════════════════════════════════════════════════ */
+function renderPivot(rows) {
+    if (!rows.length) {
+        document.getElementById('pivotBody').innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fas fa-th"></i>No data found</div></td></tr>`;
+        return;
+    }
+
+    const scMap = {};
+    rows.forEach(r => {
+        if (!scMap[r.sc_name]) scMap[r.sc_name] = { rows:[], totals:{ called:0, visits:0, purchases:0, revenue:0 } };
+        scMap[r.sc_name].rows.push(r);
+        scMap[r.sc_name].totals.called    += r.called;
+        scMap[r.sc_name].totals.visits    += r.visits;
+        scMap[r.sc_name].totals.purchases += r.purchases;
+        scMap[r.sc_name].totals.revenue   += r.revenue;
+    });
+
+    let grand = { called:0, visits:0, purchases:0, revenue:0 };
+    Object.values(scMap).forEach(sc => {
+        grand.called    += sc.totals.called;
+        grand.visits    += sc.totals.visits;
+        grand.purchases += sc.totals.purchases;
+        grand.revenue   += sc.totals.revenue;
+    });
+
+    let html = '';
+    const scNames = Object.keys(scMap).sort((a,b) => scMap[b].totals.called - scMap[a].totals.called);
+
+    scNames.forEach(scName => {
+        const sc = scMap[scName];
+        const t  = sc.totals;
+        sc.rows.forEach((r, idx) => {
+            html += `<tr>
+                <td style="font-weight:700;color:#1a1a2e;">${idx===0 ? esc(scName) : ''}</td>
+                <td style="text-transform:capitalize;color:#495057;">${esc(r.store.replace(/_/g,' '))}</td>
+                <td class="num-cell">${r.called}</td>
+                <td class="num-cell">${r.visits}</td>
+                <td class="num-cell">${r.purchases}</td>
+                <td class="amt-cell">${r.revenue>0 ? fmtMoneyFull(r.revenue) : '—'}</td>
+            </tr>`;
+        });
+        html += `<tr class="sc-total-row">
+            <td style="font-weight:800;">${esc(scName)} Total</td>
+            <td></td>
+            <td class="num-cell">${t.called}</td>
+            <td class="num-cell">${t.visits}</td>
+            <td class="num-cell">${t.purchases}</td>
+            <td class="amt-cell">${t.revenue>0 ? fmtMoneyFull(t.revenue) : '—'}</td>
+        </tr>`;
+    });
+
+    html += `<tr class="grand-total-row">
+        <td style="font-weight:800;">Grand Total</td>
+        <td></td>
+        <td class="num-cell">${grand.called}</td>
+        <td class="num-cell">${grand.visits}</td>
+        <td class="num-cell">${grand.purchases}</td>
+        <td class="amt-cell-wh">${fmtMoneyFull(grand.revenue)}</td>
+    </tr>`;
+
+    document.getElementById('pivotBody').innerHTML = html;
+    document.getElementById('pivotMeta').textContent =
+        `${scNames.length} SCs · ${grand.called} calls · ${grand.visits} visits · ${grand.purchases} purchases · ₹${fmtMoneyFull(grand.revenue)}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   DATE-WISE PIVOT  (SC × Store × Date)
+═══════════════════════════════════════════════════════ */
+function renderDatePivot(rows) {
+    if (!rows || !rows.length) {
+        document.getElementById('datePivotBody').innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fas fa-calendar"></i>No data found</div></td></tr>`;
+        return;
+    }
+
+    const scMap = {};
+    rows.forEach(r => {
+        if (!scMap[r.sc_name]) scMap[r.sc_name] = {};
+        if (!scMap[r.sc_name][r.store]) scMap[r.sc_name][r.store] = [];
+        scMap[r.sc_name][r.store].push(r);
+    });
+
+    let grand = { called:0, visits:0, purchases:0, revenue:0 };
+    let html  = '';
+
+    const scNames = Object.keys(scMap).sort((a,b) => {
+        const aT = Object.values(scMap[a]).flat().reduce((s,r)=>s+r.called,0);
+        const bT = Object.values(scMap[b]).flat().reduce((s,r)=>s+r.called,0);
+        return bT - aT;
+    });
+
+    scNames.forEach(scName => {
+        const storeMap  = scMap[scName];
+        let scTot = { called:0, visits:0, purchases:0, revenue:0 };
+        const storeNames = Object.keys(storeMap).sort((a,b) => {
+            return storeMap[b].reduce((s,r)=>s+r.called,0) - storeMap[a].reduce((s,r)=>s+r.called,0);
+        });
+        let firstRow = true;
+
+        storeNames.forEach(storeName => {
+            const dateRows = storeMap[storeName].sort((a,b)=>a.date.localeCompare(b.date));
+            let firstStore = true;
+
+            dateRows.forEach(r => {
+                scTot.called    += r.called;
+                scTot.visits    += r.visits;
+                scTot.purchases += r.purchases;
+                scTot.revenue   += r.revenue;
+                html += `<tr>
+                    <td style="font-weight:700;color:#1a1a2e;">${firstRow && firstStore ? esc(scName) : ''}</td>
+                    <td style="text-transform:capitalize;color:#495057;">${firstStore ? esc(storeName.replace(/_/g,' ')) : ''}</td>
+                    <td style="color:#6c757d;font-size:0.76rem;">${fmtDate(r.date)}</td>
+                    <td class="num-cell">${r.called}</td>
+                    <td class="num-cell">${r.visits}</td>
+                    <td class="num-cell">${r.purchases}</td>
+                    <td class="amt-cell">${r.revenue>0 ? fmtMoneyFull(r.revenue) : '0'}</td>
+                </tr>`;
+                firstStore = false; firstRow = false;
+            });
+        });
+
+        grand.called    += scTot.called;
+        grand.visits    += scTot.visits;
+        grand.purchases += scTot.purchases;
+        grand.revenue   += scTot.revenue;
+
+        html += `<tr class="sc-total-row">
+            <td style="font-weight:800;">${esc(scName)} Total</td>
+            <td></td><td></td>
+            <td class="num-cell">${scTot.called}</td>
+            <td class="num-cell">${scTot.visits}</td>
+            <td class="num-cell">${scTot.purchases}</td>
+            <td class="amt-cell">${scTot.revenue>0 ? fmtMoneyFull(scTot.revenue) : '—'}</td>
+        </tr>`;
+    });
+
+    html += `<tr class="grand-total-row">
+        <td style="font-weight:800;">Grand Total</td>
+        <td></td><td></td>
+        <td class="num-cell">${grand.called}</td>
+        <td class="num-cell">${grand.visits}</td>
+        <td class="num-cell">${grand.purchases}</td>
+        <td class="amt-cell-wh">${fmtMoneyFull(grand.revenue)}</td>
+    </tr>`;
+
+    document.getElementById('datePivotBody').innerHTML = html;
+    document.getElementById('datePivotMeta').textContent =
+        `${scNames.length} SCs · ${grand.called} calls · ${grand.visits} visits · ${grand.purchases} purchases · ₹${fmtMoneyFull(grand.revenue)}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   EXPORT CSV
+═══════════════════════════════════════════════════════ */
+function exportCSV(tableId, filename) {
+    const table = document.getElementById(tableId);
+    if (!table) return;
+    const rows  = table.querySelectorAll('tr');
+    const lines = [];
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('th,td');
+        const line  = Array.from(cells).map(cell => {
+            let txt = cell.innerText.replace(/\n/g,' ').replace(/\s+/g,' ').trim();
+            // strip mini-progress text noise
+            if (txt.includes('▲') || txt.includes('▼')) txt = txt.replace(/[▲▼]/g,'').trim();
+            return `"${txt.replace(/"/g,'""')}"`;
+        });
+        lines.push(line.join(','));
+    });
+    const csvContent = '\uFEFF' + lines.join('\n'); // BOM for Excel UTF-8
+    const blob = new Blob([csvContent], { type:'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${filename}_${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    showToast('CSV downloaded!', 'success');
+}
+
+/* ═══════════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════════ */
+function esc(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmtMoney(val) {
+    if (!val || val === 0) return '0';
+    if (val >= 10000000) return (val/10000000).toFixed(2) + ' Cr';
+    if (val >= 100000)   return (val/100000).toFixed(2) + ' L';
+    if (val >= 1000)     return (val/1000).toFixed(1) + 'K';
+    return Math.round(val).toLocaleString('en-IN');
+}
+
+function fmtMoneyFull(val) {
+    if (!val || val === 0) return '0';
+    return Math.round(val).toLocaleString('en-IN');
+}
+
+function showToast(msg, type='') {
+    const el = document.createElement('div');
+    el.className = `a-toast ${type}`;
+    el.textContent = msg;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+
+/* ═══════════════════════════════════════════════════════
+   KPI DRILLDOWN PANEL
+═══════════════════════════════════════════════════════ */
+function openKpiPanel(bucket, label, icon) {
+    // Update header
+    document.getElementById('kpiPanelTitle').textContent = label;
+    document.getElementById('kpiPanelIcon').className = `fas ${icon}`;
+    document.getElementById('kpiPanelCount').textContent = '…';
+
+    // Show overlay + loading state
+    document.getElementById('kpiPanelOverlay').classList.add('open');
+    document.getElementById('kpiPanelLoading').style.display = 'flex';
+    document.getElementById('kpiDdTable').style.display = 'none';
+    document.getElementById('kpiDdBody').innerHTML = '';
+    document.body.style.overflow = 'hidden';
+
+    // Build params from current filters
+    const p = new URLSearchParams(buildParams());
+    p.set('bucket', bucket);
+
+    fetch(`/asp-app/call-tracker/api/kpi-leads?${p}`)
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('kpiPanelLoading').style.display = 'none';
+            if (!d.success) { showToast('Error: ' + d.error, 'error'); return; }
+
+            const leads = d.leads || [];
+            document.getElementById('kpiPanelCount').textContent = `${leads.length.toLocaleString('en-IN')} leads`;
+
+            const OUT_CLS = {
+                'Interested':'interested', 'Not Interested':'not-interested',
+                'Callback':'callback', 'Not Connected':'not-connected',
+                'Connected':'connected', 'Voicemail':'voicemail'
+            };
+
+            if (!leads.length) {
+                document.getElementById('kpiDdBody').innerHTML =
+                    '<tr><td colspan="14" style="text-align:center;padding:2rem;color:#6c757d;">No leads found for this bucket</td></tr>';
+            } else {
+                document.getElementById('kpiDdBody').innerHTML = leads.map((l, i) => {
+                    const respCls = OUT_CLS[l.response_summary] || 'empty';
+                    const visitPill = l.visit_done === 'Y'
+                        ? '<span class="dd-pill yes">Y</span>'
+                        : '<span class="dd-pill empty">—</span>';
+                    const purchPill = l.purchase_made === 'Y'
+                        ? '<span class="dd-pill yes">Y</span>'
+                        : '<span class="dd-pill empty">—</span>';
+                    const amt = l.bill_value ? '₹' + Number(l.bill_value).toLocaleString('en-IN') : '—';
+                    return `<tr>
+                        <td style="color:#6c757d;">${i+1}</td>
+                        <td><strong>${esc(l.name) || '—'}</strong></td>
+                        <td style="font-family:monospace;">${esc(l.phone) || '—'}</td>
+                        <td>${esc(l.store) || '—'}</td>
+                        <td style="color:#667eea;font-weight:600;">${esc(l.assigned_to_crm) || '—'}</td>
+                        <td>${l.calling_date || '—'}</td>
+                        <td>${l.response_summary
+                            ? `<span class="dd-pill ${respCls}">${esc(l.response_summary)}</span>`
+                            : '<span class="dd-pill empty">—</span>'}</td>
+                        <td>${esc(l.connected_at) || '—'}</td>
+                        <td>${l.appointment_date || '—'}</td>
+                        <td>${visitPill}</td>
+                        <td>${purchPill}</td>
+                        <td style="font-weight:700;color:${l.bill_value?'#28a745':'inherit'};">${amt}</td>
+                        <td>${l.purchase_date || '—'}</td>
+                        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;" title="${esc(l.remarks)}">${esc(l.remarks) || '—'}</td>
+                    </tr>`;
+                }).join('');
+            }
+            document.getElementById('kpiDdTable').style.display = 'table';
+        })
+        .catch(err => {
+            document.getElementById('kpiPanelLoading').style.display = 'none';
+            showToast('Failed to load leads', 'error');
+        });
+}
+
+function closeKpiPanel(e) {
+    if (e && e.target !== document.getElementById('kpiPanelOverlay')) return;
+    document.getElementById('kpiPanelOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+// Close on Escape key
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        document.getElementById('kpiPanelOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - KALKI O2D Stores</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: #667eea !important;
+        }
+
+        .page-header {
+            background: white;
+            padding: 2rem 0;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .card-custom {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+            margin-bottom: 2rem;
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            border: none;
+        }
+
+        .btn-custom {
+            border-radius: 8px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .search-filters {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-custom {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-custom thead {
+            background: #f8f9fa;
+        }
+
+        .table-custom th {
+            border: none;
+            color: #333;
+            font-weight: 600;
+            padding: 1rem 0.75rem;
+        }
+
+        .table-custom td {
+            border: none;
+            padding: 1rem 0.75rem;
+            vertical-align: middle;
+        }
+
+        .table-custom tbody tr {
+            border-bottom: 1px solid #f1f1f1;
+            transition: background 0.2s ease;
+        }
+
+        .table-custom tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .role-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .role-admin { background: #ffeeba; color: #856404; }
+        .role-manager { background: #d1ecf1; color: #0c5460; }
+        .role-staff { background: #d4edda; color: #155724; }
+        .role-viewer { background: #e2e3e5; color: #383d41; }
+        .role-crm { background: #e0d7f5; color: #5a2d91; }
+        .role-crm_manager { background: #d0e8ff; color: #004080; }
+
+        .btn-action {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            margin: 0 0.1rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff3d;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .form-floating .form-control,
+        .form-floating .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .form-floating .form-control:focus,
+        .form-floating .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .modal-custom .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .modal-custom .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stats-card.pending {
+            border-left: 4px solid #ffc107;
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stats-number.pending {
+            color: #ffc107;
+        }
+
+        .stats-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #dee2e6;
+        }
+
+        .pending-section {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #ffc107;
+        }
+
+        .pending-section h5 {
+            color: #856404;
+            margin-bottom: 1rem;
+        }
+
+        .pending-user-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .tab-custom .nav-link {
+            color: #667eea;
+            font-weight: 600;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .tab-custom .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+            .btn-action {
+                margin-bottom: 0.2rem;
+                padding: 0.2rem 0.4rem;
+            }
+            .stats-card {
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-store me-2"></i>KALKI O2D
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/order-management">Orders</a>
+                <a class="nav-link" href="/activity" style="color:#667eea;font-weight:600">
+                    <i class="fas fa-chart-line me-1"></i>Activity
+                </a>
+                <a class="nav-link" href="/auth/profile">Profile</a>
+                <a class="nav-link" href="/auth/logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="page-title">
+                        <i class="fas fa-users-cog me-3"></i>User Management
+                    </h1>
+                    <p class="page-subtitle">Manage users, approvals, and permissions</p>
+                </div>
+                <div class="col-md-6 text-end d-flex gap-2 justify-content-end">
+                    <a href="/activity" class="btn btn-custom" style="background:#f0f4ff;color:#667eea;border:1.5px solid #c7d2fe">
+                        <i class="fas fa-chart-line me-2"></i>Activity Dashboard
+                    </a>
+                    <button class="btn btn-primary-custom btn-custom" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                        <i class="fas fa-user-plus me-2"></i>Add New User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Stats Cards -->
+        <div class="row" id="statsContainer">
+            <div class="col-md-2 col-6">
+                <div class="stats-card">
+                    <div class="stats-number" id="totalUsers">0</div>
+                    <div class="stats-label">Total Users</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stats-card pending">
+                    <div class="stats-number pending" id="pendingUsers">0</div>
+                    <div class="stats-label">Pending Approval</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stats-card">
+                    <div class="stats-number" id="activeUsers">0</div>
+                    <div class="stats-label">Active Users</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stats-card">
+                    <div class="stats-number" id="adminUsers">0</div>
+                    <div class="stats-label">Admins</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stats-card">
+                    <div class="stats-number" id="managerUsers">0</div>
+                    <div class="stats-label">Managers</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stats-card">
+                    <div class="stats-number" id="staffUsers">0</div>
+                    <div class="stats-label">Staff</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Approvals Section -->
+        <div class="pending-section" id="pendingSection" style="display: none;">
+            <h5><i class="fas fa-clock me-2"></i>Pending Approvals</h5>
+            <div id="pendingUsersList"></div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs tab-custom mb-3" id="userTabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#allUsers">
+                    <i class="fas fa-users me-2"></i>All Users
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#activeTab">
+                    <i class="fas fa-check-circle me-2"></i>Active
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#inactiveTab">
+                    <i class="fas fa-ban me-2"></i>Inactive
+                </a>
+            </li>
+        </ul>
+
+        <!-- Search & Filters -->
+        <div class="search-filters">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search users...">
+                        <label for="searchInput">
+                            <i class="fas fa-search me-2"></i>Search by name or email
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating">
+                        <select class="form-select" id="roleFilter">
+                            <option value="">All Roles</option>
+                            <option value="admin">Admin</option>
+                            <option value="manager">Manager</option>
+                            <option value="staff">Staff</option>
+                            <option value="viewer">Viewer</option>
+                            <option value="crm">CRM</option>
+                            <option value="crm_manager">CRM Manager</option>
+                        </select>
+                        <label for="roleFilter">Role</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating">
+                        <select class="form-select" id="storeFilter">
+                            <option value="">All Stores</option>
+                            <option value="santacruz">Santacruz</option>
+                            <option value="kalaghoda">Kala Ghoda</option>
+                            <option value="ahmedabad">Ahmedabad</option>
+                            <option value="surat">Surat</option>
+                            <option value="indore">Indore</option>
+                            <option value="delhi">Delhi</option>
+                            <option value="pitampura">Pitampura</option>
+                            <option value="hyderabad">Hyderabad</option>
+                            <option value="bangalore">Bangalore</option>
+                            <option value="ludhiana">Ludhiana</option>
+                            <option value="chennai">Chennai</option>
+                            <option value="chhatarpur">Chhatarpur</option>
+                            <option value="all">All Stores Access</option>
+                        </select>
+                        <label for="storeFilter">Store</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-floating">
+                        <select class="form-select" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="approved">Approved</option>
+                            <option value="pending">Pending</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <label for="statusFilter">Approval Status</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary btn-custom w-100 h-100" onclick="clearFilters()">
+                        <i class="fas fa-times me-2"></i>Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="card-custom">
+            <div id="alertContainer"></div>
+
+            <div class="table-responsive">
+                <table class="table table-custom mb-0" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Store</th>
+                            <th>Approval</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Users will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="loadingIndicator" class="text-center p-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="mt-2">Loading users...</div>
+            </div>
+
+            <div id="emptyState" class="empty-state d-none">
+                <i class="fas fa-users"></i>
+                <h5>No users found</h5>
+                <p>Try adjusting your search criteria or add new users.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal fade modal-custom" id="addUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-plus me-2"></i>Add New User
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addUserForm">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="addUserName" name="name" required>
+                                    <label for="addUserName">Full Name</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control" id="addUserEmail" name="email" required>
+                                    <label for="addUserEmail">Email Address</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="addUserRole" name="role" required>
+                                        <option value="staff">Staff</option>
+                                        <option value="viewer">Viewer</option>
+                                        <option value="manager">Manager</option>
+                                        <option value="admin">Admin</option>
+                                        <option value="crm">CRM</option>
+                                        <option value="crm_manager">CRM Manager</option>
+                                    </select>
+                                    <label for="addUserRole">Role</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="addUserStore" name="store" required>
+                                        <option value="santacruz">Santacruz</option>
+                                        <option value="kalaghoda">Kala Ghoda</option>
+                                        <option value="ahmedabad">Ahmedabad</option>
+                                        <option value="surat">Surat</option>
+                                        <option value="indore">Indore</option>
+                                        <option value="delhi">Delhi</option>
+                                        <option value="pitampura">Pitampura</option>
+                                        <option value="hyderabad">Hyderabad</option>
+                                        <option value="bangalore">Bangalore</option>
+                                        <option value="ludhiana">Ludhiana</option>
+                                        <option value="chennai">Chennai</option>
+                                        <option value="chhatarpur">Chhatarpur</option>
+                                        <option value="all">All Stores</option>
+                                    </select>
+                                    <label for="addUserStore">Store</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input type="password" class="form-control" id="addUserPassword" name="password" required>
+                                    <label for="addUserPassword">Password</label>
+                                </div>
+                                <small class="text-muted">Min 6 chars, at least one letter and one number</small>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom btn-custom" onclick="addUser()">
+                        <span class="btn-text">Create User</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal fade modal-custom" id="editUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-edit me-2"></i>Edit User
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editUserForm">
+                        <input type="hidden" id="editUserId">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="editUserName" name="name" required>
+                                    <label for="editUserName">Full Name</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control" id="editUserEmail" name="email" required>
+                                    <label for="editUserEmail">Email Address</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="editUserRole" name="role" required>
+                                        <option value="staff">Staff</option>
+                                        <option value="viewer">Viewer</option>
+                                        <option value="manager">Manager</option>
+                                        <option value="admin">Admin</option>
+                                        <option value="crm">CRM</option>
+                                        <option value="crm_manager">CRM Manager</option>
+                                    </select>
+                                    <label for="editUserRole">Role</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="editUserStore" name="store" required>
+                                        <option value="santacruz">Santacruz</option>
+                                        <option value="kalaghoda">Kala Ghoda</option>
+                                        <option value="ahmedabad">Ahmedabad</option>
+                                        <option value="surat">Surat</option>
+                                        <option value="indore">Indore</option>
+                                        <option value="delhi">Delhi</option>
+                                        <option value="pitampura">Pitampura</option>
+                                        <option value="hyderabad">Hyderabad</option>
+                                        <option value="bangalore">Bangalore</option>
+                                        <option value="ludhiana">Ludhiana</option>
+                                        <option value="chennai">Chennai</option>
+                                        <option value="chhatarpur">Chhatarpur</option>
+                                        <option value="all">All Stores</option>
+                                    </select>
+                                    <label for="editUserStore">Store</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom btn-custom" onclick="saveUserEdit()">
+                        <span class="btn-text">Save Changes</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div class="modal fade modal-custom" id="resetPasswordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-key me-2"></i>Reset Password
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="resetPasswordUserId">
+                    <p>Reset password for: <strong id="resetPasswordUserName"></strong></p>
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" id="newPasswordInput" placeholder="New Password">
+                        <label for="newPasswordInput">New Password (leave empty for auto-generated)</label>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        If you leave the password empty, a temporary password will be generated and sent to the user's email.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning" onclick="confirmResetPassword()">
+                        <i class="fas fa-key me-2"></i>Reset Password
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Reason Modal -->
+    <div class="modal fade modal-custom" id="rejectReasonModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger">
+                    <h5 class="modal-title text-white">
+                        <i class="fas fa-times-circle me-2"></i>Reject User
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="rejectUserId">
+                    <p>Reject registration for: <strong id="rejectUserName"></strong></p>
+                    <div class="form-floating">
+                        <textarea class="form-control" id="rejectReason" style="height: 100px" placeholder="Reason"></textarea>
+                        <label for="rejectReason">Reason for rejection</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmRejectUser()">
+                        <i class="fas fa-times me-2"></i>Reject User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let users = [];
+        let filteredUsers = [];
+        let currentTab = 'all';
+
+        // Load users on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsers();
+
+            // Set up search and filter event listeners
+            document.getElementById('searchInput').addEventListener('input', filterUsers);
+            document.getElementById('roleFilter').addEventListener('change', filterUsers);
+            document.getElementById('storeFilter').addEventListener('change', filterUsers);
+            document.getElementById('statusFilter').addEventListener('change', filterUsers);
+
+            // Tab change listener
+            document.querySelectorAll('#userTabs .nav-link').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    if (this.getAttribute('href') === '#allUsers') currentTab = 'all';
+                    else if (this.getAttribute('href') === '#activeTab') currentTab = 'active';
+                    else if (this.getAttribute('href') === '#inactiveTab') currentTab = 'inactive';
+                    filterUsers();
+                });
+            });
+        });
+
+        // Load users from server
+        async function loadUsers() {
+            try {
+                showLoading(true);
+                const response = await fetch('/auth/users/list');
+                const result = await response.json();
+
+                if (result.success) {
+                    users = result.users;
+                    filteredUsers = [...users];
+                    updateStats();
+                    renderPendingUsers();
+                    renderUsers();
+                } else {
+                    showAlert('danger', result.error || 'Failed to load users');
+                }
+
+            } catch (error) {
+                console.error('Load users error:', error);
+                showAlert('danger', 'Network error. Failed to load users.');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = users.length;
+            const pending = users.filter(u => u.approval_status === 'pending').length;
+            const active = users.filter(u => u.is_active && u.approval_status === 'approved').length;
+            const admins = users.filter(u => u.role === 'admin').length;
+            const managers = users.filter(u => u.role === 'manager').length;
+            const staff = users.filter(u => u.role === 'staff' || u.role === 'viewer').length;
+
+            document.getElementById('totalUsers').textContent = total;
+            document.getElementById('pendingUsers').textContent = pending;
+            document.getElementById('activeUsers').textContent = active;
+            document.getElementById('adminUsers').textContent = admins;
+            document.getElementById('managerUsers').textContent = managers;
+            document.getElementById('staffUsers').textContent = staff;
+        }
+
+        // Render pending users section
+        function renderPendingUsers() {
+            const pendingUsers = users.filter(u => u.approval_status === 'pending');
+            const section = document.getElementById('pendingSection');
+            const list = document.getElementById('pendingUsersList');
+
+            if (pendingUsers.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            list.innerHTML = pendingUsers.map(user => `
+                <div class="pending-user-card">
+                    <div>
+                        <strong>${user.name}</strong>
+                        <span class="text-muted">(${user.email})</span>
+                        <br>
+                        <small class="text-muted">
+                            Role: <span class="role-badge role-${user.role}">${user.role}</span>
+                            | Store: ${user.store}
+                            | Registered: ${user.created_at}
+                        </small>
+                    </div>
+                    <div>
+                        <button class="btn btn-success btn-sm me-2" onclick="approveUser(${user.id})">
+                            <i class="fas fa-check me-1"></i>Approve
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="showRejectModal(${user.id}, '${user.name}')">
+                            <i class="fas fa-times me-1"></i>Reject
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render users table
+        function renderUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('d-none');
+                return;
+            }
+
+            emptyState.classList.add('d-none');
+
+            tbody.innerHTML = filteredUsers.map(user => {
+                const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                const lastLogin = user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never';
+
+                // Approval status badge
+                let approvalBadge = '';
+                if (user.approval_status === 'pending') {
+                    approvalBadge = '<span class="status-badge status-pending">Pending</span>';
+                } else if (user.approval_status === 'rejected') {
+                    approvalBadge = '<span class="status-badge status-rejected">Rejected</span>';
+                } else {
+                    approvalBadge = '<span class="status-badge status-active">Approved</span>';
+                }
+
+                // Active status badge
+                const statusClass = user.is_active ? 'status-active' : 'status-inactive';
+                const statusText = user.is_active ? 'Active' : 'Inactive';
+
+                // Action buttons based on status
+                let actionButtons = '';
+
+                if (user.approval_status === 'pending') {
+                    actionButtons = `
+                        <button class="btn btn-sm btn-success btn-action" onclick="approveUser(${user.id})" title="Approve">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger btn-action" onclick="showRejectModal(${user.id}, '${user.name}')" title="Reject">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                } else {
+                    actionButtons = `
+                        <button class="btn btn-sm btn-outline-primary btn-action" onclick="editUser(${user.id})" title="Edit User">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-warning btn-action" onclick="showResetPasswordModal(${user.id}, '${user.name}')" title="Reset Password">
+                            <i class="fas fa-key"></i>
+                        </button>
+                        <button class="btn btn-sm ${user.is_active ? 'btn-outline-danger' : 'btn-outline-success'} btn-action"
+                                onclick="toggleUserStatus(${user.id}, ${user.is_active})"
+                                title="${user.is_active ? 'Deactivate' : 'Activate'} User">
+                            <i class="fas fa-${user.is_active ? 'ban' : 'check'}"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger btn-action" onclick="deleteUser(${user.id}, '${user.name}')" title="Delete User">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-3">${initials}</div>
+                                <div>
+                                    <div class="fw-semibold">${user.name}</div>
+                                    <small class="text-muted">ID: ${user.id}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${user.email}</td>
+                        <td>
+                            <span class="role-badge role-${user.role}">${user.role.charAt(0).toUpperCase() + user.role.slice(1)}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark">${user.store === 'all' ? 'All Stores' : user.store.charAt(0).toUpperCase() + user.store.slice(1)}</span>
+                        </td>
+                        <td>${approvalBadge}</td>
+                        <td>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </td>
+                        <td>${lastLogin}</td>
+                        <td>
+                            ${actionButtons}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Filter users
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const roleFilter = document.getElementById('roleFilter').value;
+            const storeFilter = document.getElementById('storeFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            filteredUsers = users.filter(user => {
+                const matchesSearch = !searchTerm ||
+                    user.name.toLowerCase().includes(searchTerm) ||
+                    user.email.toLowerCase().includes(searchTerm);
+
+                const matchesRole = !roleFilter || user.role === roleFilter;
+                const matchesStore = !storeFilter || user.store === storeFilter;
+                const matchesStatus = !statusFilter || user.approval_status === statusFilter;
+
+                // Tab filter
+                let matchesTab = true;
+                if (currentTab === 'active') {
+                    matchesTab = user.is_active && user.approval_status === 'approved';
+                } else if (currentTab === 'inactive') {
+                    matchesTab = !user.is_active || user.approval_status !== 'approved';
+                }
+
+                return matchesSearch && matchesRole && matchesStore && matchesStatus && matchesTab;
+            });
+
+            renderUsers();
+        }
+
+        // Clear all filters
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('roleFilter').value = '';
+            document.getElementById('storeFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            filteredUsers = [...users];
+            renderUsers();
+        }
+
+        // Add new user
+        async function addUser() {
+            const data = {
+                name: document.getElementById('addUserName').value,
+                email: document.getElementById('addUserEmail').value,
+                role: document.getElementById('addUserRole').value,
+                store: document.getElementById('addUserStore').value,
+                password: document.getElementById('addUserPassword').value
+            };
+
+            if (!data.name || !data.email || !data.password) {
+                showAlert('warning', 'Please fill in all required fields');
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/users/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('success', 'User created successfully');
+                    bootstrap.Modal.getInstance(document.getElementById('addUserModal')).hide();
+                    document.getElementById('addUserForm').reset();
+                    loadUsers();
+                } else {
+                    showAlert('danger', result.error || 'Failed to create user');
+                }
+
+            } catch (error) {
+                console.error('Add user error:', error);
+                showAlert('danger', 'Network error. Failed to create user.');
+            }
+        }
+
+        // Approve user
+        async function approveUser(userId) {
+            if (!confirm('Are you sure you want to approve this user?')) return;
+
+            try {
+                const response = await fetch(`/auth/users/${userId}/approve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('success', result.message);
+                    loadUsers();
+                } else {
+                    showAlert('danger', result.error || 'Failed to approve user');
+                }
+            } catch (error) {
+                console.error('Approve user error:', error);
+                showAlert('danger', 'Network error');
+            }
+        }
+
+        // Show reject modal
+        function showRejectModal(userId, userName) {
+            document.getElementById('rejectUserId').value = userId;
+            document.getElementById('rejectUserName').textContent = userName;
+            document.getElementById('rejectReason').value = '';
+            new bootstrap.Modal(document.getElementById('rejectReasonModal')).show();
+        }
+
+        // Confirm reject user
+        async function confirmRejectUser() {
+            const userId = document.getElementById('rejectUserId').value;
+            const reason = document.getElementById('rejectReason').value;
+
+            try {
+                const response = await fetch(`/auth/users/${userId}/reject`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reason: reason })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('success', result.message);
+                    bootstrap.Modal.getInstance(document.getElementById('rejectReasonModal')).hide();
+                    loadUsers();
+                } else {
+                    showAlert('danger', result.error || 'Failed to reject user');
+                }
+            } catch (error) {
+                console.error('Reject user error:', error);
+                showAlert('danger', 'Network error');
+            }
+        }
+
+        // Edit user
+        function editUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editUserName').value = user.name;
+            document.getElementById('editUserEmail').value = user.email;
+            document.getElementById('editUserRole').value = user.role;
+            document.getElementById('editUserStore').value = user.store;
+
+            new bootstrap.Modal(document.getElementById('editUserModal')).show();
+        }
+
+        // Save user edit
+        async function saveUserEdit() {
+            const userId = document.getElementById('editUserId').value;
+            const data = {
+                name: document.getElementById('editUserName').value,
+                email: document.getElementById('editUserEmail').value,
+                role: document.getElementById('editUserRole').value,
+                store: document.getElementById('editUserStore').value
+            };
+
+            try {
+                const response = await fetch(`/auth/users/${userId}/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('success', 'User updated successfully');
+                    bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
+                    loadUsers();
+                } else {
+                    showAlert('danger', result.error || 'Failed to update user');
+                }
+            } catch (error) {
+                console.error('Update user error:', error);
+                showAlert('danger', 'Network error');
+            }
+        }
+
+        // Show reset password modal
+        function showResetPasswordModal(userId, userName) {
+            document.getElementById('resetPasswordUserId').value = userId;
+            document.getElementById('resetPasswordUserName').textContent = userName;
+            document.getElementById('newPasswordInput').value = '';
+            new bootstrap.Modal(document.getElementById('resetPasswordModal')).show();
+        }
+
+        // Confirm reset password
+        async function confirmResetPassword() {
+            const userId = document.getElementById('resetPasswordUserId').value;
+            const newPassword = document.getElementById('newPasswordInput').value;
+
+            try {
+                const response = await fetch(`/auth/users/${userId}/reset-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: newPassword })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    let message = result.message;
+                    if (result.temp_password && !newPassword) {
+                        message += ` Temporary password: ${result.temp_password}`;
+                    }
+                    showAlert('success', message);
+                    bootstrap.Modal.getInstance(document.getElementById('resetPasswordModal')).hide();
+                } else {
+                    showAlert('danger', result.error || 'Failed to reset password');
+                }
+            } catch (error) {
+                console.error('Reset password error:', error);
+                showAlert('danger', 'Network error');
+            }
+        }
+
+        // Toggle user status (activate/deactivate)
+        async function toggleUserStatus(userId, currentStatus) {
+            const action = currentStatus ? 'deactivate' : 'activate';
+            if (!confirm(`Are you sure you want to ${action} this user?`)) return;
+
+            try {
+                const response = await fetch(`/auth/users/${userId}/${action}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('success', result.message);
+                    loadUsers();
+                } else {
+                    showAlert('danger', result.error || `Failed to ${action} user`);
+                }
+            } catch (error) {
+                console.error('Toggle user status error:', error);
+                showAlert('danger', 'Network error');
+            }
+        }
+
+        // Delete user
+        async function deleteUser(userId, userName) {
+            if (!confirm(`Are you sure you want to permanently delete "${userName}"? This action cannot be undone.`)) return;
+
+            try {
+                const response = await fetch(`/auth/users/${userId}/delete`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('success', result.message);
+                    loadUsers();
+                } else {
+                    showAlert('danger', result.error || 'Failed to delete user');
+                }
+            } catch (error) {
+                console.error('Delete user error:', error);
+                showAlert('danger', 'Network error');
+            }
+        }
+
+        // Show loading indicator
+        function showLoading(show) {
+            const loading = document.getElementById('loadingIndicator');
+            const table = document.getElementById('usersTable');
+
+            if (show) {
+                loading.classList.remove('d-none');
+                table.style.opacity = '0.5';
+            } else {
+                loading.classList.add('d-none');
+                table.style.opacity = '1';
+            }
+        }
+
+        // Show alert
+        function showAlert(type, message) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show m-3`;
+            alert.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.appendChild(alert);
+
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

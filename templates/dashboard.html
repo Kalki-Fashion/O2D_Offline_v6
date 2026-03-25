@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — KALKI O2D</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:       #F0F2F5;
+  --surface:  #FFFFFF;
+  --surface2: #F7F8FA;
+  --border:   #E2E8F0;
+  --accent:   #6C5CE7;
+  --accent2:  #E94560;
+  --gold:     #F59E0B;
+  --green:    #10B981;
+  --blue:     #3B82F6;
+  --pink:     #EC4899;
+  --text:     #1E293B;
+  --muted:    #64748B;
+  --radius:   14px;
+  --radius-sm:8px;
+  --shadow:   0 1px 8px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.05);
+  --shadow-hover: 0 4px 20px rgba(0,0,0,.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ─── NAVBAR ─── */
+.topbar {
+  background: #1E1B4B;
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 12px rgba(30,27,75,.25);
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; flex-shrink: 0;
+}
+.brand-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg, #818CF8, #6C5CE7);
+  display: grid; place-items: center;
+  font-size: 15px; color: #fff;
+}
+.brand-text { color: #fff; font-weight: 800; font-size: 16px; letter-spacing: .3px; }
+
+.nav-links { display: flex; gap: 2px; flex: 1; justify-content: center; }
+.nav-link-item {
+  display: flex; align-items: center; gap: 6px;
+  color: rgba(255,255,255,.65);
+  text-decoration: none;
+  font-size: 12.5px; font-weight: 500;
+  padding: 5px 12px; border-radius: 7px;
+  transition: all .2s; white-space: nowrap;
+}
+.nav-link-item:hover  { background: rgba(255,255,255,.12); color: #fff; }
+.nav-link-item.active { background: rgba(255,255,255,.18); color: #fff; font-weight: 600; }
+
+.nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.store-chip {
+  background: linear-gradient(135deg, #818CF8, #6C5CE7);
+  color: #fff; font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px; letter-spacing: .2px;
+}
+
+.icon-btn {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: rgba(255,255,255,.1);
+  display: grid; place-items: center;
+  color: rgba(255,255,255,.7); cursor: pointer;
+  transition: all .2s; text-decoration: none;
+  font-size: 14px; position: relative; border: none;
+}
+.icon-btn:hover { background: rgba(255,255,255,.22); color: #fff; }
+.notif-badge {
+  position: absolute; top: -4px; right: -4px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #EF4444; color: #fff;
+  font-size: 9px; font-weight: 700;
+  display: none; place-items: center;
+  border: 2px solid #1E1B4B;
+}
+
+/* Dropdowns */
+.profile-wrap { position: relative; }
+.notif-dropdown, .profile-dropdown {
+  position: absolute; top: 44px; right: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-hover);
+  z-index: 300; display: none;
+}
+.notif-dropdown.open, .profile-dropdown.open { display: block; animation: fadeDown .2s ease; }
+.notif-dropdown { width: 340px; }
+.profile-dropdown { width: 175px; overflow: hidden; }
+
+.notif-head {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 700; color: var(--text);
+}
+.notif-item {
+  padding: 11px 16px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background .15s; font-size: 12px;
+}
+.notif-item:hover { background: var(--surface2); }
+.notif-item.unread { background: #EFF6FF; border-left: 3px solid var(--blue); }
+.notif-item .ni-title { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.notif-item .ni-msg   { color: var(--muted); line-height: 1.4; }
+.notif-item .ni-time  { color: #94A3B8; font-size: 10px; margin-top: 3px; }
+
+.pd-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px; color: var(--text);
+  font-size: 13px; text-decoration: none;
+  transition: background .15s;
+}
+.pd-item:hover { background: var(--surface2); }
+.pd-divider { border: none; border-top: 1px solid var(--border); margin: 3px 0; }
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── FILTER BAR ─── */
+.filter-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  box-shadow: 0 1px 0 var(--border);
+}
+.filter-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--muted); flex-shrink: 0;
+}
+
+.date-range-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+.dr-btn {
+  padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border); background: var(--surface2);
+  color: var(--muted); cursor: pointer; transition: all .15s;
+}
+.dr-btn:hover  { border-color: var(--accent); color: var(--accent); background: #F5F3FF; }
+.dr-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.filter-sep { width: 1px; height: 26px; background: var(--border); flex-shrink: 0; }
+
+.date-input {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--text);
+  padding: 5px 10px; font-size: 12px; transition: border-color .15s;
+}
+.date-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,92,231,.1); }
+
+.store-select {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--text); padding: 5px 10px; font-size: 12px;
+}
+.store-select:focus { outline: none; border-color: var(--accent); }
+
+.btn-apply {
+  background: var(--accent); color: #fff; border: none;
+  border-radius: 7px; padding: 6px 18px; font-size: 12.5px;
+  font-weight: 600; cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-apply:hover { background: #5B4FCC; }
+
+.last-updated {
+  margin-left: auto; font-size: 11px; color: var(--muted);
+  display: flex; align-items: center; gap: 5px;
+}
+
+/* ─── MAIN ─── */
+.main {
+  padding: 22px 24px 40px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ─── AI BANNER ─── */
+.ai-banner {
+  background: linear-gradient(135deg, #6C5CE7, #818CF8);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 22px; text-decoration: none;
+  box-shadow: 0 4px 16px rgba(108,92,231,.25);
+  transition: all .2s;
+}
+.ai-banner:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,92,231,.35); }
+.ai-banner-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: rgba(255,255,255,.2);
+  display: grid; place-items: center; font-size: 20px; color: #fff; flex-shrink: 0;
+}
+.ai-banner-title { font-size: 15px; font-weight: 700; color: #fff; }
+.ai-banner-sub   { font-size: 12px; color: rgba(255,255,255,.75); margin-top: 2px; }
+.ai-banner-arrow { margin-left: auto; color: rgba(255,255,255,.8); font-size: 18px; }
+
+/* ─── SECTION HEADER ─── */
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.section-title {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 1.2px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title::before {
+  content: ''; display: block; width: 3px; height: 14px;
+  background: var(--accent); border-radius: 3px;
+}
+
+/* ─── KPI CARDS ─── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 16px; margin-bottom: 22px;
+}
+@media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 600px)  { .kpi-grid { grid-template-columns: 1fr; } }
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative; overflow: hidden;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: var(--shadow);
+}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.kpi-card::after {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px; border-radius: var(--radius) var(--radius) 0 0;
+}
+.kpi-card.purple::after { background: linear-gradient(90deg, #6C5CE7, #818CF8); }
+.kpi-card.blue::after   { background: linear-gradient(90deg, #3B82F6, #60A5FA); }
+.kpi-card.green::after  { background: linear-gradient(90deg, #10B981, #34D399); }
+.kpi-card.gold::after   { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
+
+.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.kpi-icon-wrap {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center; font-size: 18px;
+}
+.kpi-icon-wrap.purple { background: #EDE9FE; color: #6C5CE7; }
+.kpi-icon-wrap.blue   { background: #DBEAFE; color: #3B82F6; }
+.kpi-icon-wrap.green  { background: #D1FAE5; color: #10B981; }
+.kpi-icon-wrap.gold   { background: #FEF3C7; color: #F59E0B; }
+
+.kpi-badge {
+  font-size: 10px; font-weight: 700;
+  padding: 3px 8px; border-radius: 20px;
+}
+.kpi-badge.neu  { background: #F1F5F9; color: var(--muted); }
+
+.kpi-value {
+  font-size: 28px; font-weight: 800; margin: 12px 0 3px;
+  color: var(--text); line-height: 1; letter-spacing: -.5px;
+}
+.kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+.kpi-sub   { font-size: 11px; color: #94A3B8; margin-top: 4px; font-style: italic; }
+
+/* Skeleton */
+.skeleton {
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 6px;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.skel-val { height: 30px; width: 55%; margin: 12px 0 6px; }
+.skel-lbl { height: 12px; width: 40%; }
+
+/* ─── CHART CARDS ─── */
+.chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+.chart-grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 22px; }
+@media (max-width: 900px) { .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; } }
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.chart-full { margin-bottom: 22px; }
+
+.chart-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 18px;
+}
+.chart-title-text {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.chart-title-text i { font-size: 13px; }
+.chart-title-text.purple i { color: var(--accent); }
+.chart-title-text.blue   i { color: var(--blue); }
+.chart-title-text.green  i { color: var(--green); }
+.chart-title-text.gold   i { color: var(--gold); }
+.chart-title-text.pink   i { color: var(--pink); }
+.chart-title-text.red    i { color: var(--accent2); }
+
+.chart-tag {
+  font-size: 10px; font-weight: 600; padding: 2px 8px;
+  border-radius: 20px; letter-spacing: .3px;
+  background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+}
+
+/* ─── LEADERBOARD ─── */
+.leaderboard-list { list-style: none; }
+.lb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid var(--border);
+}
+.lb-item:last-child { border: none; }
+.lb-rank {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; flex-shrink: 0;
+}
+.lb-rank.r1    { background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; }
+.lb-rank.r2    { background: linear-gradient(135deg, #C0C0C0, #A8A8A8); color: #fff; }
+.lb-rank.r3    { background: linear-gradient(135deg, #CD7F32, #A0522D); color: #fff; }
+.lb-rank.other { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+.lb-name { font-size: 13px; font-weight: 600; color: var(--text); flex: 1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-val  { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lb-bar-wrap { width: 60px; height: 4px; background: #EDE9FE; border-radius: 99px; overflow: hidden; }
+.lb-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #818CF8); }
+
+/* ─── TOAST ─── */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 16px;
+  box-shadow: var(--shadow-hover);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; animation: slideUp .25s ease;
+  min-width: 220px;
+}
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error   { border-left: 3px solid var(--accent2); }
+@keyframes slideUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- ───── TOPBAR ───── -->
+<header class="topbar">
+  <a href="/dashboard" class="brand">
+    <div class="brand-icon"><i class="fas fa-crown"></i></div>
+    <span class="brand-text">KALKI O2D</span>
+  </a>
+
+  <nav class="nav-links">
+    <a class="nav-link-item" href="/order-entry"><i class="fas fa-plus-circle"></i>Order Entry</a>
+    <a class="nav-link-item" href="/order-management"><i class="fas fa-tasks"></i>Orders</a>
+    <a class="nav-link-item active" href="/dashboard"><i class="fas fa-chart-pie"></i>Dashboard</a>
+    <a class="nav-link-item" href="/pivot"><i class="fas fa-table"></i>Pivot</a>
+    <a class="nav-link-item" href="/forecast"><i class="fas fa-chart-line"></i>Forecast</a>
+    <a class="nav-link-item" href="/support"><i class="fas fa-headset"></i>Support</a>
+    {% if session.role in ['admin', 'manager'] %}
+    <a class="nav-link-item" href="/console"><i class="fas fa-cogs"></i>Console</a>
+    {% endif %}
+  </nav>
+
+  <div class="nav-right">
+    <span class="store-chip">
+      <i class="fas fa-map-marker-alt" style="font-size:9px;margin-right:4px"></i>
+      {% if selected_store == 'all' %}All Stores{% else %}{{ available_stores[selected_store] }}{% endif %}
+    </span>
+
+    <!-- Notifications -->
+    <div class="profile-wrap">
+      <button class="icon-btn" onclick="toggleNotif(event)">
+        <i class="fas fa-bell"></i>
+        <span class="notif-badge" id="notifBadge"></span>
+      </button>
+      <div class="notif-dropdown" id="notifDropdown">
+        <div class="notif-head">
+          <span>Notifications</span>
+          <button onclick="markAllRead()" style="background:none;border:none;color:var(--accent);font-size:11px;cursor:pointer;font-weight:600">Mark all read</button>
+        </div>
+        <div id="notifList" style="max-height:300px;overflow-y:auto">
+          <div style="padding:20px;text-align:center;color:var(--muted);font-size:12px">
+            <i class="fas fa-spinner fa-spin me-2"></i>Loading…
+          </div>
+        </div>
+        {% if session.role == 'admin' %}
+        <div style="padding:10px 16px;border-top:1px solid var(--border)">
+          <a href="/auth/users" style="font-size:12px;color:var(--accent);text-decoration:none;font-weight:600">
+            <i class="fas fa-users-cog me-1"></i>Manage Users
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="profile-wrap">
+      <button class="icon-btn" onclick="toggleProfile(event)"><i class="fas fa-user"></i></button>
+      <div class="profile-dropdown" id="profileDropdown">
+        <a class="pd-item" href="/auth/profile"><i class="fas fa-user-edit" style="color:var(--accent);width:16px"></i>Profile</a>
+        <a class="pd-item" href="/settings"><i class="fas fa-cog" style="color:var(--muted);width:16px"></i>Settings</a>
+        <hr class="pd-divider">
+        <a class="pd-item" href="/auth/logout"><i class="fas fa-sign-out-alt" style="color:var(--accent2);width:16px"></i>Sign Out</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ───── FILTER BAR ───── -->
+<div class="filter-bar">
+  <span class="filter-label"><i class="fas fa-calendar-alt me-1"></i>Period</span>
+
+  <div class="date-range-btns">
+    <button class="dr-btn" onclick="setRange('today',this)">Today</button>
+    <button class="dr-btn" onclick="setRange('yesterday',this)">Yesterday</button>
+    <button class="dr-btn" onclick="setRange('week',this)">This Week</button>
+    <button class="dr-btn active" onclick="setRange('month',this)">This Month</button>
+    <button class="dr-btn" onclick="setRange('30d',this)">Last 30d</button>
+    <button class="dr-btn" onclick="setRange('90d',this)">Last 90d</button>
+    <button class="dr-btn" onclick="setRange('year',this)">This Year</button>
+  </div>
+
+  <div class="filter-sep"></div>
+
+  <div style="display:flex;align-items:center;gap:8px">
+    <input type="date" class="date-input" id="startDate" value="{{ default_start }}">
+    <span style="color:var(--muted);font-size:12px">→</span>
+    <input type="date" class="date-input" id="endDate" value="{{ default_end }}">
+  </div>
+
+  {% if is_admin %}
+  <select class="store-select" id="storeSelect" onchange="loadAll()">
+    {% for store_id, store_name in available_stores.items() %}
+    <option value="{{ store_id }}" {% if store_id == selected_store %}selected{% endif %}>{{ store_name }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+
+  <button class="btn-apply" onclick="loadAll()">
+    <i class="fas fa-sync-alt"></i>Apply
+  </button>
+
+  <div class="last-updated">
+    <i class="fas fa-circle" style="font-size:7px;color:#10B981"></i>
+    <span id="lastUpdated">Loading…</span>
+  </div>
+</div>
+
+<!-- ───── MAIN ───── -->
+<div class="main">
+
+  <!-- AI Banner -->
+  <!-- <a href="/ai-report" class="ai-banner">
+    <div class="ai-banner-icon"><i class="fas fa-robot"></i></div>
+    <div>
+      <div class="ai-banner-title">AI Report Generator</div>
+      <div class="ai-banner-sub">Describe any report in plain English — get instant exports, charts &amp; insights</div>
+    </div>
+    <div class="ai-banner-arrow"><i class="fas fa-arrow-right"></i></div>
+  </a> -->
+
+  <!-- KPI Cards -->
+  <div class="section-header">
+    <div class="section-title">Key Performance Indicators</div>
+    <span style="font-size:11px;color:var(--muted)" id="kpiPeriodLabel"></span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card purple">
+      <div class="kpi-top">
+        <div class="kpi-icon-wrap purple"><i class="fas fa-shopping-bag"></i></div>
+        <span class="kpi-badge neu">Orders</span>
+      </div>
+      <div class="kpi-value" id="totalOrders"><div class="skeleton skel-val"></div></div>
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-sub" id="totalOrdersWords"></div>
+    </div>
+
+    <div class="kpi-card blue">
+      <div class="kpi-top">
+        <div class="kpi-icon-wrap blue"><i class="fas fa-rupee-sign"></i></div>
+        <span class="kpi-badge neu">Revenue</span>
+      </div>
+      <div class="kpi-value" id="totalRevenue"><div class="skeleton skel-val"></div></div>
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-sub" id="totalRevenueWords"></div>
+    </div>
+
+    <div class="kpi-card green">
+      <div class="kpi-top">
+        <div class="kpi-icon-wrap green"><i class="fas fa-chart-line"></i></div>
+        <span class="kpi-badge neu">Per Order</span>
+      </div>
+      <div class="kpi-value" id="avgOrderValue"><div class="skeleton skel-val"></div></div>
+      <div class="kpi-label">Avg Order Value</div>
+      <div class="kpi-sub" id="avgOrderValueWords"></div>
+    </div>
+
+    <div class="kpi-card gold">
+      <div class="kpi-top">
+        <div class="kpi-icon-wrap gold"><i class="fas fa-percentage"></i></div>
+        <span class="kpi-badge neu">Walk-in</span>
+      </div>
+      <div class="kpi-value" id="conversionRate"><div class="skeleton skel-val"></div></div>
+      <div class="kpi-label">Conversion Rate</div>
+      <div class="kpi-sub" id="conversionRateWords"></div>
+    </div>
+  </div>
+
+  <!-- Order Trends -->
+  <div class="chart-card chart-full">
+    <div class="chart-head">
+      <div class="chart-title-text purple"><i class="fas fa-chart-area"></i>Order Trends Over Time</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px">
+          <span style="display:inline-block;width:18px;height:2px;background:#E94560;border-radius:2px"></span>Weekend
+        </span>
+        <span class="chart-tag">Daily</span>
+      </div>
+    </div>
+    <div style="height:280px;position:relative">
+      <canvas id="orderTrendsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- SPOC + Status -->
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title-text blue"><i class="fas fa-tasks"></i>SPOC Status Distribution</div>
+        <span class="chart-tag">Horizontal Bar</span>
+      </div>
+      <div style="height:260px;position:relative">
+        <canvas id="spocStatusChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title-text green"><i class="fas fa-info-circle"></i>Order Status Distribution</div>
+        <span class="chart-tag">Horizontal Bar</span>
+      </div>
+      <div style="height:260px;position:relative">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sale Category + Source -->
+  <div class="chart-grid-3">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title-text gold"><i class="fas fa-tags"></i>Sale Category Distribution</div>
+        <span class="chart-tag">Bar</span>
+      </div>
+      <div style="height:260px;position:relative">
+        <canvas id="saleCategoryChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title-text pink"><i class="fas fa-globe"></i>Source Mix</div>
+        <span class="chart-tag">Doughnut</span>
+      </div>
+      <div style="height:260px;position:relative">
+        <canvas id="sourceChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff + Leaderboard -->
+  <div class="chart-grid-3">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title-text purple"><i class="fas fa-users"></i>Staff Performance by Final Status</div>
+        <span class="chart-tag">Stacked Bar</span>
+      </div>
+      <div style="height:320px;position:relative">
+        <canvas id="staffPerformanceChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title-text gold"><i class="fas fa-trophy"></i>Top Experts</div>
+        <span class="chart-tag">Leaderboard</span>
+      </div>
+      <ul class="leaderboard-list" id="leaderboard" style="padding-top:2px">
+        <li style="padding:20px;text-align:center;color:var(--muted);font-size:12px">
+          <i class="fas fa-spinner fa-spin me-2"></i>Loading…
+        </li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ─── Chart defaults ───────────────────────────────────────────────────────────
+Chart.defaults.color       = '#64748B';
+Chart.defaults.borderColor = '#E2E8F0';
+Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+
+const PALETTE = [
+  '#6C5CE7','#3B82F6','#10B981','#F59E0B','#EC4899',
+  '#E94560','#8B5CF6','#14B8A6','#F97316','#EF4444',
+  '#06B6D4','#84CC16'
+];
+
+let charts = {};
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function toIndianWords(n) {
+  n = Math.round(n);
+  const c = Math.floor(n/10000000), l = Math.floor((n%10000000)/100000), t = Math.floor((n%100000)/1000);
+  let p = [];
+  if (c) p.push(c+(c===1?' Crore':' Crores'));
+  if (l) p.push(l+(l===1?' Lakh':' Lakhs'));
+  if (t && !c) p.push(t+'K');
+  return p.join(' ') || n.toLocaleString('en-IN');
+}
+function fmtNum(n)  { return Number(n).toLocaleString('en-IN'); }
+function fmtRs(n)   { return '₹' + fmtNum(Math.round(n)); }
+function isWeekend(ds) { const d = new Date(ds); return d.getDay()===0||d.getDay()===6; }
+
+function getParams() {
+  const s = document.getElementById('startDate').value;
+  const e = document.getElementById('endDate').value;
+  const store = document.getElementById('storeSelect')?.value || '{{ selected_store }}';
+  return `start_date=${s}&end_date=${e}&store=${store}`;
+}
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+// ─── Date presets ─────────────────────────────────────────────────────────────
+function setRange(key, btn) {
+  document.querySelectorAll('.dr-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const today = new Date();
+  const fmt = d => d.toISOString().split('T')[0];
+  let s, e = fmt(today);
+  if      (key==='today')     { s = e; }
+  else if (key==='yesterday') { const y=new Date(today); y.setDate(y.getDate()-1); s=e=fmt(y); }
+  else if (key==='week')      { const m=new Date(today); m.setDate(today.getDate()-today.getDay()+1); s=fmt(m); }
+  else if (key==='month')     { s=fmt(new Date(today.getFullYear(),today.getMonth(),1)); }
+  else if (key==='30d')       { const d=new Date(today); d.setDate(d.getDate()-30); s=fmt(d); }
+  else if (key==='90d')       { const d=new Date(today); d.setDate(d.getDate()-90); s=fmt(d); }
+  else if (key==='year')      { s=fmt(new Date(today.getFullYear(),0,1)); }
+  document.getElementById('startDate').value = s;
+  document.getElementById('endDate').value   = e;
+  loadAll();
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+function showToast(msg, type='success') {
+  const color = type==='success' ? '#10B981' : '#E94560';
+  const icon  = type==='success' ? 'check-circle' : 'exclamation-circle';
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<i class="fas fa-${icon}" style="color:${color}"></i><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ─── Standard tooltip ─────────────────────────────────────────────────────────
+function lightTooltip() {
+  return {
+    backgroundColor: '#fff',
+    borderColor: '#E2E8F0', borderWidth: 1,
+    titleColor: '#1E293B', bodyColor: '#64748B',
+    padding: 10,
+    boxShadow: '0 4px 12px rgba(0,0,0,.1)'
+  };
+}
+
+// ─── KPIs ─────────────────────────────────────────────────────────────────────
+async function loadKPIs() {
+  try {
+    const r = await fetch(`/dashboard/api/kpi_summary?${getParams()}`);
+    const d = await r.json();
+    if (d.error) return;
+    const orders = Math.round(d.total_orders);
+    const rev    = Math.round(d.total_revenue);
+    const aov    = orders > 0 ? Math.round(rev/orders) : 0;
+    const conv   = d.conversion_rate;
+
+    document.getElementById('totalOrders').textContent      = fmtNum(orders);
+    document.getElementById('totalOrdersWords').textContent = toIndianWords(orders) + ' orders';
+    document.getElementById('totalRevenue').textContent     = fmtRs(rev);
+    document.getElementById('totalRevenueWords').textContent= '₹' + toIndianWords(rev);
+    document.getElementById('avgOrderValue').textContent    = fmtRs(aov);
+    document.getElementById('avgOrderValueWords').textContent = '₹' + toIndianWords(aov) + ' avg';
+    document.getElementById('conversionRate').textContent   = conv + '%';
+    document.getElementById('conversionRateWords').textContent = 'walk-in conversion';
+
+    const s = document.getElementById('startDate').value;
+    const e = document.getElementById('endDate').value;
+    document.getElementById('kpiPeriodLabel').textContent = s + ' — ' + e;
+  } catch(e) { console.error('KPI error:', e); }
+}
+
+// ─── Trends ───────────────────────────────────────────────────────────────────
+async function loadTrends() {
+  destroyChart('trends');
+  try {
+    const r    = await fetch(`/dashboard/api/order_trends?${getParams()}`);
+    const data = await r.json();
+    if (data.error) return;
+    const labels = data.map(d => d.order_date);
+    const values = data.map(d => d.orders);
+    const ctx    = document.getElementById('orderTrendsChart').getContext('2d');
+    const grad   = ctx.createLinearGradient(0,0,0,280);
+    grad.addColorStop(0, 'rgba(108,92,231,.18)');
+    grad.addColorStop(1, 'rgba(108,92,231,.02)');
+
+    charts.trends = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Orders',
+          data: values,
+          borderColor: '#6C5CE7',
+          backgroundColor: grad,
+          fill: true, tension: 0.4, borderWidth: 2.5,
+          pointRadius: data.length <= 60 ? 3 : 0,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#6C5CE7',
+          segment: { borderColor: ctx => isWeekend(labels[ctx.p0DataIndex]) ? '#E94560' : '#6C5CE7' }
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode:'index', intersect:false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...lightTooltip(),
+            callbacks: {
+              title: ctx => isWeekend(ctx[0].label) ? ctx[0].label + '  (Weekend)' : ctx[0].label,
+              label: ctx => '  Orders: ' + ctx.raw
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              maxTicksLimit: 20, font: { size: 10 },
+              color: ctx => isWeekend(labels[ctx.index]) ? '#E94560' : '#64748B'
+            }
+          },
+          y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+  } catch(e) { console.error('Trends error:', e); }
+}
+
+// ─── SPOC ─────────────────────────────────────────────────────────────────────
+async function loadSpoc() {
+  destroyChart('spoc');
+  try {
+    const r    = await fetch(`/dashboard/api/spoc_status_distribution?${getParams()}`);
+    const data = await r.json();
+    if (data.error) return;
+    data.sort((a,b) => b.count - a.count);
+    const ctx = document.getElementById('spocStatusChart').getContext('2d');
+    charts.spoc = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.map(d => d.spoc_status||'N/A'),
+        datasets: [{ data: data.map(d=>d.count), backgroundColor: PALETTE.map(c=>c+'CC'),
+          borderColor: PALETTE, borderWidth: 1, borderRadius: 5, borderSkipped: false }]
+      },
+      options: hBarOpts()
+    });
+  } catch(e) {}
+}
+
+// ─── Status ───────────────────────────────────────────────────────────────────
+async function loadStatus() {
+  destroyChart('status');
+  try {
+    const r    = await fetch(`/dashboard/api/status_distribution?${getParams()}`);
+    const data = await r.json();
+    if (data.error) return;
+    data.sort((a,b) => b.count - a.count);
+    const ctx = document.getElementById('statusChart').getContext('2d');
+    charts.status = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.map(d => d.status||'N/A'),
+        datasets: [{ data: data.map(d=>d.count), backgroundColor: PALETTE.slice(2).map(c=>c+'CC'),
+          borderColor: PALETTE.slice(2), borderWidth: 1, borderRadius: 5, borderSkipped: false }]
+      },
+      options: hBarOpts()
+    });
+  } catch(e) {}
+}
+
+// ─── Category ─────────────────────────────────────────────────────────────────
+async function loadCategory() {
+  destroyChart('category');
+  try {
+    const r    = await fetch(`/dashboard/api/sale_category_distribution?${getParams()}`);
+    const data = await r.json();
+    if (data.error) return;
+    data.sort((a,b) => b.count - a.count);
+    const ctx = document.getElementById('saleCategoryChart').getContext('2d');
+    charts.category = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.map(d => d.sale_category||'N/A'),
+        datasets: [{ data: data.map(d=>d.count), backgroundColor: PALETTE.slice(3).map(c=>c+'CC'),
+          borderColor: PALETTE.slice(3), borderWidth: 1, borderRadius: 5, borderSkipped: false }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend:{display:false}, tooltip: lightTooltip() },
+        scales: {
+          x: { grid:{display:false}, ticks:{font:{size:10}} },
+          y: { beginAtZero:true, grid:{color:'#F1F5F9'}, ticks:{font:{size:11}} }
+        }
+      }
+    });
+  } catch(e) {}
+}
+
+// ─── Source ───────────────────────────────────────────────────────────────────
+async function loadSource() {
+  destroyChart('source');
+  try {
+    const r    = await fetch(`/dashboard/api/source_distribution?${getParams()}`);
+    const data = await r.json();
+    if (data.error) return;
+    data.sort((a,b) => b.count - a.count);
+    const ctx = document.getElementById('sourceChart').getContext('2d');
+    charts.source = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: data.map(d => d.source||'N/A'),
+        datasets: [{ data: data.map(d=>d.count), backgroundColor: PALETTE,
+          borderColor: '#fff', borderWidth: 3, hoverBorderWidth: 4 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '62%',
+        plugins: {
+          legend: { position:'bottom', labels:{ padding:10, font:{size:11} } },
+          tooltip: lightTooltip()
+        }
+      }
+    });
+  } catch(e) {}
+}
+
+// ─── Staff ────────────────────────────────────────────────────────────────────
+async function loadStaff() {
+  destroyChart('staff');
+  try {
+    const r    = await fetch(`/dashboard/api/staff_performance?${getParams()}`);
+    const data = await r.json();
+    if (data.error) return;
+
+    const allStatuses = new Set();
+    data.forEach(e => Object.keys(e.statuses).forEach(s => allStatuses.add(s)));
+    const statusArr = Array.from(allStatuses).sort();
+
+    const datasets = statusArr.map((s,i) => ({
+      label: s,
+      data: data.map(e => e.statuses[s]||0),
+      backgroundColor: PALETTE[i%PALETTE.length]+'CC',
+      borderColor: PALETTE[i%PALETTE.length],
+      borderWidth: 1, borderRadius: 4, borderSkipped: false
+    }));
+
+    const ctx = document.getElementById('staffPerformanceChart').getContext('2d');
+    charts.staff = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: data.map(d=>d.kalki_expert), datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode:'index', intersect:false },
+        plugins: {
+          legend: { position:'bottom', labels:{padding:10,font:{size:10}} },
+          tooltip: lightTooltip()
+        },
+        scales: {
+          x: { stacked:true, grid:{display:false}, ticks:{font:{size:10},maxRotation:40} },
+          y: { stacked:true, beginAtZero:true, grid:{color:'#F1F5F9'} }
+        }
+      }
+    });
+
+    // Leaderboard
+    const sorted = [...data].sort((a,b) => {
+      return Object.values(b.statuses).reduce((s,v)=>s+v,0) - Object.values(a.statuses).reduce((s,v)=>s+v,0);
+    });
+    const maxVal = Math.max(...sorted.map(e => Object.values(e.statuses).reduce((s,v)=>s+v,0)), 1);
+    const lbHtml = sorted.slice(0,8).map((e,i) => {
+      const total = Object.values(e.statuses).reduce((s,v)=>s+v,0);
+      const pct   = Math.round(total/maxVal*100);
+      const rc    = i===0?'r1':i===1?'r2':i===2?'r3':'other';
+      return `<li class="lb-item">
+        <div class="lb-rank ${rc}">${i+1}</div>
+        <div class="lb-name">${e.kalki_expert||'—'}</div>
+        <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%"></div></div>
+        <div class="lb-val">${fmtNum(total)}</div>
+      </li>`;
+    }).join('');
+    document.getElementById('leaderboard').innerHTML = lbHtml ||
+      '<li style="padding:16px;text-align:center;color:var(--muted);font-size:12px">No data</li>';
+  } catch(e) { console.error('Staff error:', e); }
+}
+
+// ─── hBar options ─────────────────────────────────────────────────────────────
+function hBarOpts() {
+  return {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{display:false}, tooltip: lightTooltip() },
+    scales: {
+      x: { beginAtZero:true, grid:{color:'#F1F5F9'}, ticks:{font:{size:10}} },
+      y: { grid:{display:false}, ticks:{font:{size:10}} }
+    }
+  };
+}
+
+// ─── Load All ─────────────────────────────────────────────────────────────────
+function loadAll() {
+  loadKPIs(); loadTrends(); loadSpoc(); loadStatus(); loadCategory(); loadSource(); loadStaff();
+  const t = new Date();
+  document.getElementById('lastUpdated').textContent =
+    'Updated ' + t.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
+}
+
+// ─── Notifications ───────────────────────────────────────────────────────────
+const _NK_DATA='o2d_notif_data', _NK_TS='o2d_notif_ts', _NK_LOCK='o2d_notif_lock';
+const _TTL=30000;
+
+function toggleNotif(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('notifDropdown');
+  const open = dd.classList.contains('open');
+  document.getElementById('profileDropdown').classList.remove('open');
+  dd.classList.toggle('open', !open);
+  if (!open) loadNotifs();
+}
+function toggleProfile(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('profileDropdown');
+  document.getElementById('notifDropdown').classList.remove('open');
+  dd.classList.toggle('open');
+}
+document.addEventListener('click', () => {
+  document.getElementById('notifDropdown').classList.remove('open');
+  document.getElementById('profileDropdown').classList.remove('open');
+});
+
+function _renderNotifs(data) {
+  const badge = document.getElementById('notifBadge');
+  const list  = document.getElementById('notifList');
+  const count = data.unread_count || 0;
+  if (badge) {
+    if (count > 0) { badge.textContent = count>99?'99+':count; badge.style.display='grid'; }
+    else { badge.style.display='none'; }
+  }
+  if (!list) return;
+  if (!data.notifications?.length) {
+    list.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px"><i class="fas fa-bell-slash me-2"></i>No notifications</div>';
+    return;
+  }
+  list.innerHTML = data.notifications.map(n=>`
+    <div class="notif-item ${!n.is_read?'unread':''}" onclick="handleNotif(${n.id},'${n.link||''}')">
+      <div class="ni-title">${n.title}</div>
+      <div class="ni-msg">${n.message}</div>
+      <div class="ni-time">${n.time_ago||''}</div>
+    </div>`).join('');
+}
+
+async function loadNotifs() {
+  try {
+    const ts=parseInt(localStorage.getItem(_NK_TS)||'0');
+    const raw=localStorage.getItem(_NK_DATA);
+    if (raw&&(Date.now()-ts)<_TTL){_renderNotifs(JSON.parse(raw));return;}
+  } catch(e){}
+  const lock=parseInt(localStorage.getItem(_NK_LOCK)||'0');
+  if ((Date.now()-lock)<5000){setTimeout(loadNotifs,1500);return;}
+  localStorage.setItem(_NK_LOCK,String(Date.now()));
+  try {
+    const res=await fetch('/api/notifications');
+    const data=await res.json();
+    if (!data.success) return;
+    localStorage.setItem(_NK_DATA,JSON.stringify(data));
+    localStorage.setItem(_NK_TS,String(Date.now()));
+    _renderNotifs(data);
+  } catch(e){console.error(e);}
+  finally{localStorage.removeItem(_NK_LOCK);}
+}
+
+async function handleNotif(id, link) {
+  try {
+    await fetch(`/api/notifications/${id}/read`,{method:'PUT'});
+    localStorage.removeItem(_NK_DATA);
+    if (link) window.location.href=link; else loadNotifs();
+  } catch(e){}
+}
+
+async function markAllRead() {
+  try {
+    await fetch('/api/notifications/mark-all-read',{method:'PUT'});
+    localStorage.removeItem(_NK_DATA);
+    loadNotifs();
+    showToast('All notifications marked as read');
+  } catch(e){}
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => { loadAll(); loadNotifs(); });
+setInterval(loadNotifs, 60000);
+
+{% if is_admin %}
+document.getElementById('storeSelect')?.addEventListener('change', loadAll);
+{% endif %}
+</script>
+</body>
+</html>

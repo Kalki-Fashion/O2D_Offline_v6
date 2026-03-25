@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pivot - O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 20px;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+    
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+    
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            font-size: 14px;
+            padding-top: 60px;
+        }
+    
+        /* NAVBAR */
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+    
+        .navbar-custom .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+    
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+    
+        .navbar-center {
+            display: flex;
+            justify-content: center;
+            flex: 2;
+        }
+    
+        .navbar-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex: 1;
+        }
+    
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            margin: 0;
+            text-decoration: none;
+        }
+    
+        .store-badge {
+            background: var(--primary-gradient);
+            color: white !important;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            border: none;
+            text-shadow: none;
+        }
+    
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            padding: 0.3rem 0.8rem !important;
+            margin: 0 0.4rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+    
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+    
+        .navbar-toggler {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+    
+        .navbar-toggler-icon {
+            filter: brightness(0) invert(1);
+        }
+    
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 0.5rem;
+        }
+    
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+    
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+    
+        /* FILTER BAR – LIGHT GRAY BACKGROUND, COMPACT */
+        .filter-container {
+            background: #e5e7eb;              /* light gray strip behind bar */
+            padding: 10px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+    
+        .filter-bar {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: #f9fafb;              /* light grayish bar itself */
+            padding: 8px 14px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            border: 1px solid #d4d4d8;
+        }
+    
+        .filter-group,
+        .date-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+    
+        .filter-bar label {
+            font-weight: 600;                  /* bolder labels */
+            font-size: 12px;
+            margin-right: 2px;
+            color: #374151;
+        }
+    
+        .filter-bar select,
+        .filter-bar input {
+            padding: 4px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            font-size: 12px;
+            background: #ffffff;
+            min-width: 120px;
+            color: #111827;
+        }
+    
+        .filter-bar select:focus,
+        .filter-bar input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 1px rgba(99,102,241,0.35);
+        }
+    
+        .date-group input {
+            width: 120px;
+        }
+    
+        .filter-bar #searchTerm {
+            width: 190px;
+        }
+
+        /* Multi-select dropdown styling */
+        .filter-bar select[multiple] {
+            height: auto;
+            min-height: 32px;
+            max-height: 32px;
+            overflow-y: auto;
+            cursor: pointer;
+            padding-right: 24px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+        }
+
+        .filter-bar select[multiple]:focus {
+            max-height: 250px;
+        }
+
+        .filter-bar select[multiple] option {
+            padding: 6px 8px;
+            border-radius: 4px;
+            margin: 2px 0;
+        }
+
+        .filter-bar select[multiple] option:checked {
+            background: #6366f1;
+            color: white;
+        }
+
+        .filter-bar .btn {
+            padding: 6px 14px;
+            font-size: 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+    
+        .btn-apply {
+            background: #16a34a;
+            color: white;
+            border: none;
+        }
+    
+        .btn-apply:hover {
+            background: #15803d;
+        }
+    
+        .btn-reset {
+            background: #e5e7eb;
+            color: #374151;
+            border: none;
+        }
+    
+        .btn-reset:hover {
+            background: #d1d5db;
+        }
+    
+        /* MAIN CONTAINER */
+        .main-container {
+            padding: 20px;
+            max-width: 100%;
+        }
+    
+        /* SECTION CARDS */
+        .section-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+    
+        .section-header {
+            padding: 10px 20px;
+            color: white;
+            font-weight: 700;                  /* bolder section headers */
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    
+        .section-header.alterations {
+            background: #000000;
+        }
+    
+        .section-header.ready-overall {
+            background: #000000;
+        }
+    
+        .section-header.mto {
+            background: #1e3a8a;
+        }
+    
+        .section-header.ready-mto {
+            background: #1e3a8a;
+        }
+    
+        .section-badge {
+            background: rgba(255,255,255,0.25);
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+    
+        /* SOURCE FILTER ROW */
+        .source-filter-bar {
+            background: #f8f9fa;
+            padding: 8px 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+    
+        .source-filter-bar label {
+            font-weight: 600;
+            font-size: 12px;
+            margin: 0;
+        }
+    
+        .source-filter-bar select {
+            padding: 5px 10px;
+            font-size: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    
+        /* PIVOT TABLES */
+        .table-container {
+            overflow-x: auto;
+            padding: 12px;
+        }
+    
+        .pivot-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            table-layout: fixed;
+        }
+    
+        .pivot-table th {
+            background: #f3f4f6;
+            padding: 8px 6px;
+            text-align: center;
+            font-weight: 800;                 /* bolder headers */
+            border: 1px solid #dee2e6;
+            font-size: 12px;
+            white-space: nowrap;
+            color: #111827;
+        }
+    
+        .pivot-table th:first-child {
+            width: 180px;
+            text-align: left;
+        }
+    
+        .pivot-table th:not(:first-child) {
+            width: 90px;
+        }
+    
+        .pivot-table td {
+            padding: 6px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+    
+        .pivot-table td:first-child {
+            text-align: left;
+            padding-left: 12px;
+        }
+    
+        .pivot-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+    
+        .spoc-label {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+    
+        .pivot-cell {
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            min-width: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+    
+        .pivot-cell.has-data {
+            color: #1976d2;
+        }
+    
+        .pivot-cell.has-data:hover {
+            background: #e3f2fd;
+            transform: scale(1.08);
+        }
+    
+        .pivot-cell.zero {
+            color: #ccc;
+            cursor: default;
+        }
+    
+        .total-col {
+            background: #fff9e6 !important;
+            font-weight: 700;
+        }
+    
+        .totals-row {
+            background: #fffbeb !important;
+            font-weight: 700;
+        }
+    
+        .totals-row td {
+            border-top: 2px solid #fbbf24 !important;
+        }
+    
+        @keyframes countUpdate {
+            0% { background: #fff9e6; transform: scale(1); }
+            50% { background: #fef3c7; transform: scale(1.15); }
+            100% { background: #fff9e6; transform: scale(1); }
+        }
+    
+        .pivot-cell.updating {
+            animation: countUpdate 0.5s ease;
+        }
+    
+        /* LOADING */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+    
+        .loading.show {
+            display: flex;
+        }
+    
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+    </style>  
+    
+</head>
+<body>
+    <!-- Fixed Navigation -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <div class="navbar-left">
+            <a class="navbar-brand" href="/">KALKI</a>
+            <span class="store-badge">
+                <i class="fas fa-map-marker-alt fa-xs me-1"></i>
+                {{ user_store|upper }}
+            </span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-center">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-entry">
+                            <i class="fas fa-plus-circle me-1"></i>Order Entry
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-management">
+                            <i class="fas fa-tasks me-1"></i>Order Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/new-pivot">
+                            <i class="fas fa-chart-bar me-1"></i>Pivot
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pivot">
+                            <i class="fas fa-archive me-1"></i>Rack
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('crm_trial.crm_trial') }}">
+                            <i class="fas fa-phone me-1"></i>Trial
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/forecast"><i class="fas fa-chart-line me-1"></i>Forecast</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <ul class="navbar-nav">
+                <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                {% if session.role in ['admin', 'manager'] %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/console">
+                        <i class="fas fa-cogs me-1"></i>Console
+                    </a>
+                </li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i><span>{{ user_name }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav> 
+
+    <!-- Centered Filter Bar with Highlight -->
+    <!-- Centered Filter Bar with Search -->
+<div class="filter-container">
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>Store:</label>
+            <select id="storeFilter" onchange="loadAllPivots()">
+                <option value="all">All Stores</option>
+            </select>
+        </div>
+
+        <div class="date-group">
+            <label>Date:</label>
+            <input type="date" id="dateFrom" placeholder="From">
+            <span>to</span>
+            <input type="date" id="dateTo" placeholder="To">
+        </div>
+
+        <div class="filter-group">
+            <label>Category:</label>
+            <select id="categoryFilter">
+                <option value="all">All</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Sale Category <b style="color: red;">*</b>  :</label>
+            <select id="saleCategory" multiple size="1" style="min-width: 150px;">
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Source:</label>
+            <select id="globalSource">
+                <option value="all">All</option>
+            </select>
+        </div>
+
+        <!-- NEW SEARCH FILTER -->
+        <div class="filter-group">
+            <label>Search:</label>
+            <input type="text" id="searchTerm" placeholder="Invoice / Client Number" style="width: 180px;">
+        </div>
+
+        <button class="btn btn-apply" onclick="applyFilters()">
+            <i class="fas fa-filter"></i> Apply
+        </button>
+        <button class="btn btn-reset" onclick="resetFilters()">
+            <i class="fas fa-undo"></i> Reset
+        </button>
+    </div>
+</div>
+
+
+    <!-- Loading Overlay -->
+    <div class="loading" id="loading">
+        <div class="spinner-border text-primary"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        
+        <!-- 1. ALTERATIONS SECTION (Black header) -->
+        <div class="section-card">
+            <div class="section-header alterations">
+                <span>ALTERATIONS</span>
+                <span class="section-badge" id="alterationsTotal">0</span>
+            </div>
+            <div class="table-container">
+                <table class="pivot-table">
+                    <thead>
+                        <tr>
+                            <th>SPOC Status</th>
+                            <th>1-Delay</th>
+                            <th>2-Today</th>
+                            <th>3-Tmrw</th>
+                            <th>4-3 Days</th>
+                            <th>5-4 Days</th>
+                            <th>6-5 Days</th>
+                            <th>7-6 Days</th>
+                            <th>8-7 Days</th>
+                            <th>After 8 Days</th>
+                            <th>No EDD</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alterationsBody">
+                        <tr><td colspan="12" class="text-center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. READY SECTION - OVERALL (Black header) -->
+        <div class="section-card">
+            <div class="section-header ready-overall">
+                <span>READY</span>
+                <span class="section-badge" id="readyOverallTotal">0</span>
+            </div>
+            <div class="table-container">
+                <table class="pivot-table">
+                    <thead>
+                        <tr>
+                            <th>SPOC Status</th>
+                            <th>1-Delay</th>
+                            <th>2-Today</th>
+                            <th>3-Tmrw</th>
+                            <th>4-3 Days</th>
+                            <th>5-4 Days</th>
+                            <th>6-5 Days</th>
+                            <th>7-6 Days</th>
+                            <th>8-7 Days</th>
+                            <th>After 8 Days</th>
+                            <th>No EDD</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="readyOverallBody">
+                        <tr><td colspan="12" class="text-center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. MTO SECTION (Dark Blue header) -->
+        <div class="section-card">
+            <div class="section-header mto">
+                <span>MTO (In Process)</span>
+                <span class="section-badge" id="mtoTotal">0</span>
+            </div>
+            <div class="source-filter-bar">
+                <label>MTO Source Filter:</label>
+                <select id="mtoSourceFilter" onchange="loadMTOPivots()">
+                    <option value="all">All (HP + Supplier)</option>
+                    <option value="HP">HP Only</option>
+                    <option value="Supplier">Supplier Only</option>
+                </select>
+            </div>
+            <div class="table-container">
+                <table class="pivot-table">
+                    <thead>
+                        <tr>
+                            <th>SPOC Status</th>
+                            <th>1-Delay</th>
+                            <th>2-Today</th>
+                            <th>3-Tmrw</th>
+                            <th>4-3 Days</th>
+                            <th>5-4 Days</th>
+                            <th>6-5 Days</th>
+                            <th>7-6 Days</th>
+                            <th>8-7 Days</th>
+                            <th>After 8 Days</th>
+                            <th>No EDD</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mtoBody">
+                        <tr><td colspan="12" class="text-center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. READY SECTION - MTO ONLY (Dark Blue header) -->
+        <div class="section-card">
+            <div class="section-header ready-mto">
+                <span>READY (MTO ONLY)</span>
+                <span class="section-badge" id="readyMtoTotal">0</span>
+            </div>
+            <div class="table-container">
+                <table class="pivot-table">
+                    <thead>
+                        <tr>
+                            <th>SPOC Status</th>
+                            <th>1-Delay</th>
+                            <th>2-Today</th>
+                            <th>3-Tmrw</th>
+                            <th>4-3 Days</th>
+                            <th>5-4 Days</th>
+                            <th>6-5 Days</th>
+                            <th>7-6 Days</th>
+                            <th>8-7 Days</th>
+                            <th>After 8 Days</th>
+                            <th>No EDD</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="readyMtoBody">
+                        <tr><td colspan="12" class="text-center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let currentStore = 'all';
+const dateColumns = ['1-Delay', '2-Today', '3-Tmrw', '4-3 Days', '5-4 Days', '6-5 Days', '7-6 Days', '8-7 Days', 'After 8 Days', 'FALSE'];
+let previousData = {};
+
+$(document).ready(function() {
+    console.log('🚀 Page loaded');
+    loadStores();
+    loadRegularCategories();
+    loadSaleCategories();
+    loadSources();
+    loadAllPivots();
+    
+    // Real-time search
+    let searchTimeout;
+    $('#searchTerm').on('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            console.log('🔍 Real-time search triggered');
+            loadAllPivots();
+        }, 500);
+    });
+});
+
+function loadStores() {
+    $.get('/new-pivot/api/stores/list', function(r) {
+        if (r.success) {
+            $('#storeFilter').html(r.stores.map(s => `<option value="${s.value}">${s.label}</option>`).join(''));
+        }
+    });
+}
+
+function loadRegularCategories() {
+    $.get('/new-pivot/api/sale-categories/list', function(r) {
+        if (r.success) {
+            $('#categoryFilter').html('<option value="all">All</option>' +
+                r.categories.map(c => `<option value="${c.value}">${c.label}</option>`).join(''));
+        }
+    });
+}
+
+function loadSaleCategories() {
+    const fixedCategories = [
+            'Suit', 'Saree', 'Lehenga', 'Mens Wear',
+            'Ready Saree', 'Gown', 'Indowestern', 'Blouse',
+            'Dupatta', 'Kids Wear', 'Kurti', 'Jewellery',
+            'Bag', 'Mens Footwear', 'Jacket', 'Swatch',
+            'Mens Safa', 'Mens Stole', 'Mens Tuxedo', 'Mens Sherwani',
+            'Mens Kurta', 'Anarkali', 'Frills', 'Sleeves',
+            'Pagdi', 'Dhoti', 'Courier Charges', 'Order customization',
+            'Jodhpuri', 'Women footwear', 'Complete Custom', 'Extra Charges',
+            'Mala', 'Kamar Patta', 'Belt', 'Cape'
+    ];
+
+    const options = fixedCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+    $('#saleCategory').html(options);
+}
+
+function loadSources() {
+    $.get('/new-pivot/api/global-sources/list', function(r) {
+        if (r.success) {
+            $('#globalSource').html('<option value="all">All</option>' + 
+                r.sources.map(s => `<option value="${s.value}">${s.label}</option>`).join(''));
+        }
+    });
+}
+
+function getFilterParams() {
+    const params = [];
+    const dateFrom = $('#dateFrom').val();
+    const dateTo = $('#dateTo').val();
+    const category = $('#categoryFilter').val();
+    const selectedSaleCategories = $('#saleCategory').val(); // Array of selected values
+    const source = $('#globalSource').val();
+    const searchTerm = $('#searchTerm').val().trim();
+
+    console.log('🔍 getFilterParams - Search:', searchTerm); // DEBUG
+    console.log('📂 getFilterParams - Category:', category); // DEBUG
+    console.log('📂 getFilterParams - Sale Categories:', selectedSaleCategories); // DEBUG
+
+    if (dateFrom) params.push(`date_from=${dateFrom}`);
+    if (dateTo) params.push(`date_to=${dateTo}`);
+
+    // Handle regular category filter (single select)
+    if (category && category !== 'all') {
+        params.push(`category=${encodeURIComponent(category)}`);
+    }
+
+    // Handle multi-select sale categories
+    if (selectedSaleCategories && selectedSaleCategories.length > 0) {
+        selectedSaleCategories.forEach(cat => {
+            params.push(`sale_category=${encodeURIComponent(cat)}`);
+        });
+    }
+
+    if (source && source !== 'all') params.push(`global_source=${encodeURIComponent(source)}`);
+    if (searchTerm) params.push(`search=${encodeURIComponent(searchTerm)}`);
+
+    const filterString = params.join('&');
+    console.log('📡 Full filters:', filterString); // DEBUG
+    return filterString;
+}
+
+function applyFilters() {
+    console.log('✅ APPLY clicked');
+    loadAllPivots();
+}
+
+function resetFilters() {
+    console.log('🔄 RESET clicked');
+    $('#dateFrom, #dateTo').val('');
+    $('#categoryFilter').val('all'); // Reset regular category
+    $('#saleCategory').val([]); // Clear all selections for sale category multi-select
+    $('#globalSource').val('all');
+    $('#searchTerm').val('');
+    loadAllPivots();
+}
+
+function loadAllPivots() {
+    currentStore = $('#storeFilter').val();
+    console.log('🔄 Loading all pivots for store:', currentStore);
+    loadAlterationsPivot();
+    loadReadyOverallPivot();
+    loadMTOPivots();
+}
+
+function loadAlterationsPivot() {
+    const filters = getFilterParams();
+    const url = `/new-pivot/api/pivot-table?store=${currentStore}${filters ? '&' + filters : ''}`;
+    console.log('📡 Alterations URL:', url); // DEBUG
+    
+    $.get(url, function(r) {
+        if (r.success) {
+            renderPivotTable('alterations', r.pivot_data.Alterations, r.section_config.Alterations, 'new-pivot');
+            updateBadgeWithAnimation('alterationsTotal', r.section_totals.Alterations);
+        }
+    });
+}
+
+function loadReadyOverallPivot() {
+    const filters = getFilterParams();
+    const url = `/new-pivot/api/pivot-table?store=${currentStore}${filters ? '&' + filters : ''}`;
+    console.log('📡 Ready URL:', url); // DEBUG
+    
+    $.get(url, function(r) {
+        if (r.success) {
+            renderPivotTable('readyOverall', r.pivot_data.Ready, r.section_config.Ready, 'new-pivot');
+            updateBadgeWithAnimation('readyOverallTotal', r.section_totals.Ready);
+        }
+    });
+}
+
+function loadMTOPivots() {
+    const filters = getFilterParams();
+    const sourceFilter = $('#mtoSourceFilter').val();
+    const url = `/mto-pivot/api/pivot-table?store=${currentStore}&source=${sourceFilter}${filters ? '&' + filters : ''}`;
+    console.log('📡 MTO URL:', url); // DEBUG
+    
+    $.get(url, function(r) {
+        if (r.success) {
+            renderPivotTable('mto', r.pivot_data.MTO, r.section_config.MTO, 'mto-pivot', sourceFilter);
+            renderPivotTable('readyMto', r.pivot_data.Ready, r.section_config.Ready, 'mto-pivot', sourceFilter);
+            updateBadgeWithAnimation('mtoTotal', r.section_totals.MTO);
+            updateBadgeWithAnimation('readyMtoTotal', r.section_totals.Ready);
+        }
+    });
+}
+
+// [Keep ALL your existing functions below EXACTLY the same]
+function updateBadgeWithAnimation(badgeId, newValue) {
+    const badge = $(`#${badgeId}`);
+    const oldValue = parseInt(badge.text().replace(/,/g, '')) || 0;
+    
+    if (oldValue !== newValue) {
+        badge.addClass('updating');
+        badge.text(newValue.toLocaleString());
+        setTimeout(() => badge.removeClass('updating'), 500);
+    } else {
+        badge.text(newValue.toLocaleString());
+    }
+}
+
+function renderPivotTable(sectionId, data, statuses, apiPrefix, sourceFilter = '') {
+    const tbody = $(`#${sectionId}Body`);
+    const sectionKey = `${sectionId}_${currentStore}_${sourceFilter}`;
+    
+    if (!previousData[sectionKey]) {
+        previousData[sectionKey] = {};
+    }
+
+    let columnTotals = {};
+    dateColumns.forEach(col => columnTotals[col] = 0);
+
+    let sectionName = 'Alterations';
+    if (sectionId === 'readyOverall' || sectionId === 'readyMto') sectionName = 'Ready';
+    if (sectionId === 'mto') sectionName = 'MTO';
+
+    let rows = [];
+
+    statuses.forEach(status => {
+        const statusData = data[status] || {};
+        let row = `<tr><td class="spoc-label">${status}</td>`;
+
+        dateColumns.forEach(col => {
+            const count = statusData[col] || 0;
+            columnTotals[col] += count;
+            
+            const cellKey = `${status}_${col}`;
+            const prevCount = previousData[sectionKey][cellKey] || 0;
+            const hasChanged = (prevCount !== count && prevCount !== undefined);
+            
+            previousData[sectionKey][cellKey] = count;
+            
+            const cls = count > 0 ? 'pivot-cell has-data' : 'pivot-cell zero';
+            const updateCls = hasChanged ? ' updating' : '';
+            const click = count > 0 ? `onclick="openOrders('${apiPrefix}','${sectionName}','${status}','${col}','${sourceFilter}')"` : '';
+            row += `<td><span class="${cls}${updateCls}" ${click}>${count || '-'}</span></td>`;
+        });
+
+        const total = statusData.total || 0;
+        const totalKey = `${status}_total`;
+        const prevTotal = previousData[sectionKey][totalKey] || 0;
+        const totalChanged = (prevTotal !== total && prevTotal !== undefined);
+        
+        previousData[sectionKey][totalKey] = total;
+        
+        const totalClick = total > 0 ? `onclick="openOrdersByStatus('${apiPrefix}','${sectionName}','${status}','${sourceFilter}')"` : '';
+        const totalUpdateCls = totalChanged ? ' updating' : '';
+        row += `<td class="total-col"><span class="pivot-cell has-data${totalUpdateCls}" ${totalClick}>${total}</span></td></tr>`;
+        rows.push(row);
+    });
+
+    let totalsRow = '<tr class="totals-row"><td class="spoc-label">Total</td>';
+    let grandTotal = 0;
+    
+    dateColumns.forEach(col => {
+        const colTotal = columnTotals[col];
+        grandTotal += colTotal;
+        
+        const colKey = `column_${col}`;
+        const prevColTotal = previousData[sectionKey][colKey] || 0;
+        const colChanged = (prevColTotal !== colTotal && prevColTotal !== undefined);
+        
+        previousData[sectionKey][colKey] = colTotal;
+        
+        const cls = colTotal > 0 ? 'pivot-cell has-data' : 'pivot-cell zero';
+        const updateCls = colChanged ? ' updating' : '';
+        const click = colTotal > 0 ? `onclick="openOrdersByDate('${apiPrefix}','${sectionName}','${col}','${sourceFilter}')"` : '';
+        totalsRow += `<td><span class="${cls}${updateCls}" ${click}>${colTotal || '-'}</span></td>`;
+    });
+    
+    totalsRow += `<td class="total-col">${grandTotal}</td></tr>`;
+    rows.push(totalsRow);
+
+    tbody.html(rows.join(''));
+}
+
+function openOrders(api, section, status, date, source) {
+    const filters = getFilterParams();
+    let url = `/${api}/orders?section=${encodeURIComponent(section)}&spoc_status=${encodeURIComponent(status)}&date=${encodeURIComponent(date)}&store=${currentStore}`;
+    if (source) url += `&source=${encodeURIComponent(source)}`;
+    if (filters) url += `&${filters}`;
+    console.log('🔗 Opening orders:', url); // DEBUG
+    window.open(url, '_blank');
+}
+
+function openOrdersByStatus(api, section, status, source) {
+    const filters = getFilterParams();
+    let url = `/${api}/orders?section=${encodeURIComponent(section)}&spoc_status=${encodeURIComponent(status)}&date=all_dates&store=${currentStore}`;
+    if (source) url += `&source=${encodeURIComponent(source)}`;
+    if (filters) url += `&${filters}`;
+    window.open(url, '_blank');
+}
+
+function openOrdersByDate(api, section, date, source) {
+    const filters = getFilterParams();
+    let url = `/${api}/orders?section=${encodeURIComponent(section)}&spoc_status=all_statuses&date=${encodeURIComponent(date)}&store=${currentStore}`;
+    if (source) url += `&source=${encodeURIComponent(source)}`;
+    if (filters) url += `&${filters}`;
+    window.open(url, '_blank');
+}
+</script>
+
+</body>
+</html>

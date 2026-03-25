@@ -1,0 +1,2947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASP APP - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 10px;
+            --shadow: 0 5px 15px rgba(0,0,0,0.2);
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --fms-accent: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            margin: 0; padding: 0;
+        }
+
+        /* ── NAVBAR ─────────────────────────────────── */
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+        }
+        .navbar-custom .container-fluid { display: flex; justify-content: space-between; align-items: center; }
+        .navbar-left  { display: flex; align-items: center; gap: 0.75rem; flex: 1; }
+        .navbar-center{ display: flex; justify-content: center; flex: 2; }
+        .navbar-right { display: flex; justify-content: flex-end; align-items: center; flex: 1; }
+        .navbar-brand {
+            font-weight: 700; font-size: 1.5rem; color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255,255,255,0.7); margin: 0; text-decoration: none;
+        }
+        .store-badge {
+            background: var(--primary-gradient); color: white !important;
+            padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.75rem;
+            font-weight: 600; white-space: nowrap;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.8) !important; font-weight: 500;
+            padding: 0.3rem 0.8rem !important; margin: 0 0.4rem;
+            border-radius: var(--border-radius); transition: all 0.3s ease; white-space: nowrap;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.2); color: white !important;
+        }
+        .dropdown-menu { border: none; border-radius: var(--border-radius); box-shadow: var(--shadow); margin-top: 0.5rem; }
+        .dropdown-item { padding: 0.5rem 1rem; font-weight: 500; transition: all 0.3s ease; }
+        .dropdown-item:hover { background: #f8f9fa; color: #667eea; }
+        .navbar-toggler { border: 1px solid rgba(255,255,255,0.3); }
+        .navbar-toggler-icon { filter: brightness(0) invert(1); }
+
+        /* ── MAIN CONTENT ────────────────────────────── */
+        .main-content { padding: 1rem; }
+
+        /* ── STAT CARDS ──────────────────────────────── */
+        .stat-cards { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .stat-card {
+            background: white; border-radius: var(--border-radius); box-shadow: var(--shadow);
+            padding: 1rem 1.5rem; flex: 1; min-width: 150px;
+            display: flex; align-items: center; gap: 1rem;
+        }
+        .stat-card .icon {
+            width: 48px; height: 48px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; color: white; flex-shrink: 0;
+        }
+        .stat-card .icon.blue   { background: var(--primary-gradient); }
+        .stat-card .icon.green  { background: linear-gradient(135deg,#11998e,#38ef7d); }
+        .stat-card .icon.orange { background: linear-gradient(135deg,#f7971e,#ffd200); }
+        .stat-card .icon.purple { background: linear-gradient(135deg,#8e2de2,#4a00e0); }
+        .stat-card .val { font-size: 1.5rem; font-weight: 700; color: #333; }
+        .stat-card .lbl { font-size: 0.75rem; color: #6c757d; font-weight: 500; }
+
+        /* ── TOOLBAR ─────────────────────────────────── */
+        .toolbar {
+            background: white; border-radius: var(--border-radius); box-shadow: var(--shadow);
+            padding: 0.75rem 1rem; margin-bottom: 1rem;
+            display: flex; flex-direction: column; gap: 0.6rem;
+        }
+        /* ── toolbar rows ──────────────────────────────── */
+        .toolbar-row {
+            display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+        }
+        .toolbar-row.actions {
+            padding-top: 0.45rem; border-top: 1px solid #f0f0f0;
+            justify-content: flex-start;
+        }
+        /* ── search box ─────────────────────────────────── */
+        .toolbar .search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 340px; }
+        .toolbar .search-wrap input {
+            width: 100%; border: 2px solid #e9ecef; border-radius: 20px;
+            padding: 0.45rem 2.5rem 0.45rem 1rem; font-size: 0.88rem; outline: none;
+            transition: border-color 0.2s;
+        }
+        .toolbar .search-wrap input:focus { border-color: #667eea; }
+        .toolbar .search-wrap .si {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            color: #667eea; font-size: 0.85rem;
+        }
+        /* ── filter controls ─────────────────────────────── */
+        .toolbar select,
+        .toolbar input[type="date"] {
+            border: 2px solid #e9ecef; border-radius: 8px; padding: 0.4rem 0.6rem;
+            font-size: 0.83rem; background: white; outline: none; cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .toolbar select:focus,
+        .toolbar input[type="date"]:focus { border-color: #667eea; }
+        .filter-label {
+            font-size: 0.75rem; color: #888; font-weight: 600; white-space: nowrap;
+        }
+        /* ── buttons ─────────────────────────────────────── */
+        .btn-fms {
+            border: none; border-radius: 8px; padding: 0.45rem 0.9rem;
+            font-size: 0.82rem; font-weight: 600; cursor: pointer;
+            transition: all 0.2s ease; white-space: nowrap; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 0.3rem;
+        }
+        .btn-fms:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .btn-fms:active { transform: translateY(0); }
+        .btn-add       { background: var(--primary-gradient); color: white; }
+        .btn-import    { background: linear-gradient(135deg,#11998e,#38ef7d); color: white; }
+        .btn-sync      { background: linear-gradient(135deg,#f7971e,#ffd200); color: #333; }
+        .btn-export    { background: linear-gradient(135deg,#2193b0,#6dd5ed); color: white; }
+        .btn-sheet     { background: linear-gradient(135deg,#1565c0,#0d47a1); color: white; }
+        .btn-opensheet { background: #0f9d58; color: white; }
+        .btn-clear     { background: #e9ecef; color: #555; }
+        .btn-refresh   { background: #6c757d; color: white; padding: 0.45rem 0.7rem; }
+        .btn-analytics { background: linear-gradient(135deg,#8e2de2,#4a00e0); color: white; }
+
+        /* ── TABLE WRAPPER ───────────────────────────── */
+        .table-card {
+            background: white; border-radius: var(--border-radius); box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .table-scroll {
+            overflow-x: auto; overflow-y: auto;
+            max-height: calc(100vh - 330px);
+        }
+
+        table.leads-table {
+            border-collapse: separate; border-spacing: 0;
+            font-size: 0.78rem; min-width: 5800px; width: 100%;
+        }
+        table.leads-table thead th {
+            background: #1c1c1c; color: #fff;
+            padding: 0.55rem 0.5rem; text-align: left;
+            white-space: nowrap; border-bottom: 2px solid #444;
+            position: sticky; top: 0; z-index: 5;
+            user-select: none;
+        }
+        table.leads-table thead th.col-group-1 { background: #1a1a2e; }
+        table.leads-table thead th.col-group-2 { background: #16213e; }
+        table.leads-table thead th.col-group-3 { background: #0f3460; }
+        table.leads-table thead th.col-group-4 { background: #1b4332; }
+        table.leads-table thead th.col-group-5 { background: #3d0000; }
+        table.leads-table thead th.col-group-6 { background: #2d1b4e; }
+
+        table.leads-table tbody tr { transition: background 0.15s; }
+        table.leads-table tbody tr:hover td { background: #f0f4ff !important; }
+        table.leads-table tbody tr:nth-child(even) td { background: #fafafa; }
+        table.leads-table tbody tr:nth-child(odd)  td { background: #fff; }
+
+        table.leads-table td {
+            padding: 0.4rem 0.5rem; border-bottom: 1px solid #e9ecef;
+            white-space: nowrap; vertical-align: middle;
+            max-width: 200px; overflow: hidden; text-overflow: ellipsis;
+        }
+        table.leads-table td.text-cell { max-width: 220px; }
+
+        /* Sticky columns */
+        .sticky-col { position: sticky; z-index: 2; }
+        thead th.sticky-col { z-index: 6; }
+        .sticky-1 { left: 0;    min-width: 84px;  max-width: 84px;  }
+        .sticky-2 { left: 84px; min-width: 55px;  max-width: 55px;  }
+        .sticky-3 { left: 139px; min-width: 130px; max-width: 130px; }
+        .sticky-4 { left: 269px; min-width: 110px; max-width: 110px; }
+
+        tbody td.sticky-col { background: white; }
+        tbody tr:nth-child(even) td.sticky-col { background: #fafafa; }
+
+        /* ── GOOGLE SHEETS STYLE ── */
+        td[data-editable]:not(.editing) { cursor: cell !important; }
+        td[data-editable].editing { cursor: text !important; }
+        .cell-selected {
+            outline: 2px solid #1a73e8 !important;
+            outline-offset: -1px;
+            background: rgba(26,115,232,0.06) !important;
+            position: relative; z-index: 3;
+        }
+        td.cell-selected.sticky-col { background: rgba(26,115,232,0.08) !important; }
+        .row-gs-active > td { background: #f0f4ff !important; }
+        .row-gs-active > td.sticky-col { background: #e8eeff !important; }
+        .gs-copy-flash { animation: gsCopyFlash 0.35s ease; }
+        @keyframes gsCopyFlash {
+            0%   { background: rgba(26,115,232,0.25) !important; }
+            100% { background: rgba(26,115,232,0.06) !important; }
+        }
+        .gs-toast-mini {
+            position: fixed; bottom: 5rem; right: 1.5rem; z-index: 9999;
+            background: #333; color: white; padding: 0.35rem 0.85rem;
+            border-radius: 6px; font-size: 0.78rem; font-weight: 600;
+            animation: slideIn 0.2s ease; pointer-events: none;
+        }
+        tbody tr:hover td.sticky-col { background: #f0f4ff !important; }
+
+        /* Sticky shadow on col 4 */
+        .sticky-4 { box-shadow: 3px 0 6px rgba(0,0,0,0.08); }
+
+        /* ── DB-SOURCED (read-only) CELLS ───────────── */
+        td.db-cell { cursor: not-allowed; }
+
+        /* ── INLINE EDIT ─────────────────────────────── */
+        td[data-editable]:hover {
+            cursor: pointer;
+            outline: 2px dashed #667eea;
+            outline-offset: -2px;
+            border-radius: 3px;
+        }
+        td[data-editable].editing { padding: 0 !important; }
+        td[data-editable].editing input,
+        td[data-editable].editing select {
+            width: 100%; height: 100%; border: 2px solid #667eea;
+            border-radius: 0; padding: 0.3rem 0.4rem; font-size: 0.78rem;
+            background: #fff8e1; outline: none;
+        }
+
+        /* ── BADGES ──────────────────────────────────── */
+        .badge-yn { padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 700; }
+        .badge-yn.yes { background: #d4edda; color: #155724; }
+        .badge-yn.no  { background: #f8d7da; color: #721c24; }
+        .badge-yn.na  { background: #e9ecef; color: #6c757d; }
+
+        .badge-resp { padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 600; }
+        .badge-resp.interested     { background: #d4edda; color: #155724; }
+        .badge-resp.not-interested { background: #f8d7da; color: #721c24; }
+        .badge-resp.other          { background: #fff3cd; color: #856404; }
+
+        /* ── ACTION BTNS in table ───────────────────── */
+        .row-action { border: none; background: none; cursor: pointer; padding: 2px 5px; border-radius: 4px; font-size: 0.8rem; }
+        .row-action.del  { color: #dc3545; }
+        .row-action.del:hover  { background: #f8d7da; }
+        .row-action.call { color: #11998e; }
+        .row-action.call:hover { background: #d4edda; }
+        .row-action.hist { color: #764ba2; }
+        .row-action.hist:hover { background: #e8d5f5; }
+
+        /* ── CALL LOG MODAL ─────────────────────────── */
+        .call-log-entry {
+            background: #f8f9ff; border-radius: 8px; padding: 0.6rem 0.8rem;
+            margin-bottom: 0.5rem; border-left: 3px solid #667eea;
+            font-size: 0.8rem;
+        }
+        .call-log-entry .cl-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem; }
+        .call-log-entry .cl-sc     { font-weight:700; color:#333; }
+        .call-log-entry .cl-date   { font-size:0.72rem; color:#6c757d; }
+        .call-log-entry .cl-meta   { display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.2rem; }
+        .cl-badge {
+            display:inline-flex; align-items:center; gap:3px;
+            padding:1px 7px; border-radius:10px; font-size:0.68rem; font-weight:600;
+        }
+        .cl-badge.type-call { background:#dbeafe; color:#1e40af; }
+        .cl-badge.type-wa   { background:#dcfce7; color:#15803d; }
+        .cl-badge.type-email{ background:#fef3c7; color:#92400e; }
+        .cl-badge.type-visit{ background:#fde8ff; color:#6b21a8; }
+        .cl-badge.outcome-connected    { background:#d1fae5; color:#065f46; }
+        .cl-badge.outcome-interested   { background:#bbf7d0; color:#14532d; }
+        .cl-badge.outcome-callback     { background:#fef9c3; color:#713f12; }
+        .cl-badge.outcome-notconn      { background:#fee2e2; color:#7f1d1d; }
+        .cl-badge.outcome-notint       { background:#f3f4f6; color:#374151; }
+        .cl-badge.outcome-voicemail    { background:#ede9fe; color:#4c1d95; }
+        .cl-badge.duration             { background:#e0e7ff; color:#3730a3; }
+
+        /* ── PAGINATION ──────────────────────────────── */
+        .pagination-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.6rem 1rem; border-top: 1px solid #e9ecef;
+            flex-wrap: wrap; gap: 0.5rem;
+        }
+        .pagination-bar .info { font-size: 0.82rem; color: #6c757d; }
+        .page-btns { display: flex; gap: 0.25rem; align-items: center; }
+        .page-btn {
+            border: 1px solid #dee2e6; background: white; border-radius: 6px;
+            padding: 0.25rem 0.6rem; font-size: 0.8rem; cursor: pointer;
+            transition: all 0.15s;
+        }
+        .page-btn:hover { background: #667eea; color: white; border-color: #667eea; }
+        .page-btn.active { background: var(--primary-gradient); color: white; border-color: #667eea; font-weight: 700; }
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .per-page-sel { border: 1px solid #dee2e6; border-radius: 6px; padding: 0.2rem 0.4rem; font-size: 0.8rem; }
+
+        /* ── LOADING OVERLAY ─────────────────────────── */
+        #tableLoader {
+            position: absolute; inset: 0; background: rgba(255,255,255,0.75);
+            display: none; align-items: center; justify-content: center;
+            z-index: 20; border-radius: var(--border-radius);
+        }
+        #tableLoader.show { display: flex; }
+
+        /* ── TOAST ───────────────────────────────────── */
+        .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; }
+        .fms-toast {
+            background: #333; color: white; padding: 0.7rem 1.2rem;
+            border-radius: 8px; margin-top: 0.4rem;
+            font-size: 0.85rem; box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease;
+        }
+        .fms-toast.success { background: #155724; }
+        .fms-toast.error   { background: #721c24; }
+        .fms-toast.warning { background: #856404; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ── MODAL FORM ──────────────────────────────── */
+        .modal-form-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 0.6rem 1rem;
+        }
+        .modal-form-grid .full-width { grid-column: 1 / -1; }
+        .form-label-sm { font-size: 0.78rem; font-weight: 600; color: #495057; margin-bottom: 2px; }
+        .form-control-sm, .form-select-sm {
+            font-size: 0.82rem; padding: 0.3rem 0.5rem; border-radius: 6px;
+        }
+        .section-title {
+            font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+            color: #667eea; letter-spacing: 0.05em; margin: 0.6rem 0 0.3rem;
+            padding-bottom: 4px; border-bottom: 1px solid #e9ecef;
+            grid-column: 1 / -1;
+        }
+
+        /* ── IMPORT MODAL ────────────────────────────── */
+        .drop-zone {
+            border: 2px dashed #667eea; border-radius: 10px; padding: 2rem;
+            text-align: center; color: #6c757d; cursor: pointer;
+            transition: all 0.2s; background: #f8f9ff;
+        }
+        .drop-zone:hover, .drop-zone.drag-over { background: #eef0ff; border-color: #764ba2; }
+        .drop-zone i { font-size: 2rem; color: #667eea; margin-bottom: 0.5rem; }
+
+        /* ── COLUMN GROUPS legend ───────────────────── */
+        .col-legend {
+            display: flex; flex-wrap: wrap; gap: 0.4rem;
+            padding: 0.4rem 1rem; border-bottom: 1px solid #e9ecef;
+            font-size: 0.72rem;
+        }
+        .col-legend span {
+            display: flex; align-items: center; gap: 4px;
+        }
+        .col-legend .dot {
+            width: 10px; height: 10px; border-radius: 2px; display: inline-block;
+        }
+
+        /* ── RESPONSIVE ──────────────────────────────── */
+        @media (max-width: 768px) {
+            .stat-cards { flex-direction: column; }
+            .modal-form-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ══════════════════════════════════════════════
+           ENHANCED GOOGLE SHEETS FEATURES
+        ══════════════════════════════════════════════ */
+
+        /* Range selection */
+        .cell-in-range {
+            background: rgba(26,115,232,0.10) !important;
+            outline: none !important;
+        }
+        tbody tr.row-in-range > td { background: rgba(26,115,232,0.04) !important; }
+        tbody tr.row-in-range > td.sticky-col { background: rgba(26,115,232,0.06) !important; }
+
+        /* Fill handle */
+        #gsFillHandle {
+            display: none;
+            position: fixed;
+            width: 8px; height: 8px;
+            background: #1a73e8;
+            border: 2px solid white;
+            z-index: 9998;
+            cursor: crosshair;
+            box-shadow: 0 0 0 1px #1a73e8;
+            border-radius: 1px;
+        }
+        .fill-drag-preview {
+            background: rgba(26,115,232,0.10) !important;
+            outline: 1px dashed #1a73e8 !important;
+        }
+
+        /* Context menu */
+        .gs-context-menu {
+            position: fixed;
+            background: white;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+            z-index: 99999;
+            min-width: 210px;
+            padding: 6px 0;
+            font-size: 0.82rem;
+        }
+        .gs-cm-item {
+            padding: 8px 16px 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #333;
+            user-select: none;
+        }
+        .gs-cm-item:hover { background: #f1f3f4; }
+        .gs-cm-item.danger { color: #d93025; }
+        .gs-cm-item.disabled { color: #bbb; cursor: not-allowed; pointer-events: none; }
+        .gs-cm-shortcut { margin-left: auto; color: #999; font-size: 0.72rem; font-family: monospace; }
+        .gs-cm-icon { width: 16px; text-align: center; color: #555; flex-shrink: 0; }
+        .gs-cm-divider { border-top: 1px solid #e8eaed; margin: 4px 0; }
+
+        /* Column resize */
+        thead th { position: relative; }
+        .col-resize-handle {
+            position: absolute;
+            top: 0; right: 0;
+            width: 6px; height: 100%;
+            cursor: col-resize;
+            z-index: 8;
+            background: transparent;
+        }
+        .col-resize-handle:hover { background: rgba(255,255,255,0.35); }
+        .col-resizing, .col-resizing * { cursor: col-resize !important; user-select: none !important; }
+
+        /* Column header active (when column is in selection range) */
+        thead th.col-header-active {
+            background: #1a3a6e !important;
+            color: #8ab4f8 !important;
+        }
+
+        /* Undo toast */
+        .gs-undo-float {
+            position: fixed;
+            bottom: 5.5rem; left: 50%; transform: translateX(-50%);
+            background: #3c4043;
+            color: white;
+            border-radius: 4px;
+            padding: 0.5rem 1.1rem;
+            display: flex; align-items: center; gap: 12px;
+            font-size: 0.83rem;
+            z-index: 9999;
+            animation: slideIn 0.2s ease;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .gs-undo-float button {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.4);
+            color: #8ab4f8;
+            border-radius: 3px;
+            padding: 2px 10px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .gs-undo-float button:hover { background: rgba(255,255,255,0.1); }
+
+        /* ── Column Filters ── */
+        .cf-btn { background:none; border:none; cursor:pointer; padding:0 2px; color:rgba(255,255,255,0.4); font-size:0.62rem; line-height:1; vertical-align:middle; transition:color .15s; }
+        .cf-btn:hover, .cf-btn.cf-active { color:#ffd200; }
+        .cf-panel { position:fixed; background:#fff; border:1px solid #d0d7de; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.18); z-index:10000; width:210px; font-family:inherit; }
+        .cf-panel-head { padding:8px 10px 6px; border-bottom:1px solid #eee; }
+        .cf-panel-search { width:100%; border:1px solid #ddd; border-radius:5px; padding:5px 8px; font-size:0.78rem; outline:none; box-sizing:border-box; }
+        .cf-panel-search:focus { border-color:#667eea; }
+        .cf-panel-links { margin-top:4px; font-size:0.7rem; }
+        .cf-panel-links a { color:#667eea; text-decoration:none; margin-right:6px; }
+        .cf-panel-list { max-height:200px; overflow-y:auto; padding:4px 0; }
+        .cf-panel-item { display:flex; align-items:center; gap:6px; padding:4px 10px; cursor:pointer; }
+        .cf-panel-item:hover { background:#f4f6ff; }
+        .cf-panel-item input[type=checkbox] { cursor:pointer; accent-color:#667eea; flex-shrink:0; }
+        .cf-panel-item label { cursor:pointer; user-select:none; margin:0; font-size:0.78rem; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px; }
+        .cf-panel-foot { padding:6px 10px; border-top:1px solid #eee; display:flex; gap:6px; justify-content:flex-end; }
+        .cf-panel-foot button { border:none; border-radius:5px; padding:4px 12px; font-size:0.72rem; cursor:pointer; font-weight:600; }
+        .cf-btn-apply { background:#667eea; color:#fff; }
+        .cf-btn-apply:hover { background:#5a6fd6; }
+        .cf-btn-clear { background:#e9ecef; color:#555; }
+        .cf-btn-clear:hover { background:#dee2e6; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVBAR (same as order_management.html)
+════════════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <div class="navbar-left">
+            <a class="navbar-brand" href="/">KALKI</a>
+            <span class="store-badge">
+                <i class="fas fa-map-marker-alt fa-xs me-1"></i>{{ user_store|upper }}
+            </span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-center">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link active" href="/asp-app"><i class="fas fa-funnel-dollar me-1"></i>FMS Leads</a></li>
+                    {% if user_role not in ('crm',) %}
+                    <li class="nav-item"><a class="nav-link" href="/asp-app/sc-leads"><i class="fas fa-user-tie me-1"></i>SC Tracker</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/asp-app/analytics"><i class="fas fa-chart-line me-1"></i>SC Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/asp-app/call-tracker"><i class="fas fa-phone-volume me-1"></i>ASP Dashboard</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <ul class="navbar-nav">
+                <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i>{{ user_name }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════════════════ -->
+<div class="container-fluid main-content">
+
+    <!-- Page Header -->
+    <div class="d-flex align-items-center mb-3">
+        <div>
+            <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-funnel-dollar me-2 text-success"></i>ASP Application</h5>
+            <small class="text-muted">Manage, track and analyse all FMS leads in one place</small>
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <a href="/asp-app/analytics" class="btn btn-sm" style="background:linear-gradient(135deg,#8e2de2,#4a00e0);color:white;font-weight:600;border:none;padding:0.35rem 0.9rem;border-radius:8px;">
+                <i class="fas fa-chart-line me-1"></i>SC Analytics
+            </a>
+            <span class="badge bg-dark" style="font-size:0.75rem;" id="lastRefreshed">Refreshed just now</span>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stat-cards" id="statCards">
+        <div class="stat-card">
+            <div class="icon blue"><i class="fas fa-users"></i></div>
+            <div><div class="val" id="statTotal">{{ total_leads }}</div><div class="lbl">Total Leads</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="icon green"><i class="fas fa-thumbs-up"></i></div>
+            <div><div class="val" id="statInterested">{{ total_interested }}</div><div class="lbl">Interested</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="icon orange"><i class="fas fa-shopping-bag"></i></div>
+            <div><div class="val" id="statPurchased">{{ total_purchased }}</div><div class="lbl">Purchased</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="icon purple"><i class="fas fa-rupee-sign"></i></div>
+            <div><div class="val" id="statValue">₹{{ "{:,.0f}".format(total_value) }}</div><div class="lbl">Total Bill Value</div></div>
+        </div>
+        <div class="stat-card" style="flex:0.6;">
+            <div class="icon" style="background:linear-gradient(135deg,#e74c3c,#c0392b);"><i class="fas fa-percentage"></i></div>
+            <div>
+                <div class="val" id="statConv">
+                    {% if total_leads > 0 %}{{ "%.1f"|format(total_purchased / total_leads * 100) }}%{% else %}0%{% endif %}
+                </div>
+                <div class="lbl">Conv. Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+
+        <!-- ── Row 1 : Filters ─────────────────────────────────────────── -->
+        <div class="toolbar-row">
+            <!-- Search -->
+            <div class="search-wrap">
+                <input type="text" id="searchInput" placeholder="Search name, phone, city, email…" oninput="debounceSearch()">
+                <i class="fas fa-search si"></i>
+            </div>
+
+            <!-- Static dropdowns -->
+            <select id="filterStore" onchange="loadData(1)" title="Filter by Store">
+                <option value="">All Stores</option>
+                {% for s in stores_list %}
+                <option value="{{ s }}">{{ s.replace('_',' ').title() }}</option>
+                {% endfor %}
+            </select>
+
+            <select id="filterResponse" onchange="loadData(1)" title="Filter by Response">
+                <option value="">All Responses</option>
+                <option>Interested</option>
+                <option>Not Interested</option>
+                <option>Not Connected</option>
+                <option>Other</option>
+            </select>
+
+            <select id="filterMonth" onchange="loadData(1)" title="Filter by Month">
+                <option value="">All Months</option>
+                <option>January</option><option>February</option><option>March</option>
+                <option>April</option><option>May</option><option>June</option>
+                <option>July</option><option>August</option><option>September</option>
+                <option>October</option><option>November</option><option>December</option>
+            </select>
+
+            <!-- Dynamic dropdowns (populated by loadDropdownOptions) -->
+            <select id="filterOwner" onchange="loadData(1)" title="Filter by Lead Owner" style="min-width:140px;">
+                <option value="">All Lead Owners</option>
+            </select>
+
+            <select id="filterSource" onchange="loadData(1)" title="Filter by Lead Source" style="min-width:140px;">
+                <option value="">All Lead Sources</option>
+            </select>
+
+            <select id="filterAssignedCrm" onchange="loadData(1)" title="Filter by Assigned SC" style="min-width:150px;">
+                <option value="">All Assigned SC</option>
+            </select>
+
+            <!-- Date range -->
+            <span class="filter-label">From</span>
+            <input type="date" id="filterDateFrom" onchange="loadData(1)" title="Lead Date From">
+            <span class="filter-label">To</span>
+            <input type="date" id="filterDateTo" onchange="loadData(1)" title="Lead Date To">
+
+            <!-- More Client quick filter -->
+            <button class="btn-fms" id="btnMoreClient" onclick="toggleMoreClient()" title="Show only More Client SPOC Status">
+                <i class="fas fa-user-plus"></i> More Client
+            </button>
+
+            <!-- Yesterday quick filter -->
+            <button class="btn-fms btn-clear" onclick="setYesterday()" title="View yesterday's leads">
+                <i class="fas fa-calendar-day"></i> Yesterday
+            </button>
+
+            <!-- Clear all filters -->
+            <button class="btn-fms btn-clear" onclick="clearAllFilters()" title="Clear all filters">
+                <i class="fas fa-times"></i> Clear Filters
+            </button>
+        </div>
+
+        <!-- ── Row 2 : Actions ─────────────────────────────────────────── -->
+        <div class="toolbar-row actions">
+            <button class="btn-fms btn-add"    onclick="openAddModal()">   <i class="fas fa-plus"></i>        Add Lead</button>
+            <button class="btn-fms btn-import" onclick="openImportModal()"><i class="fas fa-file-import"></i>  Import CSV/XLS</button>
+            <button class="btn-fms btn-sync"   onclick="syncClients()">    <i class="fas fa-sync"></i>         Sync from DB</button>
+            <button class="btn-fms btn-sheet"  onclick="openBulkSheetModal()"><i class="fab fa-google"></i>   Bulk Update Sheet</button>
+            <a class="btn-fms btn-opensheet" href="https://docs.google.com/spreadsheets/d/1aJ7-qlZDrVTEaMCKGRqxDBAJ3syaEl627AH3LJxEmkQ/edit" target="_blank">
+                <i class="fas fa-external-link-alt"></i> Open Sheet
+            </a>
+            <button class="btn-fms btn-export"  onclick="exportData()">    <i class="fas fa-file-export"></i>  Export CSV</button>
+            <button class="btn-fms btn-refresh" onclick="loadData(currentPage)" title="Refresh"><i class="fas fa-redo"></i></button>
+        </div>
+
+    </div>
+
+    <!-- Table Card -->
+    <div class="table-card" style="position:relative;">
+        <!-- Column group legend -->
+        <div class="col-legend">
+            <span><span class="dot" style="background:#1a1a2e;"></span> Identity</span>
+            <span><span class="dot" style="background:#16213e;"></span> Client Info</span>
+            <span><span class="dot" style="background:#0f3460;"></span> CRM & Outreach</span>
+            <span><span class="dot" style="background:#1b4332;"></span> Activity</span>
+            <span><span class="dot" style="background:#3d0000;"></span> Visit & Purchase</span>
+            <span><span class="dot" style="background:#2d1b4e;"></span> Tracking & Notes</span>
+        </div>
+
+        <!-- Loading overlay -->
+        <div id="tableLoader"><div class="spinner-border text-primary" style="width:2.5rem;height:2.5rem;"></div></div>
+
+        <div class="table-scroll">
+            <table class="leads-table" id="leadsTable">
+                <thead>
+                    <tr>
+                        <!-- Sticky: Actions -->
+                        <th class="sticky-col sticky-1" style="width:84px;" title="Actions">⚙ Actions</th>
+                        <!-- Sticky: ID -->
+                        <th class="sticky-col sticky-2 col-group-1" title="Unique ID">ID</th>
+                        <!-- Sticky: Name -->
+                        <th class="sticky-col sticky-3 col-group-1" title="Client Name">Name</th>
+                        <!-- Sticky: Phone -->
+                        <th class="sticky-col sticky-4 col-group-1" title="Phone Number">Phone</th>
+                        <!-- Group 1: Identity -->
+                        <th class="col-group-1" style="min-width:90px;">Store <button class="cf-btn" data-cf="store" onclick="ColFilter.toggle('store',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-1" style="min-width:135px;">Timestamp</th>
+                        <th class="col-group-1" style="min-width:100px;">Date</th>
+                        <th class="col-group-1" style="min-width:100px;">Lead Date</th>
+                        <th class="col-group-1" style="min-width:120px;">Leads Owner <button class="cf-btn" data-cf="leads_owner" onclick="ColFilter.toggle('leads_owner',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-1" style="min-width:120px;">Lead Source <button class="cf-btn" data-cf="lead_source" onclick="ColFilter.toggle('lead_source',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <!-- Group 2: Client Info -->
+                        <th class="col-group-2" style="min-width:170px;">Email Address</th>
+                        <th class="col-group-2" style="min-width:120px;">Main Source <button class="cf-btn" data-cf="main_source" onclick="ColFilter.toggle('main_source',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-2" style="min-width:100px;">City</th>
+                        <th class="col-group-2" style="min-width:140px;">Looking For?</th>
+                        <!-- Group 3: CRM & Outreach -->
+                        <th class="col-group-3" style="min-width:130px;">Assigned To SC <button class="cf-btn" data-cf="assigned_to_crm" onclick="ColFilter.toggle('assigned_to_crm',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-3" style="min-width:110px;">Channel <button class="cf-btn" data-cf="channel" onclick="ColFilter.toggle('channel',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-3" style="min-width:105px;">Calling Date</th>
+                        <th class="col-group-3" style="min-width:105px;">Occasion Date</th>
+                        <th class="col-group-3" style="min-width:110px;">Sent By</th>
+                        <th class="col-group-3" style="min-width:95px;">Runo Calls</th>
+                        <!-- Group 4: Activity -->
+                        <th class="col-group-4" style="min-width:130px;">Response Summary <button class="cf-btn" data-cf="response_summary" onclick="ColFilter.toggle('response_summary',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-4" style="min-width:100px;">Connected@</th>
+                        <th class="col-group-4" style="min-width:120px;">Appt. Date</th>
+                        <th class="col-group-4 text-cell" style="min-width:180px;">Remarks</th>
+                        <th class="col-group-4" style="min-width:130px;">Assigned Stylist/KE</th>
+                        <th class="col-group-4" style="min-width:110px;">Attended By(KE)</th>
+                        <!-- Group 5: Visit & Purchase -->
+                        <th class="col-group-5" style="min-width:100px;">Reminder Sent <button class="cf-btn" data-cf="reminder_sent" onclick="ColFilter.toggle('reminder_sent',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-5" style="min-width:90px;">Visit Done <button class="cf-btn" data-cf="visit_done" onclick="ColFilter.toggle('visit_done',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-5" style="min-width:105px;">Purchase Made <button class="cf-btn" data-cf="purchase_made" onclick="ColFilter.toggle('purchase_made',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-5" style="min-width:110px;">Bill Value</th>
+                        <th class="col-group-5 text-cell" style="min-width:180px;">Outcome Notes</th>
+                        <th class="col-group-5" style="min-width:120px;">Next Followup</th>
+                        <!-- Group 6: Tracking & Notes -->
+                        <th class="col-group-6" style="min-width:95px;">DOB</th>
+                        <th class="col-group-6" style="min-width:120px;">Invoice No.</th>
+                        <th class="col-group-6" style="min-width:100px;">Invoice Date</th>
+                        <th class="col-group-6" style="min-width:70px;">Weeks</th>
+                        <th class="col-group-6" style="min-width:100px;">Last User</th>
+                        <th class="col-group-6" style="min-width:100px;">Admin User</th>
+                        <th class="col-group-6" style="min-width:100px;">Login User</th>
+                        <th class="col-group-6" style="min-width:100px;">Super User</th>
+                        <th class="col-group-6" style="min-width:200px;">Recording URL</th>
+                        <th class="col-group-6 text-cell" style="min-width:220px;">Complete Conversation</th>
+                        <th class="col-group-6 text-cell" style="min-width:180px;">Improvements</th>
+                        <th class="col-group-6" style="min-width:70px;">Rating</th>
+                        <th class="col-group-6" style="min-width:115px;">Cust. Interested <button class="cf-btn" data-cf="customer_interested" onclick="ColFilter.toggle('customer_interested',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-6" style="min-width:90px;">Month <button class="cf-btn" data-cf="month" onclick="ColFilter.toggle('month',this);event.stopPropagation();" title="Filter">▾</button></th>
+                        <th class="col-group-6" style="min-width:110px;">SPOC Status <button class="cf-btn" data-cf="spoc_status" onclick="ColFilter.toggle('spoc_status',this);event.stopPropagation();" title="Filter">▾</button></th>
+                    </tr>
+                </thead>
+                <tbody id="leadsBody">
+                    <tr>
+                        <td colspan="51" class="text-center py-4 text-muted">
+                            <i class="fas fa-spinner fa-spin me-2"></i>Loading leads…
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-bar">
+            <div class="info" id="paginationInfo">–</div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+                <select class="per-page-sel" id="perPageSel" onchange="changePerPage(this.value)">
+                    <option value="25">25 / page</option>
+                    <option value="50" selected>50 / page</option>
+                    <option value="100">100 / page</option>
+                    <option value="200">200 / page</option>
+                </select>
+                <div class="page-btns" id="pageBtns"></div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /.main-content -->
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     ADD LEAD MODAL
+════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header" style="background:var(--primary-gradient);color:white;">
+                <h6 class="modal-title"><i class="fas fa-user-plus me-2"></i>Add New Lead</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-form-grid">
+                    <!-- Section: Identity -->
+                    <div class="section-title">Lead Identity</div>
+                    <div>
+                        <label class="form-label-sm">Lead Date</label>
+                        <input type="date" class="form-control form-control-sm" id="f_lead_date">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Leads Owner</label>
+                        <select class="form-select form-select-sm" id="f_leads_owner">
+                            <option value="">— Select Owner —</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Lead Source</label>
+                        <select class="form-select form-select-sm" id="f_lead_source">
+                            <option value="">— Select Source —</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Store</label>
+                        <select class="form-select form-select-sm" id="f_store">
+                            <option value="">— Select Store —</option>
+                            {% for s in stores_list %}<option value="{{ s }}">{{ s.replace('_',' ').title() }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Main Source</label>
+                        <input type="text" class="form-control form-control-sm" id="f_main_source" placeholder="e.g. Social Media">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Month</label>
+                        <select class="form-select form-select-sm" id="f_month">
+                            <option value="">— Month —</option>
+                            <option>January</option><option>February</option><option>March</option>
+                            <option>April</option><option>May</option><option>June</option>
+                            <option>July</option><option>August</option><option>September</option>
+                            <option>October</option><option>November</option><option>December</option>
+                        </select>
+                    </div>
+
+                    <!-- Section: Client Info -->
+                    <div class="section-title">Client Information</div>
+                    <div>
+                        <label class="form-label-sm">Name *</label>
+                        <input type="text" class="form-control form-control-sm" id="f_name" placeholder="Client full name">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Phone *</label>
+                        <input type="text" class="form-control form-control-sm" id="f_phone" placeholder="10-digit number">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Email Address</label>
+                        <input type="email" class="form-control form-control-sm" id="f_email_address" placeholder="email@example.com">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">City</label>
+                        <input type="text" class="form-control form-control-sm" id="f_city" placeholder="City">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Looking For?</label>
+                        <input type="text" class="form-control form-control-sm" id="f_looking_for" placeholder="e.g. Lehenga, Saree">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">DOB</label>
+                        <input type="date" class="form-control form-control-sm" id="f_dob">
+                    </div>
+
+                    <!-- Section: CRM & Outreach -->
+                    <div class="section-title">CRM & Outreach</div>
+                    <div>
+                        <label class="form-label-sm">Assigned To CRM</label>
+                        <select class="form-select form-select-sm" id="f_assigned_to_crm" onchange="autoFillDatesOnAssign()">
+                            <option value="">— Select CRM Agent —</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Channel</label>
+                        <select class="form-select form-select-sm" id="f_channel">
+                            <option value="">— Select —</option>
+                            <option value="Call">Call</option>
+                            <option value="WA">WhatsApp (WA)</option>
+                            <option value="Email">Email</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Calling Date</label>
+                        <input type="date" class="form-control form-control-sm" id="f_calling_date">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Occasion Date</label>
+                        <input type="date" class="form-control form-control-sm" id="f_occasion_date">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Sent By</label>
+                        <input type="text" class="form-control form-control-sm" id="f_sent_by" placeholder="Agent name">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Runo Calling No. Of Times</label>
+                        <input type="number" class="form-control form-control-sm" id="f_runo_calling_count" min="0" placeholder="0">
+                    </div>
+
+                    <!-- Section: Activity -->
+                    <div class="section-title">Activity & Response</div>
+                    <div>
+                        <label class="form-label-sm">Response Summary</label>
+                        <select class="form-select form-select-sm" id="f_response_summary">
+                            <option value="">— Select —</option>
+                            <option value="Interested">Interested</option>
+                            <option value="Not Interested">Not Interested</option>
+                            <option value="Not Connected">Not Connected</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Connected@</label>
+                        <input type="text" class="form-control form-control-sm" id="f_connected_at" placeholder="e.g. 10:30 AM">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Appointment Date (If Interested)</label>
+                        <input type="date" class="form-control form-control-sm" id="f_appointment_date">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Customer Interested</label>
+                        <select class="form-select form-select-sm" id="f_customer_interested">
+                            <option value="">— Select —</option>
+                            <option value="Y">Yes (Y)</option>
+                            <option value="N">No (N)</option>
+                        </select>
+                    </div>
+                    <div class="full-width">
+                        <label class="form-label-sm">Remarks</label>
+                        <textarea class="form-control form-control-sm" id="f_remarks" rows="2" placeholder="Any remarks…"></textarea>
+                    </div>
+
+                    <!-- Section: Visit & Purchase -->
+                    <div class="section-title">Visit & Purchase</div>
+                    <div>
+                        <label class="form-label-sm">Assigned Stylist/KE</label>
+                        <input type="text" class="form-control form-control-sm" id="f_assigned_stylist" placeholder="Stylist name">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Attended By (KE)</label>
+                        <input type="text" class="form-control form-control-sm" id="f_attended_by" placeholder="KE name">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Reminder Sent (Y/N)</label>
+                        <select class="form-select form-select-sm" id="f_reminder_sent">
+                            <option value="">—</option><option value="Y">Y</option><option value="N">N</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Visit Done (Y/N)</label>
+                        <select class="form-select form-select-sm" id="f_visit_done">
+                            <option value="">—</option><option value="Y">Y</option><option value="N">N</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Purchase Made (Y/N)</label>
+                        <select class="form-select form-select-sm" id="f_purchase_made">
+                            <option value="">—</option><option value="Y">Y</option><option value="N">N</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Bill Value (₹)</label>
+                        <input type="number" class="form-control form-control-sm" id="f_bill_value" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="full-width">
+                        <label class="form-label-sm">Outcome Notes</label>
+                        <textarea class="form-control form-control-sm" id="f_outcome_notes" rows="2" placeholder="Outcome notes…"></textarea>
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Next Followup Date</label>
+                        <input type="date" class="form-control form-control-sm" id="f_next_followup_date">
+                    </div>
+
+                    <!-- Section: Invoice & Tracking -->
+                    <div class="section-title">Invoice & User Tracking</div>
+                    <div>
+                        <label class="form-label-sm">Invoice Number</label>
+                        <input type="text" class="form-control form-control-sm" id="f_invoice_number" placeholder="INV-XXXXX">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Invoice Date</label>
+                        <input type="date" class="form-control form-control-sm" id="f_invoice_date">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Weeks</label>
+                        <input type="number" class="form-control form-control-sm" id="f_weeks" min="0" placeholder="0">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Last User</label>
+                        <input type="text" class="form-control form-control-sm" id="f_last_user">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Admin User</label>
+                        <input type="text" class="form-control form-control-sm" id="f_admin_user">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Login User</label>
+                        <input type="text" class="form-control form-control-sm" id="f_login_user">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Super User</label>
+                        <input type="text" class="form-control form-control-sm" id="f_super_user">
+                    </div>
+                    <div>
+                        <label class="form-label-sm">Rating (1–5)</label>
+                        <input type="number" class="form-control form-control-sm" id="f_rating" min="1" max="5" placeholder="4">
+                    </div>
+
+                    <!-- Section: Extended Notes -->
+                    <div class="section-title">Extended Notes</div>
+                    <div class="full-width">
+                        <label class="form-label-sm">Recording URL</label>
+                        <input type="url" class="form-control form-control-sm" id="f_recording_url" placeholder="https://…">
+                    </div>
+                    <div class="full-width">
+                        <label class="form-label-sm">Complete Conversation</label>
+                        <textarea class="form-control form-control-sm" id="f_complete_conversation" rows="2" placeholder="Full conversation transcript…"></textarea>
+                    </div>
+                    <div class="full-width">
+                        <label class="form-label-sm">Improvements</label>
+                        <textarea class="form-control form-control-sm" id="f_improvements" rows="2" placeholder="Areas of improvement…"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary btn-sm" onclick="submitAddLead()">
+                    <i class="fas fa-save me-1"></i>Save Lead
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     IMPORT MODAL
+════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background:linear-gradient(135deg,#11998e,#38ef7d);color:white;">
+                <h6 class="modal-title"><i class="fas fa-file-import me-2"></i>Import Leads — CSV / XLSX</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Drop Zone -->
+                <div class="drop-zone" id="dropZone" onclick="document.getElementById('importFile').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <div class="fw-bold">Click to browse or drag & drop</div>
+                    <small class="text-muted">Supported: .CSV, .XLSX, .XLS</small>
+                    <div id="selectedFileName" class="mt-2 text-success fw-semibold"></div>
+                </div>
+                <input type="file" id="importFile" accept=".csv,.xlsx,.xls" style="display:none;" onchange="fileSelected(this)">
+
+                <!-- Column Mapping Info -->
+                <div class="mt-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <small class="fw-bold text-muted"><i class="fas fa-info-circle me-1"></i>Expected Column Headers (case-insensitive)</small>
+                        <a href="/asp-app/api/template" class="btn btn-sm btn-outline-success" style="font-size:0.75rem;">
+                            <i class="fas fa-download me-1"></i>Download Template
+                        </a>
+                    </div>
+                    <div style="background:#f8f9fa;border-radius:8px;padding:0.75rem;font-size:0.72rem;max-height:200px;overflow-y:auto;">
+                        <div class="row g-1">
+                            <div class="col-4"><code>Lead Date</code></div>
+                            <div class="col-4"><code>Leads Owner</code></div>
+                            <div class="col-4"><code>Lead Source</code></div>
+                            <div class="col-4"><code>Store</code></div>
+                            <div class="col-4"><code>Name</code></div>
+                            <div class="col-4"><code>Phone</code></div>
+                            <div class="col-4"><code>Email Address</code></div>
+                            <div class="col-4"><code>Main Source</code></div>
+                            <div class="col-4"><code>City</code></div>
+                            <div class="col-4"><code>Looking For?</code></div>
+                            <div class="col-4"><code>Assigned To CRM</code></div>
+                            <div class="col-4"><code>Channel</code></div>
+                            <div class="col-4"><code>Calling Date</code></div>
+                            <div class="col-4"><code>Occasion Date</code></div>
+                            <div class="col-4"><code>Sent By</code></div>
+                            <div class="col-4"><code>Runo Calling No. Of Times</code></div>
+                            <div class="col-4"><code>Response Summary</code></div>
+                            <div class="col-4"><code>Connected@</code></div>
+                            <div class="col-4"><code>Appointment Date</code></div>
+                            <div class="col-4"><code>Remarks</code></div>
+                            <div class="col-4"><code>Assigned Stylist/KE</code></div>
+                            <div class="col-4"><code>Attended By</code></div>
+                            <div class="col-4"><code>Reminder Sent</code></div>
+                            <div class="col-4"><code>Visit Done</code></div>
+                            <div class="col-4"><code>Purchase Made</code></div>
+                            <div class="col-4"><code>Bill Value</code></div>
+                            <div class="col-4"><code>Outcome Notes</code></div>
+                            <div class="col-4"><code>Next Followup Date</code></div>
+                            <div class="col-4"><code>DOB</code></div>
+                            <div class="col-4"><code>Invoice Number</code></div>
+                            <div class="col-4"><code>Invoice Date</code></div>
+                            <div class="col-4"><code>Weeks</code></div>
+                            <div class="col-4"><code>Last User</code></div>
+                            <div class="col-4"><code>Admin User</code></div>
+                            <div class="col-4"><code>Login User</code></div>
+                            <div class="col-4"><code>Super User</code></div>
+                            <div class="col-4"><code>Recording URL</code></div>
+                            <div class="col-4"><code>Complete Conversation</code></div>
+                            <div class="col-4"><code>Improvements</code></div>
+                            <div class="col-4"><code>Rating</code></div>
+                            <div class="col-4"><code>Customer Interested</code></div>
+                            <div class="col-4"><code>Month</code></div>
+                        </div>
+                        <div class="mt-2 text-muted">
+                            Date format accepted: <code>YYYY-MM-DD</code>, <code>DD/MM/YYYY</code>, <code>MM/DD/YYYY</code>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress -->
+                <div id="importProgress" style="display:none;" class="mt-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small class="fw-bold">Importing…</small>
+                        <small id="importPct">0%</small>
+                    </div>
+                    <div class="progress" style="height:8px;">
+                        <div class="progress-bar bg-success" id="importBar" style="width:0%;transition:width 0.3s;"></div>
+                    </div>
+                </div>
+                <div id="importResult" class="mt-3"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="importCancelBtn">Cancel</button>
+                <button class="btn btn-success btn-sm" onclick="doImport()" id="importBtn" disabled>
+                    <i class="fas fa-upload me-1"></i>Import File
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Update from Sheet Modal -->
+<div class="modal fade" id="bulkSheetModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background:#1a1a2e;border:1px solid #2a2a5a;border-radius:12px;">
+            <div class="modal-header" style="border-bottom:1px solid #2a2a5a;">
+                <h5 class="modal-title" style="color:#60a5fa;"><i class="fab fa-google me-2"></i>Bulk Update from Google Sheet</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div style="background:#0d1b35;border-radius:8px;padding:14px;margin-bottom:14px;font-size:12px;color:#94a3b8;">
+                    <i class="fas fa-info-circle me-1" style="color:#60a5fa;"></i>
+                    The sheet must contain a column named <strong style="color:#fff;">id</strong> (or "Unique id") to match existing FMS Lead records.
+                    All other columns are updated by name using the same column mapping as CSV import.
+                    Rows with no matching <code>id</code> in the database are skipped (not inserted).
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="color:#e2e8f0;font-size:13px;">Sheet ID</label>
+                    <input type="text" id="bulkSheetId" class="form-control form-control-sm"
+                        style="background:#0f172a;border:1px solid #2a2a5a;color:#e2e8f0;"
+                        value="1aJ7-qlZDrVTEaMCKGRqxDBAJ3syaEl627AH3LJxEmkQ"
+                        placeholder="Google Sheet ID">
+                    <div class="form-text" style="color:#64748b;font-size:11px;">From the sheet URL: /spreadsheets/d/<strong>SHEET_ID</strong>/edit</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" style="color:#e2e8f0;font-size:13px;">Tab / Sheet Name</label>
+                    <input type="text" id="bulkSheetTab" class="form-control form-control-sm"
+                        style="background:#0f172a;border:1px solid #2a2a5a;color:#e2e8f0;"
+                        value="Sheet1" placeholder="e.g. Sheet1">
+                </div>
+                <div id="bulkSheetResult" style="display:none;"></div>
+            </div>
+            <div class="modal-footer" style="border-top:1px solid #2a2a5a;">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-sm" style="background:linear-gradient(135deg,#1565c0,#0d47a1);color:white;" onclick="doBulkSheetUpdate()" id="bulkSheetBtn">
+                    <i class="fas fa-cloud-download-alt me-1"></i>Run Bulk Update
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     LOG CALL MODAL
+════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="callLogModal" tabindex="-1">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background:linear-gradient(135deg,#11998e,#38ef7d);color:white;">
+                <h6 class="modal-title"><i class="fas fa-phone-alt me-2"></i>Log a Call / Interaction</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="cl_lead_id">
+                <div class="row g-2">
+                    <div class="col-12">
+                        <div class="d-flex gap-2 align-items-center p-2 rounded" style="background:#f8f9ff;border:1px solid #e9ecef;">
+                            <i class="fas fa-user-circle text-primary fa-lg"></i>
+                            <div>
+                                <div id="cl_client_display" class="fw-bold" style="font-size:0.9rem;"></div>
+                                <div id="cl_phone_display"  class="text-muted" style="font-size:0.78rem;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <label class="form-label-sm">SC / CRM Agent *</label>
+                        <select class="form-select form-select-sm" id="cl_sc_name">
+                            <option value="">— Select SC —</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label-sm">Call Date *</label>
+                        <input type="date" class="form-control form-control-sm" id="cl_call_date">
+                    </div>
+
+                    <div class="col-6">
+                        <label class="form-label-sm">Channel</label>
+                        <select class="form-select form-select-sm" id="cl_call_type">
+                            <option value="Call">📞 Call</option>
+                            <option value="WhatsApp">💬 WhatsApp</option>
+                            <option value="Email">✉️ Email</option>
+                            <option value="In-Store Visit">🏬 In-Store Visit</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label-sm">Talk Duration (minutes)</label>
+                        <input type="number" class="form-control form-control-sm" id="cl_duration"
+                               min="0" step="0.5" placeholder="e.g. 7.5">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-sm">Outcome *</label>
+                        <div class="d-flex flex-wrap gap-2 mt-1" id="cl_outcome_btns">
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Connected"      style="background:#d1fae5;color:#065f46;border:2px solid transparent;">Connected</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Not Connected"  style="background:#fee2e2;color:#7f1d1d;border:2px solid transparent;">Not Connected</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Interested"     style="background:#bbf7d0;color:#14532d;border:2px solid transparent;">Interested</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Not Interested" style="background:#f3f4f6;color:#374151;border:2px solid transparent;">Not Interested</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Callback"       style="background:#fef9c3;color:#713f12;border:2px solid transparent;">Callback</button>
+                            <button type="button" class="btn btn-sm outcome-btn" data-val="Voicemail"      style="background:#ede9fe;color:#4c1d95;border:2px solid transparent;">Voicemail</button>
+                        </div>
+                        <input type="hidden" id="cl_outcome">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-sm">Notes</label>
+                        <textarea class="form-control form-control-sm" id="cl_notes" rows="2"
+                                  placeholder="Brief notes about this interaction…"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-sm" style="background:linear-gradient(135deg,#11998e,#38ef7d);color:white;font-weight:600;"
+                        onclick="submitCallLog()" id="clSaveBtn">
+                    <i class="fas fa-save me-1"></i>Save Call Log
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CALL HISTORY MODAL
+════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="callHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header" style="background:linear-gradient(135deg,#8e2de2,#4a00e0);color:white;">
+                <h6 class="modal-title"><i class="fas fa-history me-2"></i>Call History — <span id="chClientName"></span></h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="callHistoryBody">
+                <div class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Loading…</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════ */
+let currentPage  = 1;
+let totalPages   = 1;
+let totalRows    = 0;
+let perPage      = 50;
+let searchTimer  = null;
+let addModal, importModal, bulkSheetModal;
+let dropdownOptions = { leads_owners: [], lead_sources: [], assigned_to_crms: [] };
+let moreClientActive = false;
+let yesterdayActive  = false;
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+    addModal       = new bootstrap.Modal(document.getElementById('addModal'));
+    importModal    = new bootstrap.Modal(document.getElementById('importModal'));
+    bulkSheetModal = new bootstrap.Modal(document.getElementById('bulkSheetModal'));
+    ColFilter.init(() => renderTable(_lastRows));
+    initDropZone();
+    loadDropdownOptions();
+    loadData(1);
+
+    // Create fill handle element (appended to body, positioned via fixed)
+    const fh = document.createElement('div');
+    fh.id = 'gsFillHandle';
+    fh.title = 'Drag to fill down';
+    document.body.appendChild(fh);
+    fh.addEventListener('mousedown', e => {
+        e.preventDefault(); e.stopPropagation();
+        _fillDragActive = true;
+        _fillAnchorTD   = gsAnchor;
+        document.body.classList.add('col-resizing');
+    });
+
+    // ── Google Sheets event delegation ──────────────────
+    const tbody = document.getElementById('leadsBody');  // FIXED: was 'tableBody'
+
+    // Single click → select cell (Shift+click extends range)
+    tbody.addEventListener('click', e => {
+        if (gsEditing) return;
+        if (e.target.closest('#gsFillHandle')) return;
+        const td = e.target.closest('td[data-editable]');
+        if (e.shiftKey && gsAnchor && td) {
+            // Shift+Click → extend range from anchor
+            gsRangeEnd = td;
+            gsSelState = { id: gsAnchor.dataset.id, field: gsAnchor.dataset.field };
+            gsSelected = gsAnchor;
+            gsUpdateRangeVisual();
+        } else if (td) {
+            gsSelect(td);
+        } else if (!e.target.closest('button')) {
+            gsClearSelection();
+        }
+    });
+
+    // Double click → open editor
+    tbody.addEventListener('dblclick', e => {
+        const td = e.target.closest('td[data-editable]');
+        if (td) startEdit(td);
+    });
+
+    // Right-click → context menu
+    document.getElementById('leadsTable').addEventListener('contextmenu', e => {
+        const td = e.target.closest('td');
+        if (td) { gsShowContextMenu(e, td); }
+        else gsHideContextMenu();
+    });
+
+    // Click outside table → clear selection
+    document.addEventListener('click', e => {
+        if (document.getElementById('leadsBody')?.contains(e.target)) return;
+        if (e.target.id === 'gsFillHandle') return;
+        if (e.target.closest('.gs-context-menu')) return;
+        if (!gsEditing) gsClearSelection();
+    }, true);
+
+    // Column resize — mousedown on resize handle (event delegation on thead)
+    document.querySelector('#leadsTable thead').addEventListener('mousedown', e => {
+        const handle = e.target.closest('.col-resize-handle');
+        if (!handle) return;
+        e.preventDefault();
+        const th = handle.parentElement;
+        _colResizing = { th, startX: e.clientX, startWidth: th.offsetWidth };
+        document.body.classList.add('col-resizing');
+    });
+
+    // Global mouse events for fill-drag and col-resize
+    document.addEventListener('mousemove', _onDocMouseMove);
+    document.addEventListener('mouseup',   _onDocMouseUp);
+});
+
+/* ═══════════════════════════════════════════════════════
+   DYNAMIC DROPDOWN OPTIONS (users + lead sources)
+════════════════════════════════════════════════════════ */
+function loadDropdownOptions() {
+    fetch('/asp-app/api/dropdown-options')
+        .then(r => r.json())
+        .then(d => {
+            if (!d.success) return;
+            dropdownOptions = d;
+
+            function buildOpts(list, placeholder) {
+                return `<option value="">— ${placeholder} —</option>` +
+                    list.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+            }
+
+            // modal selects
+            document.getElementById('f_leads_owner').innerHTML     = buildOpts(d.leads_owners,     'Select Owner');
+            document.getElementById('f_lead_source').innerHTML     = buildOpts(d.lead_sources,     'Select Source');
+            document.getElementById('f_assigned_to_crm').innerHTML = buildOpts(d.assigned_to_crms, 'Select CRM Agent');
+
+            // toolbar filter selects
+            document.getElementById('filterOwner').innerHTML =
+                '<option value="">All Lead Owners</option>' +
+                d.leads_owners.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+            document.getElementById('filterSource').innerHTML =
+                '<option value="">All Lead Sources</option>' +
+                d.lead_sources.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+            document.getElementById('filterAssignedCrm').innerHTML =
+                '<option value="">All Assigned SC</option>' +
+                d.assigned_to_crms.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+        })
+        .catch(() => {}); // silent fail — selects stay empty
+}
+
+/* ═══════════════════════════════════════════════════════
+   DATA LOADING
+════════════════════════════════════════════════════════ */
+function loadData(page) {
+    currentPage = page;
+    const search        = document.getElementById('searchInput').value.trim();
+    const store         = document.getElementById('filterStore').value;
+    const response      = document.getElementById('filterResponse').value;
+    const month         = document.getElementById('filterMonth').value;
+    const owner         = document.getElementById('filterOwner').value;
+    const source        = document.getElementById('filterSource').value;
+    const assigned_crm  = document.getElementById('filterAssignedCrm').value;
+    const date_from     = document.getElementById('filterDateFrom').value;
+    const date_to       = document.getElementById('filterDateTo').value;
+    const spoc_status   = moreClientActive ? 'More Client' : '';
+    const yesterday     = yesterdayActive ? '1' : '';
+
+    showLoader(true);
+
+    const params = new URLSearchParams({
+        page, per_page: perPage, search, store, response, month,
+        owner, source, assigned_crm, date_from, date_to, spoc_status, yesterday
+    });
+
+    fetch(`/asp-app/api/data?${params}`)
+        .then(r => r.json())
+        .then(data => {
+            showLoader(false);
+            if (!data.success) { showToast('Error loading data: ' + data.error, 'error'); return; }
+            totalPages = data.pages;
+            totalRows  = data.total;
+            renderTable(data.data);
+            renderPagination(data);
+            document.getElementById('lastRefreshed').textContent = 'Refreshed ' + new Date().toLocaleTimeString();
+        })
+        .catch(e => { showLoader(false); showToast('Network error: ' + e, 'error'); });
+}
+
+function debounceSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadData(1), 400);
+}
+
+function changePerPage(v) {
+    perPage = parseInt(v);
+    loadData(1);
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER TABLE
+════════════════════════════════════════════════════════ */
+let _lastRows = [];
+function renderTable(rows) {
+    _lastRows = rows;
+    ColFilter.setRows(rows);
+    rows = ColFilter.filter(rows);
+    const tbody = document.getElementById('leadsBody');
+    if (!rows || rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="51" class="text-center py-5 text-muted">
+            <i class="fas fa-inbox fa-2x mb-2 d-block"></i>No leads found. Add a lead or import data.
+        </td></tr>`;
+        return;
+    }
+
+    const html = rows.map(r => {
+        const respBadge = buildRespBadge(r.response_summary);
+        const ynRem     = buildYNBadge(r.reminder_sent);
+        const ynVis     = buildYNBadge(r.visit_done);
+        const ynPur     = buildYNBadge(r.purchase_made);
+        const ynCust    = buildYNBadge(r.customer_interested);
+        const billFmt   = r.bill_value ? '₹' + parseFloat(r.bill_value).toLocaleString('en-IN') : '';
+        const recUrl    = r.recording_url ? `<a href="${escHtml(r.recording_url)}" target="_blank" title="Open Recording"><i class="fas fa-play-circle text-primary"></i></a>` : '';
+
+        return `<tr data-id="${r.id}">
+            <!-- Sticky: Actions -->
+            <td class="sticky-col sticky-1" style="text-align:center;min-width:80px;">
+                <button class="row-action call" onclick="openCallLogModal(${r.id},'${escHtml(r.name||'')}','${escHtml(r.phone||'')}','${escHtml(r.store||'')}','${escHtml(r.assigned_to_crm||'')}')" title="Log a Call"><i class="fas fa-phone-alt"></i></button>
+                <button class="row-action hist" onclick="openCallHistory(${r.id},'${escHtml(r.name||'')}')" title="Call History"><i class="fas fa-history"></i></button>
+                <button class="row-action del"  onclick="deleteRow(${r.id})" title="Delete Lead"><i class="fas fa-trash-alt"></i></button>
+            </td>
+            <!-- Sticky: ID -->
+            <td class="sticky-col sticky-2" style="font-size:0.7rem;color:#888;">${r.id}</td>
+            <!-- Sticky: Name (DB) -->
+            <td class="sticky-col sticky-3 db-cell" title="Synced from database — read only">
+                <strong>${escHtml(r.name||'')}</strong>
+            </td>
+            <!-- Sticky: Phone (DB) -->
+            <td class="sticky-col sticky-4 db-cell" title="Synced from database — read only">
+                ${r.phone ? `<a href="tel:${escHtml(r.phone)}" style="color:inherit;text-decoration:none;">${escHtml(r.phone)}</a>` : ''}
+            </td>
+            <!-- Store (DB) -->
+            <td class="db-cell" title="Synced from database — read only">
+                ${r.store ? `<span class="badge" style="background:var(--primary-gradient);color:white;font-size:0.65rem;">${escHtml(r.store)}</span>` : ''}
+            </td>
+            <!-- Timestamp -->
+            <td style="font-size:0.7rem;color:#888;">${r.timestamp_col ? r.timestamp_col.replace('T',' ').substring(0,16) : ''}</td>
+            <!-- Date (from store DB) -->
+            <td style="font-size:0.85rem;color:#555;">${escHtml(r.date||'')}</td>
+            <!-- Lead Date -->
+            <td data-editable data-id="${r.id}" data-field="lead_date" data-type="date">${r.lead_date||''}</td>
+            <!-- Leads Owner -->
+            <td data-editable data-id="${r.id}" data-field="leads_owner" data-type="user-select">${escHtml(r.leads_owner||'')}</td>
+            <!-- Lead Source -->
+            <td data-editable data-id="${r.id}" data-field="lead_source" data-type="source-select">${escHtml(r.lead_source||'')}</td>
+            <!-- Email (DB) -->
+            <td class="db-cell" title="Synced from database — read only">
+                ${r.email_address ? `<a href="mailto:${escHtml(r.email_address)}" style="color:inherit;">${escHtml(r.email_address)}</a>` : ''}
+            </td>
+            <!-- Main Source (DB) -->
+            <td class="db-cell" title="Synced from database — read only">
+                ${escHtml(r.main_source||'')}
+            </td>
+            <!-- City (DB) -->
+            <td class="db-cell" title="Synced from database — read only">
+                ${escHtml(r.city||'')}
+            </td>
+            <!-- Looking For -->
+            <td data-editable data-id="${r.id}" data-field="looking_for" title="${escHtml(r.looking_for||'')}">${escHtml(r.looking_for||'')}</td>
+            <!-- Assigned CRM -->
+            <td data-editable data-id="${r.id}" data-field="assigned_to_crm" data-type="user-select">${escHtml(r.assigned_to_crm||'')}</td>
+            <!-- Channel -->
+            <td data-editable data-id="${r.id}" data-field="channel" data-type="channel-select">
+                ${r.channel ? `<span class="badge bg-info text-dark" style="font-size:0.65rem;">${escHtml(r.channel)}</span>` : ''}
+            </td>
+            <!-- Calling Date -->
+            <td data-editable data-id="${r.id}" data-field="calling_date" data-type="date">${r.calling_date||''}</td>
+            <!-- Occasion Date (DB) -->
+            <td class="db-cell" title="Synced from database — read only">
+                ${r.occasion_date||''}
+            </td>
+            <!-- Sent By -->
+            <td data-editable data-id="${r.id}" data-field="sent_by">${escHtml(r.sent_by||'')}</td>
+            <!-- Runo Count -->
+            <td data-editable data-id="${r.id}" data-field="runo_calling_count" data-type="number" style="text-align:center;">
+                ${r.runo_calling_count != null ? r.runo_calling_count : ''}
+            </td>
+            <!-- Response Summary -->
+            <td data-editable data-id="${r.id}" data-field="response_summary" data-type="resp-select">${respBadge}</td>
+            <!-- Connected@ -->
+            <td data-editable data-id="${r.id}" data-field="connected_at">${escHtml(r.connected_at||'')}</td>
+            <!-- Appointment Date -->
+            <td data-editable data-id="${r.id}" data-field="appointment_date" data-type="date">${r.appointment_date||''}</td>
+            <!-- Remarks -->
+            <td class="text-cell" data-editable data-id="${r.id}" data-field="remarks" title="${escHtml(r.remarks||'')}">${escHtml(r.remarks||'')}</td>
+            <!-- Assigned Stylist -->
+            <td data-editable data-id="${r.id}" data-field="assigned_stylist">${escHtml(r.assigned_stylist||'')}</td>
+            <!-- Attended By -->
+            <td data-editable data-id="${r.id}" data-field="attended_by">${escHtml(r.attended_by||'')}</td>
+            <!-- Reminder Sent -->
+            <td data-editable data-id="${r.id}" data-field="reminder_sent" data-type="yn-select" style="text-align:center;">${ynRem}</td>
+            <!-- Visit Done -->
+            <td data-editable data-id="${r.id}" data-field="visit_done" data-type="yn-select" style="text-align:center;">${ynVis}</td>
+            <!-- Purchase Made -->
+            <td data-editable data-id="${r.id}" data-field="purchase_made" data-type="yn-select" style="text-align:center;">${ynPur}</td>
+            <!-- Bill Value -->
+            <td data-editable data-id="${r.id}" data-field="bill_value" data-type="number" style="text-align:right;font-weight:600;color:#155724;">
+                ${billFmt}
+            </td>
+            <!-- Outcome Notes -->
+            <td class="text-cell" data-editable data-id="${r.id}" data-field="outcome_notes" title="${escHtml(r.outcome_notes||'')}">${escHtml(r.outcome_notes||'')}</td>
+            <!-- Next Followup -->
+            <td data-editable data-id="${r.id}" data-field="next_followup_date" data-type="date">${r.next_followup_date||''}</td>
+            <!-- DOB (DB) -->
+            <td class="db-cell" title="Synced from database — read only">
+                ${r.dob||''}
+            </td>
+            <!-- Invoice Number -->
+            <td data-editable data-id="${r.id}" data-field="invoice_number">${escHtml(r.invoice_number||'')}</td>
+            <!-- Invoice Date -->
+            <td data-editable data-id="${r.id}" data-field="invoice_date" data-type="date">${r.invoice_date||''}</td>
+            <!-- Weeks -->
+            <td data-editable data-id="${r.id}" data-field="weeks" data-type="number" style="text-align:center;">${r.weeks!=null?r.weeks:''}</td>
+            <!-- Last User -->
+            <td data-editable data-id="${r.id}" data-field="last_user">${escHtml(r.last_user||'')}</td>
+            <!-- Admin User -->
+            <td data-editable data-id="${r.id}" data-field="admin_user">${escHtml(r.admin_user||'')}</td>
+            <!-- Login User -->
+            <td data-editable data-id="${r.id}" data-field="login_user">${escHtml(r.login_user||'')}</td>
+            <!-- Super User -->
+            <td data-editable data-id="${r.id}" data-field="super_user">${escHtml(r.super_user||'')}</td>
+            <!-- Recording URL -->
+            <td style="text-align:center;">${recUrl}</td>
+            <!-- Complete Conversation -->
+            <td class="text-cell" data-editable data-id="${r.id}" data-field="complete_conversation" title="${escHtml(r.complete_conversation||'')}">${escHtml(r.complete_conversation||'')}</td>
+            <!-- Improvements -->
+            <td class="text-cell" data-editable data-id="${r.id}" data-field="improvements" title="${escHtml(r.improvements||'')}">${escHtml(r.improvements||'')}</td>
+            <!-- Rating -->
+            <td data-editable data-id="${r.id}" data-field="rating" data-type="number" style="text-align:center;">
+                ${r.rating ? '★'.repeat(Math.min(5, parseInt(r.rating))) : ''}
+            </td>
+            <!-- Customer Interested -->
+            <td data-editable data-id="${r.id}" data-field="customer_interested" data-type="yn-select" style="text-align:center;">${ynCust}</td>
+            <!-- Month -->
+            <td data-editable data-id="${r.id}" data-field="month" data-type="month-select">${escHtml(r.month||'')}</td>
+            <!-- SPOC Status -->
+            <td data-editable data-id="${r.id}" data-field="spoc_status">${escHtml(r.spoc_status||'')}</td>
+        </tr>`;
+    }).join('');
+
+    tbody.innerHTML = html;
+    gsRestoreSelection();
+    initColResize();
+}
+
+/* ═══════════════════════════════════════════════════════
+   BADGE HELPERS
+════════════════════════════════════════════════════════ */
+function buildRespBadge(val) {
+    if (!val) return '';
+    const cls = val === 'Interested' ? 'interested' : val === 'Not Interested' ? 'not-interested' : 'other';
+    return `<span class="badge-resp ${cls}">${escHtml(val)}</span>`;
+}
+function buildYNBadge(val) {
+    if (!val) return '<span class="badge-yn na">—</span>';
+    const cls = val === 'Y' ? 'yes' : 'no';
+    return `<span class="badge-yn ${cls}">${val}</span>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   GOOGLE SHEETS ENGINE — ENHANCED
+════════════════════════════════════════════════════════ */
+let gsAnchor    = null;     // range anchor (start) cell
+let gsRangeEnd  = null;     // range end cell
+let gsSelected  = null;     // alias for anchor (for backward compat)
+let gsSelState  = null;     // { id, field } — survives re-renders
+let gsRangeCells = new Set(); // all TDs in current range
+let gsEditing   = false;
+let gsClipboard = null;     // { value, multiline }
+let gsUndoStack = [];       // [{id, field, oldVal, newVal, oldHTML}] max 50
+let _undoToastEl = null;
+
+/* ── Core Selection ─────────────────────────────────── */
+function gsSelect(td) {
+    if (gsEditing && gsAnchor !== td) return;
+    gsClearRange();
+    gsAnchor   = td;
+    gsSelected = td;
+    gsRangeEnd = null;
+    gsSelState = td ? { id: td.dataset.id, field: td.dataset.field } : null;
+    if (td) {
+        td.classList.add('cell-selected');
+        td.closest('tr')?.classList.add('row-gs-active');
+        td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        _positionFillHandle(td);
+        _highlightColumnHeader(td);
+    }
+}
+
+function gsClearRange() {
+    gsRangeCells.forEach(c => {
+        c.classList.remove('cell-selected', 'cell-in-range');
+        c.closest('tr')?.classList.remove('row-gs-active', 'row-in-range');
+    });
+    gsRangeCells.clear();
+    if (gsAnchor) {
+        gsAnchor.classList.remove('cell-selected');
+        gsAnchor.closest('tr')?.classList.remove('row-gs-active');
+    }
+    document.querySelectorAll('thead th.col-header-active').forEach(th => th.classList.remove('col-header-active'));
+    const fh = document.getElementById('gsFillHandle');
+    if (fh) fh.style.display = 'none';
+}
+
+function gsClearSelection() {
+    gsClearRange();
+    gsAnchor = null; gsRangeEnd = null; gsSelected = null; gsSelState = null;
+}
+
+function gsUpdateRangeVisual() {
+    // Clear previous range highlights
+    gsRangeCells.forEach(c => c.classList.remove('cell-selected', 'cell-in-range'));
+    document.querySelectorAll('tbody tr.row-in-range').forEach(tr => tr.classList.remove('row-in-range', 'row-gs-active'));
+    gsRangeCells.clear();
+
+    const tbody = document.getElementById('leadsBody');
+    if (!tbody || !gsAnchor || !gsRangeEnd) return;
+
+    const rows = Array.from(tbody.rows);
+    const anchorRow  = gsAnchor.closest('tr');
+    const endRow     = gsRangeEnd.closest('tr');
+    const aRIdx = rows.indexOf(anchorRow), eRIdx = rows.indexOf(endRow);
+    const aCIdx = gsAnchor.cellIndex,      eCIdx = gsRangeEnd.cellIndex;
+    const rMin = Math.min(aRIdx, eRIdx), rMax = Math.max(aRIdx, eRIdx);
+    const cMin = Math.min(aCIdx, eCIdx), cMax = Math.max(aCIdx, eCIdx);
+
+    for (let r = rMin; r <= rMax; r++) {
+        if (!rows[r]) continue;
+        const cells = Array.from(rows[r].cells);
+        let rowHasSel = false;
+        for (let c = cMin; c <= cMax; c++) {
+            if (!cells[c]) continue;
+            gsRangeCells.add(cells[c]);
+            cells[c].classList.add(cells[c] === gsAnchor ? 'cell-selected' : 'cell-in-range');
+            rowHasSel = true;
+        }
+        if (rowHasSel) rows[r].classList.add('row-in-range');
+    }
+    gsRangeEnd.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    _positionFillHandle(gsRangeEnd || gsAnchor);
+    _highlightColumnHeader(gsAnchor);
+}
+
+function gsRestoreSelection() {
+    if (!gsSelState || gsEditing) return;
+    const td = document.querySelector(
+        `td[data-id="${gsSelState.id}"][data-field="${gsSelState.field}"]`
+    );
+    if (td) {
+        gsAnchor = td; gsSelected = td;
+        td.classList.add('cell-selected');
+        td.closest('tr')?.classList.add('row-gs-active');
+        _positionFillHandle(td);
+    }
+}
+
+/* ── Navigation ─────────────────────────────────────── */
+function gsNavigate(dir, extend = false) {
+    const startCell = extend ? (gsRangeEnd || gsAnchor) : gsAnchor;
+    if (!startCell) return;
+    const tr    = startCell.closest('tr');
+    const tbody = tr?.closest('tbody');
+    if (!tbody) return;
+    const rows = Array.from(tbody.rows);
+    const rIdx = rows.indexOf(tr), cIdx = startCell.cellIndex;
+    let target = null;
+
+    if (dir === 'down') {
+        for (let r = rIdx + 1; r < rows.length; r++) {
+            const c = rows[r].cells[cIdx]; if (c) { target = c; break; }
+        }
+    } else if (dir === 'up') {
+        for (let r = rIdx - 1; r >= 0; r--) {
+            const c = rows[r].cells[cIdx]; if (c) { target = c; break; }
+        }
+    } else if (dir === 'right') {
+        const cells = Array.from(tr.cells);
+        for (let i = cIdx + 1; i < cells.length; i++) {
+            if ('editable' in cells[i].dataset) { target = cells[i]; break; }
+        }
+        if (!target && rows[rIdx + 1]) {
+            const nx = Array.from(rows[rIdx + 1].cells).find(c => 'editable' in c.dataset);
+            if (nx) target = nx;
+        }
+    } else if (dir === 'left') {
+        const cells = Array.from(tr.cells);
+        for (let i = cIdx - 1; i >= 0; i--) {
+            if ('editable' in cells[i].dataset) { target = cells[i]; break; }
+        }
+        if (!target && rows[rIdx - 1]) {
+            const pc = Array.from(rows[rIdx - 1].cells).filter(c => 'editable' in c.dataset);
+            if (pc.length) target = pc[pc.length - 1];
+        }
+    }
+
+    if (!target) return;
+    if (extend && gsAnchor) {
+        gsRangeEnd = target;
+        gsSelState = { id: gsAnchor.dataset.id, field: gsAnchor.dataset.field };
+        gsSelected = gsAnchor;
+        gsUpdateRangeVisual();
+    } else {
+        gsSelect(target);
+    }
+}
+
+/* ── Column Header Highlight ─────────────────────────── */
+function _highlightColumnHeader(td) {
+    document.querySelectorAll('thead th.col-header-active').forEach(th => th.classList.remove('col-header-active'));
+    if (!td) return;
+    const cIdx = td.cellIndex;
+    const headRow = document.querySelector('#leadsTable thead tr');
+    if (headRow && headRow.cells[cIdx]) headRow.cells[cIdx].classList.add('col-header-active');
+}
+
+/* ── Fill Handle Position ───────────────────────────── */
+function _positionFillHandle(td) {
+    const fh = document.getElementById('gsFillHandle');
+    if (!fh || !td || !('editable' in td.dataset)) { if (fh) fh.style.display = 'none'; return; }
+    const rect = td.getBoundingClientRect();
+    fh.style.display = 'block';
+    fh.style.left = (rect.right - 5) + 'px';
+    fh.style.top  = (rect.bottom - 5) + 'px';
+}
+
+/* ── Toasts ─────────────────────────────────────────── */
+function gsMiniToast(msg) {
+    const t = document.createElement('div');
+    t.className = 'gs-toast-mini'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1800);
+}
+
+function _showUndoToast(msg) {
+    if (_undoToastEl) _undoToastEl.remove();
+    _undoToastEl = document.createElement('div');
+    _undoToastEl.className = 'gs-undo-float';
+    _undoToastEl.innerHTML = `<span>${escHtml(msg)}</span><button id="gsUndoBtn">Undo</button>`;
+    document.body.appendChild(_undoToastEl);
+    document.getElementById('gsUndoBtn').onclick = () => { gsUndo(); _undoToastEl?.remove(); _undoToastEl = null; };
+    setTimeout(() => { if (_undoToastEl) { _undoToastEl.remove(); _undoToastEl = null; } }, 5000);
+}
+
+/* ── Undo ───────────────────────────────────────────── */
+function gsPushUndo(id, field, oldVal, newVal, oldHTML) {
+    gsUndoStack.push({ id, field, oldVal, newVal, oldHTML });
+    if (gsUndoStack.length > 50) gsUndoStack.shift();
+}
+
+function gsUndo() {
+    const entry = gsUndoStack.pop();
+    if (!entry) { gsMiniToast('Nothing to undo'); return; }
+    const { id, field, oldVal, oldHTML } = entry;
+    const td = document.querySelector(`td[data-id="${id}"][data-field="${field}"]`);
+    if (td && oldHTML !== undefined) td.innerHTML = oldHTML;
+    fetch('/asp-app/api/update', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, field, value: oldVal })
+    }).then(r => r.json()).then(d => {
+        if (d.success) gsMiniToast('Undone!');
+        else showToast('Undo failed: ' + d.error, 'error');
+    });
+}
+
+/* ── Copy / Paste ───────────────────────────────────── */
+function gsCopySelected() {
+    if (!gsAnchor) return;
+    let txt = '';
+    if (gsRangeCells.size > 1) {
+        const tbody = document.getElementById('leadsBody');
+        const rows  = Array.from(tbody?.rows || []);
+        const rowMap = new Map();
+        gsRangeCells.forEach(td => {
+            const tr   = td.closest('tr');
+            const rIdx = rows.indexOf(tr);
+            if (!rowMap.has(rIdx)) rowMap.set(rIdx, []);
+            rowMap.get(rIdx).push({ cIdx: td.cellIndex, text: td.innerText.trim() });
+        });
+        txt = [...rowMap.keys()].sort((a, b) => a - b).map(rIdx =>
+            rowMap.get(rIdx).sort((a, b) => a.cIdx - b.cIdx).map(c => c.text).join('\t')
+        ).join('\n');
+        gsClipboard = { value: txt, multiline: true };
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        gsMiniToast(`Copied ${gsRangeCells.size} cells`);
+    } else {
+        txt = gsAnchor.innerText.trim();
+        gsClipboard = { value: txt, field: gsAnchor.dataset.field };
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        gsAnchor.classList.add('gs-copy-flash');
+        setTimeout(() => gsAnchor?.classList.remove('gs-copy-flash'), 350);
+        gsMiniToast('Copied!');
+    }
+}
+
+function gsPasteClipboard() {
+    if (!gsAnchor || !('editable' in gsAnchor.dataset) || gsAnchor.classList.contains('db-cell')) return;
+    const doPaste = txt => {
+        const val = txt.split('\t')[0].split('\n')[0].trim();
+        const id = gsAnchor.dataset.id, field = gsAnchor.dataset.field;
+        const oldHTML = gsAnchor.innerHTML, oldVal = gsAnchor.innerText.trim();
+        gsPushUndo(id, field, oldVal, val, oldHTML);
+        gsAnchor.innerText = val;
+        saveField(id, field, val);
+        _showUndoToast('Pasted');
+    };
+    navigator.clipboard?.readText?.()
+        .then(txt => { if (txt) doPaste(txt); else if (gsClipboard?.value) doPaste(gsClipboard.value); })
+        .catch(() => { if (gsClipboard?.value) doPaste(gsClipboard.value); });
+    if (!navigator.clipboard?.readText && gsClipboard?.value) doPaste(gsClipboard.value);
+}
+
+/* ── Select All ─────────────────────────────────────── */
+function gsSelectAll() {
+    const tbody = document.getElementById('leadsBody');
+    if (!tbody) return;
+    const editables = Array.from(tbody.querySelectorAll('td[data-editable]'));
+    if (!editables.length) return;
+    gsAnchor = editables[0]; gsSelected = editables[0];
+    gsSelState = { id: editables[0].dataset.id, field: editables[0].dataset.field };
+    gsRangeEnd = editables[editables.length - 1];
+    gsUpdateRangeVisual();
+    gsMiniToast(`Selected ${editables.length} cells`);
+}
+
+/* ── Keyboard Handler ───────────────────────────────── */
+document.addEventListener('keydown', e => {
+    if (document.querySelector('.modal.show')) return;
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA') && !gsEditing) return;
+    if (gsEditing) return;
+    if (!gsAnchor && !gsSelected) return;
+
+    const shift = e.shiftKey;
+    const ctrl  = e.ctrlKey || e.metaKey;
+
+    switch (e.key) {
+        case 'ArrowUp':    e.preventDefault(); gsNavigate('up',    shift); break;
+        case 'ArrowDown':  e.preventDefault(); gsNavigate('down',  shift); break;
+        case 'ArrowLeft':  e.preventDefault(); gsNavigate('left',  shift); break;
+        case 'ArrowRight': e.preventDefault(); gsNavigate('right', shift); break;
+        case 'Tab':
+            e.preventDefault();
+            gsNavigate(shift ? 'left' : 'right');
+            break;
+        case 'Enter':
+        case 'F2':
+            e.preventDefault();
+            startEdit(gsSelected || gsAnchor);
+            break;
+        case 'Escape':
+            e.preventDefault();
+            gsClearSelection();
+            break;
+        case 'Delete':
+        case 'Backspace': {
+            const targetCells = gsRangeCells.size > 1 ? [...gsRangeCells] : (gsSelected ? [gsSelected] : []);
+            const editable = targetCells.filter(td => 'editable' in td.dataset && !td.classList.contains('db-cell'));
+            if (!editable.length) break;
+            e.preventDefault();
+            editable.forEach(td => {
+                gsPushUndo(td.dataset.id, td.dataset.field, td.innerText.trim(), '', td.innerHTML);
+                td.innerHTML = '';
+                saveField(td.dataset.id, td.dataset.field, '');
+            });
+            if (editable.length > 1) gsMiniToast(`Cleared ${editable.length} cells`);
+            break;
+        }
+        default:
+            if (ctrl && e.key.toLowerCase() === 'c') { gsCopySelected(); break; }
+            if (ctrl && e.key.toLowerCase() === 'v') { e.preventDefault(); gsPasteClipboard(); break; }
+            if (ctrl && e.key.toLowerCase() === 'z') { e.preventDefault(); gsUndo(); break; }
+            if (ctrl && e.key.toLowerCase() === 'a') { e.preventDefault(); gsSelectAll(); break; }
+            // Any printable char → start editing
+            if (e.key.length === 1 && !ctrl && !e.metaKey && !e.altKey) {
+                startEdit(gsSelected || gsAnchor, e.key);
+            }
+    }
+});
+
+/* ═══════════════════════════════════════════════════════
+   INLINE EDITING
+════════════════════════════════════════════════════════ */
+function startEdit(td, initialChar = '') {
+    if (!td || td.classList.contains('editing')) return;
+    if (!('editable' in td.dataset)) return;
+    const id      = td.dataset.id;
+    const field   = td.dataset.field;
+    const type    = td.dataset.type || 'text';
+    const old     = td.innerText.trim();
+    const oldHTML = td.innerHTML;
+
+    gsEditing = true;
+    gsSelect(td);
+    td.classList.add('editing');
+    let inp;
+
+    if (type === 'user-select') {
+        inp = document.createElement('select');
+        const uList = field === 'assigned_to_crm'
+            ? (dropdownOptions.assigned_to_crms || [])
+            : (dropdownOptions.leads_owners || []);
+        inp.innerHTML = '<option value="">—</option>' +
+            uList.map(u => `<option value="${escHtml(u)}">${escHtml(u)}</option>`).join('');
+    } else if (type === 'source-select') {
+        inp = document.createElement('select');
+        inp.innerHTML = '<option value="">—</option>' +
+            (dropdownOptions.lead_sources || []).map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+    } else if (type === 'yn-select') {
+        inp = document.createElement('select');
+        inp.innerHTML = '<option value="">—</option><option value="Y">Y</option><option value="N">N</option>';
+    } else if (type === 'resp-select') {
+        inp = document.createElement('select');
+        inp.innerHTML = `<option value="">—</option>
+            <option value="Interested">Interested</option>
+            <option value="Not Interested">Not Interested</option>
+            <option value="Not Connected">Not Connected</option>
+            <option value="Other">Other</option>`;
+    } else if (type === 'channel-select') {
+        inp = document.createElement('select');
+        inp.innerHTML = `<option value="">—</option>
+            <option value="Call">Call</option>
+            <option value="WA">WA</option>
+            <option value="Email">Email</option>
+            <option value="Other">Other</option>`;
+    } else if (type === 'store-select') {
+        inp = document.createElement('select');
+        inp.innerHTML = '<option value="">—</option>' +
+            {{ stores_list | tojson }}.map(s => `<option value="${s}">${s}</option>`).join('');
+    } else if (type === 'month-select') {
+        inp = document.createElement('select');
+        const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        inp.innerHTML = '<option value="">—</option>' + months.map(m => `<option value="${m}">${m}</option>`).join('');
+    } else if (type === 'date') {
+        inp = document.createElement('input');
+        inp.type = 'date';
+    } else if (type === 'number') {
+        inp = document.createElement('input');
+        inp.type = 'number';
+        inp.step = field === 'bill_value' ? '0.01' : '1';
+    } else {
+        inp = document.createElement('input');
+        inp.type = 'text';
+    }
+
+    // Set current value
+    if (inp.tagName === 'SELECT') {
+        // Try to match innerText to an option
+        const rawVal = td.querySelector('[class]')?.textContent?.trim() || old;
+        setTimeout(() => {
+            for (let opt of inp.options) {
+                if (opt.value === rawVal || opt.text === rawVal) { opt.selected = true; break; }
+            }
+        }, 0);
+    } else {
+        inp.value = initialChar && inp.type === 'text' ? initialChar : old;
+    }
+
+    td.innerHTML = '';
+    td.appendChild(inp);
+    inp.focus();
+    if (inp.tagName === 'INPUT' && !initialChar) inp.select();
+    if (inp.tagName === 'INPUT' && initialChar) inp.setSelectionRange(inp.value.length, inp.value.length);
+
+    let _committed = false;
+    let _navDir    = null;
+
+    function commitEdit() {
+        if (_committed) return;
+        _committed = true;
+        inp.removeEventListener('blur', commitEdit);
+
+        const newVal = inp.value.trim();
+        td.classList.remove('editing');
+        td.innerHTML = newVal;
+        gsEditing = false;
+
+        // Track for Ctrl+Z undo
+        if (newVal !== old) {
+            gsPushUndo(id, field, old, newVal, oldHTML);
+            _showUndoToast('Edit saved');
+        }
+
+        saveField(id, field, newVal).then(d => {
+            if (d && d.success) loadData(currentPage);
+        });
+
+        // Auto-fill dates when SC assigned
+        if (field === 'assigned_to_crm' && newVal) {
+            const today = new Date().toISOString().slice(0, 10);
+            const row   = td.closest('tr');
+            ['calling_date', 'lead_date'].forEach(f => {
+                const cell = row ? row.querySelector(`[data-field="${f}"]`) : null;
+                if (cell && !cell.innerText.trim()) cell.innerText = today;
+            });
+        }
+
+        const dir = _navDir;
+        _navDir = null;
+        if (dir) gsNavigate(dir);
+        else     gsSelect(td);
+    }
+
+    function cancelEdit() {
+        if (_committed) return;
+        _committed = true;
+        inp.removeEventListener('blur', commitEdit);
+        td.classList.remove('editing');
+        td.innerHTML = oldHTML;
+        gsEditing = false;
+        gsSelect(td);
+    }
+
+    inp.addEventListener('blur', commitEdit);
+    inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            _navDir = 'down';
+            inp.blur();
+        } else if (e.key === 'Tab') {
+            e.preventDefault();
+            _navDir = e.shiftKey ? 'left' : 'right';
+            inp.blur();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            cancelEdit();
+        }
+    });
+}
+
+function saveField(id, field, value) {
+    return fetch('/asp-app/api/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, field, value })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) showToast('Saved!', 'success');
+        else showToast('Save failed: ' + d.error, 'error');
+        return d;
+    })
+    .catch(() => { showToast('Network error saving field', 'error'); return { success: false }; });
+}
+
+/* ═══════════════════════════════════════════════════════
+   DELETE ROW
+════════════════════════════════════════════════════════ */
+function deleteRow(id) {
+    if (!confirm(`Delete lead #${id}? This cannot be undone.`)) return;
+    fetch('/asp-app/api/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) { showToast('Lead deleted', 'success'); loadData(currentPage); }
+        else showToast('Delete failed: ' + d.error, 'error');
+    });
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADD LEAD
+════════════════════════════════════════════════════════ */
+function openAddModal() {
+    document.querySelectorAll('#addModal input, #addModal select, #addModal textarea').forEach(el => el.value = '');
+    addModal.show();
+}
+
+// Auto-fill Lead Date and Calling Date when SC is selected in Add Lead modal
+function autoFillDatesOnAssign() {
+    const scVal = document.getElementById('f_assigned_to_crm').value;
+    if (!scVal) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const callingDateEl = document.getElementById('f_calling_date');
+    const leadDateEl    = document.getElementById('f_lead_date');
+    if (callingDateEl && !callingDateEl.value) callingDateEl.value = today;
+    if (leadDateEl    && !leadDateEl.value)    leadDateEl.value    = today;
+}
+
+function submitAddLead() {
+    const name  = document.getElementById('f_name').value.trim();
+    const phone = document.getElementById('f_phone').value.trim();
+    if (!name && !phone) { showToast('Name or Phone is required', 'warning'); return; }
+
+    const payload = {};
+    ['lead_date','leads_owner','lead_source','store','name','phone','email_address','main_source',
+     'city','looking_for','assigned_to_crm','channel','calling_date','occasion_date','sent_by',
+     'runo_calling_count','response_summary','connected_at','appointment_date','remarks',
+     'assigned_stylist','attended_by','reminder_sent','visit_done','purchase_made','bill_value',
+     'outcome_notes','next_followup_date','dob','invoice_number','invoice_date','weeks',
+     'last_user','admin_user','login_user','super_user','recording_url','complete_conversation',
+     'improvements','rating','customer_interested','month'].forEach(f => {
+        const el = document.getElementById('f_' + f);
+        if (el) payload[f] = el.value.trim() || null;
+    });
+
+    fetch('/asp-app/api/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) {
+            showToast(`Lead added successfully (ID: ${d.id})`, 'success');
+            addModal.hide();
+            loadData(1);
+        } else {
+            showToast('Error: ' + d.error, 'error');
+        }
+    })
+    .catch(() => showToast('Network error', 'error'));
+}
+
+/* ═══════════════════════════════════════════════════════
+   IMPORT
+════════════════════════════════════════════════════════ */
+function openImportModal() {
+    document.getElementById('selectedFileName').textContent = '';
+    document.getElementById('importFile').value = '';
+    document.getElementById('importBtn').disabled = true;
+    document.getElementById('importResult').innerHTML = '';
+    document.getElementById('importProgress').style.display = 'none';
+    importModal.show();
+}
+
+function fileSelected(input) {
+    if (input.files && input.files[0]) {
+        document.getElementById('selectedFileName').textContent = '✔ ' + input.files[0].name;
+        document.getElementById('importBtn').disabled = false;
+    }
+}
+
+function doImport() {
+    const file = document.getElementById('importFile').files[0];
+    if (!file) { showToast('Please select a file first', 'warning'); return; }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    document.getElementById('importBtn').disabled    = true;
+    document.getElementById('importCancelBtn').disabled = true;
+    document.getElementById('importProgress').style.display = 'block';
+    document.getElementById('importBar').style.width = '30%';
+    document.getElementById('importPct').textContent = 'Processing…';
+
+    fetch('/asp-app/api/import', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('importBar').style.width = '100%';
+            document.getElementById('importPct').textContent = '100%';
+            document.getElementById('importBtn').disabled    = false;
+            document.getElementById('importCancelBtn').disabled = false;
+
+            if (d.success) {
+                let html = `<div class="alert alert-success alert-sm py-2">
+                    <strong><i class="fas fa-check-circle me-1"></i>Import complete!</strong><br>
+                    ✅ Imported: <strong>${d.imported}</strong>&nbsp;&nbsp;
+                    ⏭ Skipped: <strong>${d.skipped}</strong>&nbsp;&nbsp;
+                    🚫 Duplicates blocked: <strong>${d.duplicates || 0}</strong>
+                </div>`;
+                if (d.errors && d.errors.length) {
+                    html += `<div class="alert alert-warning alert-sm py-2 mt-2" style="font-size:0.75rem;">
+                        <strong>First ${d.errors.length} error(s):</strong><br>${d.errors.map(e => escHtml(e)).join('<br>')}
+                    </div>`;
+                }
+                document.getElementById('importResult').innerHTML = html;
+                showToast(`Imported ${d.imported} leads! (${d.duplicates || 0} duplicates blocked)`, 'success');
+                loadData(1);
+            } else {
+                document.getElementById('importResult').innerHTML =
+                    `<div class="alert alert-danger py-2">❌ ${escHtml(d.error)}</div>`;
+                showToast('Import failed: ' + d.error, 'error');
+            }
+        })
+        .catch(e => {
+            showToast('Network error during import', 'error');
+            document.getElementById('importBtn').disabled    = false;
+            document.getElementById('importCancelBtn').disabled = false;
+        });
+}
+
+function initDropZone() {
+    const dz = document.getElementById('dropZone');
+    const fi = document.getElementById('importFile');
+
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) {
+            fi.files = e.dataTransfer.files;
+            fileSelected(fi);
+        }
+    });
+}
+
+/* ═══════════════════════════════════════════════════════
+   SYNC FROM DB
+════════════════════════════════════════════════════════ */
+function syncClients() {
+    if (!confirm('Sync clients from all store tables into FMS Leads?\nRecords with the same Name + Phone + Date already in FMS will be skipped.')) return;
+    showToast('Syncing clients from store database…', '');
+
+    fetch('/asp-app/api/sync-clients', { method: 'POST' })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                showToast(`Sync complete! Added: ${d.synced}, Duplicates skipped: ${d.skipped}`, 'success');
+                loadData(1);
+            } else {
+                showToast('Sync error: ' + d.error, 'error');
+            }
+        })
+        .catch(() => showToast('Network error during sync', 'error'));
+}
+
+/* ═══════════════════════════════════════════════════════
+   EXPORT
+════════════════════════════════════════════════════════ */
+function exportData() {
+    const search       = document.getElementById('searchInput').value.trim();
+    const store        = document.getElementById('filterStore').value;
+    const month        = document.getElementById('filterMonth').value;
+    const response     = document.getElementById('filterResponse').value;
+    const owner        = document.getElementById('filterOwner').value;
+    const source       = document.getElementById('filterSource').value;
+    const assigned_crm = document.getElementById('filterAssignedCrm').value;
+    const date_from    = document.getElementById('filterDateFrom').value;
+    const date_to      = document.getElementById('filterDateTo').value;
+    const spoc_status = moreClientActive ? 'More Client' : '';
+    const params = new URLSearchParams({ search, store, month, response, owner, source, assigned_crm, date_from, date_to, spoc_status });
+    window.location.href = `/asp-app/api/export?${params}`;
+    showToast('Export started…', 'success');
+}
+
+function clearAllFilters() {
+    document.getElementById('searchInput').value      = '';
+    document.getElementById('filterStore').value      = '';
+    document.getElementById('filterResponse').value   = '';
+    document.getElementById('filterMonth').value      = '';
+    document.getElementById('filterOwner').value      = '';
+    document.getElementById('filterSource').value     = '';
+    document.getElementById('filterAssignedCrm').value = '';
+    document.getElementById('filterDateFrom').value   = '';
+    document.getElementById('filterDateTo').value     = '';
+    moreClientActive = false;
+    _updateMoreClientBtn();
+    yesterdayActive = false;
+    _updateYesterdayBtn();
+    loadData(1);
+}
+
+function toggleMoreClient() {
+    moreClientActive = !moreClientActive;
+    _updateMoreClientBtn();
+    loadData(1);
+}
+
+function _updateMoreClientBtn() {
+    const btn = document.getElementById('btnMoreClient');
+    if (moreClientActive) {
+        btn.style.background = 'linear-gradient(135deg,#8e2de2,#4a00e0)';
+        btn.style.color = 'white';
+    } else {
+        btn.style.background = '';
+        btn.style.color = '';
+    }
+}
+
+function setYesterday() {
+    yesterdayActive = !yesterdayActive;
+    _updateYesterdayBtn();
+    loadData(1);
+}
+
+function _updateYesterdayBtn() {
+    const btn = document.querySelector('[onclick="setYesterday()"]');
+    if (!btn) return;
+    btn.style.background = yesterdayActive ? 'linear-gradient(135deg,#f7971e,#ffd200)' : '';
+    btn.style.color       = yesterdayActive ? '#333' : '';
+}
+
+/* ═══════════════════════════════════════════════════════
+   BULK UPDATE FROM GOOGLE SHEET
+════════════════════════════════════════════════════════ */
+function openBulkSheetModal() {
+    document.getElementById('bulkSheetResult').style.display = 'none';
+    document.getElementById('bulkSheetBtn').disabled = false;
+    bulkSheetModal.show();
+}
+
+function doBulkSheetUpdate() {
+    const sheet_id = document.getElementById('bulkSheetId').value.trim();
+    const tab_name = document.getElementById('bulkSheetTab').value.trim() || 'Sheet1';
+    if (!sheet_id) { showToast('Please enter a Sheet ID', 'error'); return; }
+
+    const btn = document.getElementById('bulkSheetBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Updating…';
+
+    const resultDiv = document.getElementById('bulkSheetResult');
+    resultDiv.style.display = 'none';
+
+    fetch('/asp-app/api/bulk-update-from-sheet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sheet_id, tab_name })
+    })
+    .then(r => r.json())
+    .then(d => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-cloud-download-alt me-1"></i>Run Bulk Update';
+        if (d.success) {
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <div style="background:#052e16;border:1px solid #16a34a;border-radius:8px;padding:12px;font-size:13px;color:#86efac;">
+                    <i class="fas fa-check-circle me-1"></i><strong>Bulk update complete!</strong><br>
+                    <span>✅ Updated: <strong>${d.updated}</strong></span><br>
+                    <span>⚠️ ID not found in DB: <strong>${d.not_found}</strong></span><br>
+                    <span>⏭ Skipped (no id): <strong>${d.skipped_no_id}</strong></span><br>
+                    <span>📋 Total sheet rows: <strong>${d.total_sheet_rows}</strong></span>
+                </div>`;
+            showToast(`Bulk update done! Updated ${d.updated} records.`, 'success');
+            loadData(currentPage);
+        } else {
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `<div style="background:#2d0000;border:1px solid #dc2626;border-radius:8px;padding:12px;font-size:13px;color:#fca5a5;"><i class="fas fa-times-circle me-1"></i>${d.error}</div>`;
+            showToast('Bulk update failed: ' + d.error, 'error');
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-cloud-download-alt me-1"></i>Run Bulk Update';
+        showToast('Network error: ' + err, 'error');
+    });
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGINATION
+════════════════════════════════════════════════════════ */
+function renderPagination(data) {
+    const { total, page, per_page, pages } = data;
+    const from = total === 0 ? 0 : (page - 1) * per_page + 1;
+    const to   = Math.min(page * per_page, total);
+    document.getElementById('paginationInfo').textContent = `Showing ${from}–${to} of ${total} leads`;
+
+    const container = document.getElementById('pageBtns');
+    let html = '';
+
+    html += `<button class="page-btn" onclick="loadData(${page - 1})" ${page <= 1 ? 'disabled' : ''}>‹ Prev</button>`;
+
+    const range = pagRange(page, pages);
+    range.forEach(p => {
+        if (p === '…') {
+            html += `<span style="padding:0 4px;color:#aaa;">…</span>`;
+        } else {
+            html += `<button class="page-btn ${p === page ? 'active' : ''}" onclick="loadData(${p})">${p}</button>`;
+        }
+    });
+
+    html += `<button class="page-btn" onclick="loadData(${page + 1})" ${page >= pages ? 'disabled' : ''}>Next ›</button>`;
+    container.innerHTML = html;
+}
+
+function pagRange(cur, total) {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const r = [1];
+    if (cur > 3) r.push('…');
+    for (let p = Math.max(2, cur - 1); p <= Math.min(total - 1, cur + 1); p++) r.push(p);
+    if (cur < total - 2) r.push('…');
+    r.push(total);
+    return r;
+}
+
+/* ═══════════════════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════════════════════ */
+function showLoader(show) {
+    document.getElementById('tableLoader').classList.toggle('show', show);
+}
+
+function showToast(msg, type = '') {
+    const el  = document.createElement('div');
+    el.className = `fms-toast ${type}`;
+    el.textContent = msg;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+
+function escHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ══ COLUMN FILTER MODULE ══════════════════════════════════════ */
+const ColFilter = (() => {
+    const _f = {};
+    let _rows = [], _panel = null, _curKey = null, _cb = null;
+
+    function init(cb) {
+        _cb = cb;
+        document.addEventListener('click', e => {
+            if (_panel && !_panel.contains(e.target) && !e.target.classList.contains('cf-btn'))
+                _close();
+        });
+    }
+    function setRows(rows) { _rows = rows; }
+
+    function toggle(key, btn) {
+        if (_curKey === key) { _close(); return; }
+        _close();
+        _curKey = key;
+        const vals = [...new Set(_rows.map(r => {
+            const v = r[key]; return (v == null || v === '') ? '(Empty)' : String(v);
+        }))].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
+        _panel = _build(key, vals);
+        document.body.appendChild(_panel);
+        const rect = btn.getBoundingClientRect();
+        const pw = 210;
+        let left = rect.left;
+        if (left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
+        _panel.style.top  = (rect.bottom + window.scrollY + 4) + 'px';
+        _panel.style.left = Math.max(4, left) + 'px';
+    }
+
+    function _build(key, vals) {
+        const sel = _f[key] || new Set();
+        const div = document.createElement('div');
+        div.className = 'cf-panel';
+        const items = vals.map(v => {
+            const e = v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            const chk = (sel.size === 0 || sel.has(v)) ? ' checked' : '';
+            return `<label class="cf-panel-item"><input type="checkbox" value="${e}"${chk}><span>${e}</span></label>`;
+        }).join('');
+        div.innerHTML = `
+            <div class="cf-panel-head">
+                <input class="cf-panel-search" type="text" placeholder="Search values…" oninput="ColFilter._srch(this)">
+                <div class="cf-panel-links">
+                    <a href="#" onclick="ColFilter._all(true);return false">Select All</a>
+                    <a href="#" onclick="ColFilter._all(false);return false">Clear All</a>
+                </div>
+            </div>
+            <div class="cf-panel-list" id="_cfList">${items}</div>
+            <div class="cf-panel-foot">
+                <button class="cf-btn-clear" onclick="ColFilter._clr('${key}')">Reset</button>
+                <button class="cf-btn-apply" onclick="ColFilter._apl('${key}')">Apply</button>
+            </div>`;
+        return div;
+    }
+
+    function _srch(inp) {
+        const q = inp.value.toLowerCase();
+        document.querySelectorAll('#_cfList .cf-panel-item').forEach(el => {
+            el.style.display = el.querySelector('span').textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+    function _all(checked) {
+        document.querySelectorAll('#_cfList input[type=checkbox]').forEach(cb => cb.checked = checked);
+    }
+    function _apl(key) {
+        const all = document.querySelectorAll('#_cfList input[type=checkbox]');
+        const chk = [...all].filter(cb => cb.checked).map(cb => cb.value);
+        if (chk.length === 0 || chk.length === all.length) delete _f[key];
+        else _f[key] = new Set(chk);
+        _close(); _updBtn(key); if (_cb) _cb();
+    }
+    function _clr(key) {
+        delete _f[key]; _close(); _updBtn(key); if (_cb) _cb();
+    }
+    function _updBtn(key) {
+        document.querySelectorAll(`.cf-btn[data-cf="${key}"]`).forEach(b => b.classList.toggle('cf-active', !!_f[key]));
+    }
+    function _close() { if (_panel) { _panel.remove(); _panel = null; } _curKey = null; }
+
+    function filter(rows) {
+        const keys = Object.keys(_f);
+        if (!keys.length) return rows;
+        return rows.filter(r => keys.every(k => {
+            const v = (r[k] == null || r[k] === '') ? '(Empty)' : String(r[k]);
+            return _f[k].has(v);
+        }));
+    }
+    function clearAll() {
+        Object.keys(_f).forEach(k => delete _f[k]);
+        document.querySelectorAll('.cf-btn').forEach(b => b.classList.remove('cf-active'));
+        if (_cb) _cb();
+    }
+
+    return { init, setRows, toggle, filter, clearAll, _srch, _all, _apl, _clr };
+})();
+
+/* ═══════════════════════════════════════════════════════
+   CALL LOG MODAL
+════════════════════════════════════════════════════════ */
+let callLogModal, callHistoryModal;
+
+document.addEventListener('DOMContentLoaded', () => {
+    callLogModal     = new bootstrap.Modal(document.getElementById('callLogModal'));
+    callHistoryModal = new bootstrap.Modal(document.getElementById('callHistoryModal'));
+
+    // Outcome button selection
+    document.querySelectorAll('.outcome-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.outcome-btn').forEach(b => b.style.borderColor = 'transparent');
+            btn.style.borderColor = '#374151';
+            document.getElementById('cl_outcome').value = btn.dataset.val;
+        });
+    });
+});
+
+function openCallLogModal(leadId, clientName, phone, store, assignedSC) {
+    document.getElementById('cl_lead_id').value         = leadId;
+    document.getElementById('cl_client_display').textContent = clientName || '(No Name)';
+    document.getElementById('cl_phone_display').textContent  = phone || '—';
+    document.getElementById('cl_call_date').value        = new Date().toISOString().slice(0,10);
+    document.getElementById('cl_duration').value         = '';
+    document.getElementById('cl_notes').value            = '';
+    document.getElementById('cl_outcome').value          = '';
+    document.getElementById('cl_call_type').value        = 'Call';
+
+    // Reset outcome buttons
+    document.querySelectorAll('.outcome-btn').forEach(b => b.style.borderColor = 'transparent');
+
+    // Populate SC dropdown from existing dropdownOptions
+    const scs = dropdownOptions.assigned_to_crms || [];
+    const scSel = document.getElementById('cl_sc_name');
+    scSel.innerHTML = '<option value="">— Select SC —</option>' +
+        scs.map(s => `<option value="${escHtml(s)}" ${s === assignedSC ? 'selected' : ''}>${escHtml(s)}</option>`).join('');
+
+    callLogModal.show();
+}
+
+function submitCallLog() {
+    const leadId  = document.getElementById('cl_lead_id').value;
+    const scName  = document.getElementById('cl_sc_name').value.trim();
+    const outcome = document.getElementById('cl_outcome').value;
+
+    if (!scName)  { showToast('Please select an SC', 'warning'); return; }
+    if (!outcome) { showToast('Please select an outcome', 'warning'); return; }
+
+    const btn = document.getElementById('clSaveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…';
+
+    fetch('/asp-app/api/call-logs/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            lead_id               : parseInt(leadId),
+            sc_name               : scName,
+            client_name           : document.getElementById('cl_client_display').textContent,
+            client_phone          : document.getElementById('cl_phone_display').textContent,
+            call_type             : document.getElementById('cl_call_type').value,
+            call_date             : document.getElementById('cl_call_date').value,
+            talk_duration_minutes : parseFloat(document.getElementById('cl_duration').value) || 0,
+            outcome               : outcome,
+            notes                 : document.getElementById('cl_notes').value.trim(),
+        })
+    })
+    .then(r => r.json())
+    .then(d => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save me-1"></i>Save Call Log';
+        if (d.success) {
+            showToast('Call logged successfully!', 'success');
+            callLogModal.hide();
+            loadData(currentPage);   // auto-refresh table
+        } else {
+            showToast('Error: ' + d.error, 'error');
+        }
+    })
+    .catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save me-1"></i>Save Call Log';
+        showToast('Network error', 'error');
+    });
+}
+
+/* ═══════════════════════════════════════════════════════
+   CALL HISTORY MODAL
+════════════════════════════════════════════════════════ */
+function openCallHistory(leadId, clientName) {
+    document.getElementById('chClientName').textContent = clientName || `Lead #${leadId}`;
+    document.getElementById('callHistoryBody').innerHTML =
+        '<div class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Loading…</div>';
+    callHistoryModal.show();
+
+    fetch(`/asp-app/api/call-logs/${leadId}`)
+        .then(r => r.json())
+        .then(d => {
+            if (!d.success) {
+                document.getElementById('callHistoryBody').innerHTML =
+                    `<div class="text-danger p-3">Error: ${escHtml(d.error)}</div>`;
+                return;
+            }
+            if (d.logs.length === 0) {
+                document.getElementById('callHistoryBody').innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-phone-slash fa-3x mb-3 d-block opacity-25"></i>
+                        No call logs yet for this lead.<br>
+                        <small>Click the <i class="fas fa-phone-alt text-success"></i> button on the lead row to log one.</small>
+                    </div>`;
+                return;
+            }
+
+            const totalMin = d.logs.reduce((s, l) => s + (parseFloat(l.talk_duration_minutes) || 0), 0);
+            const totalCalls = d.logs.length;
+
+            let html = `<div class="d-flex gap-3 mb-3 p-3 rounded" style="background:#f8f9ff;font-size:0.82rem;">
+                <span><strong>${totalCalls}</strong> call${totalCalls !== 1 ? 's' : ''}</span>
+                <span>•</span>
+                <span><strong>${totalMin.toFixed(1)}</strong> min total talk time</span>
+            </div>`;
+
+            html += d.logs.map(l => {
+                const outcomeCls = ({
+                    'Connected'    : 'outcome-connected',
+                    'Interested'   : 'outcome-interested',
+                    'Callback'     : 'outcome-callback',
+                    'Not Connected': 'outcome-notconn',
+                    'Not Interested':'outcome-notint',
+                    'Voicemail'    : 'outcome-voicemail',
+                }[l.outcome] || 'outcome-notint');
+
+                const typeCls = ({
+                    'Call'         : 'type-call',
+                    'WhatsApp'     : 'type-wa',
+                    'Email'        : 'type-email',
+                    'In-Store Visit':'type-visit',
+                }[l.call_type] || 'type-call');
+
+                const durStr = l.talk_duration_minutes > 0
+                    ? `${l.talk_duration_minutes}m`
+                    : '';
+
+                return `<div class="call-log-entry">
+                    <div class="cl-header">
+                        <span class="cl-sc"><i class="fas fa-user-tie me-1 text-muted"></i>${escHtml(l.sc_name)}</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="cl-date">${escHtml(l.call_date || '')} &nbsp; ${escHtml(l.created_at || '')}</span>
+                            <button class="btn btn-sm p-0" style="border:none;background:none;color:#dc3545;font-size:0.7rem;"
+                                    onclick="deleteCallLog(${l.id}, this.closest('.call-log-entry'))" title="Delete log">
+                                <i class="fas fa-times-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="cl-meta">
+                        <span class="cl-badge ${typeCls}">${escHtml(l.call_type)}</span>
+                        ${l.outcome ? `<span class="cl-badge ${outcomeCls}">${escHtml(l.outcome)}</span>` : ''}
+                        ${durStr ? `<span class="cl-badge duration"><i class="fas fa-clock me-1"></i>${durStr}</span>` : ''}
+                    </div>
+                    ${l.notes ? `<div class="mt-1 text-muted" style="font-size:0.75rem;">${escHtml(l.notes)}</div>` : ''}
+                </div>`;
+            }).join('');
+
+            document.getElementById('callHistoryBody').innerHTML = html;
+        })
+        .catch(() => {
+            document.getElementById('callHistoryBody').innerHTML =
+                '<div class="text-danger p-3">Network error loading call logs.</div>';
+        });
+}
+
+function deleteCallLog(logId, entryEl) {
+    if (!confirm('Delete this call log?')) return;
+    fetch('/asp-app/api/call-logs/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: logId })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) { entryEl.remove(); showToast('Call log deleted', 'success'); }
+        else showToast('Delete failed: ' + d.error, 'error');
+    });
+}
+
+/* ═══════════════════════════════════════════════════════
+   COLUMN RESIZE
+════════════════════════════════════════════════════════ */
+let _colResizing = null; // { th, startX, startWidth }
+
+function initColResize() {
+    const ths = document.querySelectorAll('#leadsTable thead th');
+    ths.forEach(th => {
+        // Remove existing handle to avoid duplicates on re-render
+        th.querySelector('.col-resize-handle')?.remove();
+        const handle = document.createElement('div');
+        handle.className = 'col-resize-handle';
+        handle.title = 'Drag to resize column';
+        th.appendChild(handle);
+    });
+}
+
+/* ═══════════════════════════════════════════════════════
+   FILL HANDLE DRAG
+════════════════════════════════════════════════════════ */
+let _fillDragActive = false;
+let _fillAnchorTD   = null;
+
+/* ═══════════════════════════════════════════════════════
+   CONTEXT MENU
+════════════════════════════════════════════════════════ */
+let _ctxMenu = null;
+
+function gsShowContextMenu(e, td) {
+    e.preventDefault();
+    gsHideContextMenu();
+
+    const isEditable = td && 'editable' in td.dataset && !td.classList.contains('db-cell');
+    const hasAnchor  = gsAnchor !== null;
+    const rangeCount = gsRangeCells.size > 1 ? gsRangeCells.size : 0;
+
+    _ctxMenu = document.createElement('div');
+    _ctxMenu.className = 'gs-context-menu';
+    _ctxMenu.innerHTML = `
+        <div class="gs-cm-item ${!hasAnchor ? 'disabled' : ''}" data-action="copy">
+            <span class="gs-cm-icon"><i class="fas fa-copy"></i></span>
+            Copy ${rangeCount > 1 ? `(${rangeCount} cells)` : 'Cell'}
+            <span class="gs-cm-shortcut">Ctrl+C</span>
+        </div>
+        <div class="gs-cm-item ${!isEditable ? 'disabled' : ''}" data-action="paste">
+            <span class="gs-cm-icon"><i class="fas fa-paste"></i></span>
+            Paste
+            <span class="gs-cm-shortcut">Ctrl+V</span>
+        </div>
+        <div class="gs-cm-item ${!isEditable ? 'disabled' : ''}" data-action="clear">
+            <span class="gs-cm-icon"><i class="fas fa-eraser"></i></span>
+            Clear Cell
+            <span class="gs-cm-shortcut">Delete</span>
+        </div>
+        <div class="gs-cm-divider"></div>
+        <div class="gs-cm-item ${!gsUndoStack.length ? 'disabled' : ''}" data-action="undo">
+            <span class="gs-cm-icon"><i class="fas fa-undo"></i></span>
+            Undo
+            <span class="gs-cm-shortcut">Ctrl+Z</span>
+        </div>
+        <div class="gs-cm-item" data-action="select-all">
+            <span class="gs-cm-icon"><i class="fas fa-border-all"></i></span>
+            Select All
+            <span class="gs-cm-shortcut">Ctrl+A</span>
+        </div>
+        <div class="gs-cm-divider"></div>
+        <div class="gs-cm-item" data-action="insert-row">
+            <span class="gs-cm-icon"><i class="fas fa-plus"></i></span>
+            Add New Row (Lead)
+        </div>
+        <div class="gs-cm-item danger" data-action="delete-row">
+            <span class="gs-cm-icon"><i class="fas fa-trash-alt"></i></span>
+            Delete Row
+        </div>
+    `;
+    document.body.appendChild(_ctxMenu);
+
+    // Position the menu
+    const x = Math.min(e.clientX + 2, window.innerWidth  - 220);
+    const y = Math.min(e.clientY + 2, window.innerHeight - 290);
+    _ctxMenu.style.left = x + 'px';
+    _ctxMenu.style.top  = y + 'px';
+
+    // Select the right-clicked cell if it's editable and no range active
+    if (td && 'editable' in td.dataset && gsRangeCells.size <= 1) gsSelect(td);
+
+    _ctxMenu.addEventListener('click', ev => {
+        const item = ev.target.closest('[data-action]');
+        if (!item || item.classList.contains('disabled')) return;
+        gsHideContextMenu();
+        switch (item.dataset.action) {
+            case 'copy':       gsCopySelected(); break;
+            case 'paste':      gsPasteClipboard(); break;
+            case 'clear': {
+                const cells = gsRangeCells.size > 1 ? [...gsRangeCells] : (gsAnchor ? [gsAnchor] : []);
+                cells.filter(c => 'editable' in c.dataset && !c.classList.contains('db-cell'))
+                    .forEach(c => {
+                        gsPushUndo(c.dataset.id, c.dataset.field, c.innerText.trim(), '', c.innerHTML);
+                        c.innerHTML = '';
+                        saveField(c.dataset.id, c.dataset.field, '');
+                    });
+                break;
+            }
+            case 'undo':       gsUndo(); break;
+            case 'select-all': gsSelectAll(); break;
+            case 'insert-row': openAddModal(); break;
+            case 'delete-row': {
+                const rowId = td?.closest('tr')?.dataset?.id || gsAnchor?.closest('tr')?.dataset?.id;
+                if (rowId) deleteRow(parseInt(rowId));
+                break;
+            }
+        }
+    });
+
+    // Close on any outside interaction
+    setTimeout(() => {
+        document.addEventListener('click',       gsHideContextMenu, { once: true });
+        document.addEventListener('contextmenu', gsHideContextMenu, { once: true });
+    }, 0);
+}
+
+function gsHideContextMenu() {
+    if (_ctxMenu) { _ctxMenu.remove(); _ctxMenu = null; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   GLOBAL MOUSE MOVE / UP (fill-drag + col-resize)
+════════════════════════════════════════════════════════ */
+function _onDocMouseMove(e) {
+    // Column resize
+    if (_colResizing) {
+        const delta = e.clientX - _colResizing.startX;
+        const newW  = Math.max(40, _colResizing.startWidth + delta);
+        _colResizing.th.style.minWidth = newW + 'px';
+        _colResizing.th.style.maxWidth = newW + 'px';
+        _colResizing.th.style.width    = newW + 'px';
+        return;
+    }
+
+    // Fill handle drag preview
+    if (!_fillDragActive || !_fillAnchorTD) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const td = el?.closest('td');
+    document.querySelectorAll('.fill-drag-preview').forEach(c => c.classList.remove('fill-drag-preview'));
+    if (!td || td === _fillAnchorTD) return;
+
+    const tbody = document.getElementById('leadsBody');
+    const rows  = Array.from(tbody?.rows || []);
+    const anchorRow  = _fillAnchorTD.closest('tr');
+    const curRow     = td.closest('tr');
+    const aRIdx = rows.indexOf(anchorRow), cRIdx = rows.indexOf(curRow);
+    const colIdx = _fillAnchorTD.cellIndex;
+    const rMin = Math.min(aRIdx, cRIdx), rMax = Math.max(aRIdx, cRIdx);
+    for (let r = rMin; r <= rMax; r++) {
+        const c = rows[r]?.cells[colIdx];
+        if (c && c !== _fillAnchorTD && 'editable' in (c.dataset || {})) {
+            c.classList.add('fill-drag-preview');
+        }
+    }
+}
+
+function _onDocMouseUp(e) {
+    // Column resize end
+    if (_colResizing) {
+        _colResizing = null;
+        document.body.classList.remove('col-resizing');
+        return;
+    }
+
+    // Fill handle drag end
+    if (!_fillDragActive || !_fillAnchorTD) return;
+    _fillDragActive = false;
+    document.body.classList.remove('col-resizing');
+    document.querySelectorAll('.fill-drag-preview').forEach(c => c.classList.remove('fill-drag-preview'));
+
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const td = el?.closest('td');
+    if (!td || td === _fillAnchorTD) { _fillAnchorTD = null; return; }
+
+    const srcVal   = _fillAnchorTD.innerText.trim();
+    const srcField = _fillAnchorTD.dataset.field;
+    const tbody    = document.getElementById('leadsBody');
+    const rows     = Array.from(tbody?.rows || []);
+    const anchorRow = _fillAnchorTD.closest('tr');
+    const destRow   = td.closest('tr');
+    const aRIdx = rows.indexOf(anchorRow), dRIdx = rows.indexOf(destRow);
+    const colIdx = _fillAnchorTD.cellIndex;
+    if (aRIdx === dRIdx) { _fillAnchorTD = null; return; }
+
+    const rMin = Math.min(aRIdx, dRIdx), rMax = Math.max(aRIdx, dRIdx);
+    let count = 0;
+    for (let r = rMin; r <= rMax; r++) {
+        const c = rows[r]?.cells[colIdx];
+        if (!c || c === _fillAnchorTD) continue;
+        if (!('editable' in (c.dataset || {})) || c.classList.contains('db-cell')) continue;
+        if (c.dataset.field !== srcField) continue;
+        gsPushUndo(c.dataset.id, c.dataset.field, c.innerText.trim(), srcVal, c.innerHTML);
+        c.innerText = srcVal;
+        saveField(c.dataset.id, c.dataset.field, srcVal);
+        count++;
+    }
+    if (count > 0) {
+        gsMiniToast(`Filled ${count} cell${count > 1 ? 's' : ''}`);
+        _showUndoToast(`Filled ${count} cell${count > 1 ? 's' : ''}`);
+    }
+    _fillAnchorTD = null;
+}
+</script>
+</body>
+</html>

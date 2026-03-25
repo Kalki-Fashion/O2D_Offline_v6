@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help & Support - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #146bcf 0%, #4f009e 100%);
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+
+        body {
+            background: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: var(--primary-gradient) !important;
+            box-shadow: 0 2px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .page-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+            border: none;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .ticket-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .ticket-card:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+        .ticket-card.priority-low { border-left-color: #28a745; }
+        .ticket-card.priority-medium { border-left-color: #ffc107; }
+        .ticket-card.priority-high { border-left-color: #fd7e14; }
+        .ticket-card.priority-urgent { border-left-color: #dc3545; }
+
+        .priority-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .priority-low { background: #d4edda; color: #155724; }
+        .priority-medium { background: #fff3cd; color: #856404; }
+        .priority-high { background: #ffe5d0; color: #c65102; }
+        .priority-urgent { background: #f8d7da; color: #721c24; }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-open { background: #cce5ff; color: #004085; }
+        .status-in_progress { background: #d1ecf1; color: #0c5460; }
+        .status-waiting { background: #fff3cd; color: #856404; }
+        .status-resolved { background: #d4edda; color: #155724; }
+        .status-closed { background: #e2e3e5; color: #383d41; }
+
+        .create-ticket-btn {
+            background: var(--primary-gradient);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+        }
+
+        .create-ticket-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .filter-tabs {
+            background: white;
+            border-radius: 12px;
+            padding: 0.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-tabs .nav-link {
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .filter-tabs .nav-link.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .comment-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .comment-box.internal {
+            background: #fff3cd;
+            border-left: 3px solid #ffc107;
+        }
+
+        .mention-highlight {
+            background: #e7f3ff;
+            color: #0066cc;
+            padding: 0.1rem 0.3rem;
+            border-radius: 3px;
+        }
+
+        .user-mention-dropdown {
+            position: absolute;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1050;
+            display: none;
+        }
+
+        .user-mention-dropdown .mention-item {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .user-mention-dropdown .mention-item:hover {
+            background: #f8f9fa;
+        }
+
+        /* Searchable assign dropdown */
+        .user-assign-wrapper {
+            position: relative;
+        }
+
+        .user-assign-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 1060;
+            display: none;
+            margin-top: 2px;
+        }
+
+        .user-assign-dropdown .assign-item {
+            padding: 0.45rem 0.75rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .user-assign-dropdown .assign-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-assign-dropdown .assign-item:hover,
+        .user-assign-dropdown .assign-item.active {
+            background: #f0f4ff;
+        }
+
+        .user-assign-dropdown .assign-item .assign-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .user-assign-dropdown .assign-item .assign-email {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .user-assign-dropdown .assign-item.unassign-item {
+            color: #888;
+            font-style: italic;
+        }
+
+        .user-assign-dropdown .assign-no-results {
+            padding: 0.5rem 0.75rem;
+            color: #999;
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        .assign-search-clear {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            padding: 0 4px;
+            font-size: 0.85rem;
+            display: none;
+            z-index: 2;
+        }
+
+        .assign-search-clear:hover { color: #555; }
+
+        /* CC tag input */
+        .cc-input-wrapper {
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            padding: 5px 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+            min-height: 42px;
+            cursor: text;
+            position: relative;
+            background: #fff;
+        }
+
+        .cc-input-wrapper:focus-within {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+
+        .cc-tag {
+            background: #e7f3ff;
+            color: #0055b3;
+            border-radius: 20px;
+            padding: 2px 6px 2px 10px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .cc-tag-remove {
+            background: none;
+            border: none;
+            color: #0055b3;
+            cursor: pointer;
+            padding: 0 2px;
+            font-size: 0.9rem;
+            line-height: 1;
+            opacity: 0.6;
+            transition: opacity 0.15s;
+        }
+
+        .cc-tag-remove:hover { opacity: 1; }
+
+        .cc-search-input {
+            border: none;
+            outline: none;
+            flex: 1;
+            min-width: 130px;
+            padding: 3px 4px;
+            font-size: 0.88rem;
+            background: transparent;
+        }
+
+        .cc-view-tag {
+            display: inline-block;
+            background: #e7f3ff;
+            color: #0055b3;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin: 2px 1px;
+        }
+
+        .activity-item {
+            padding: 0.75rem;
+            border-left: 2px solid #e9ecef;
+            margin-left: 1rem;
+            position: relative;
+        }
+
+        .activity-item::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+            position: absolute;
+            left: -6px;
+            top: 1rem;
+        }
+
+        .modal-header {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .ticket-detail-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* File Upload Styles */
+        .file-upload-zone {
+            border: 2px dashed #dee2e6;
+            border-radius: 12px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+
+        .file-upload-zone:hover,
+        .file-upload-zone.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-placeholder {
+            text-align: center;
+            padding: 1.5rem;
+            cursor: pointer;
+        }
+
+        .selected-files-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .file-item .file-icon {
+            color: #667eea;
+        }
+
+        .file-item .file-size {
+            color: #6c757d;
+            font-size: 0.75rem;
+        }
+
+        .file-item .remove-file {
+            color: #dc3545;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .file-item .remove-file:hover {
+            color: #a71d2a;
+        }
+
+        /* Attachment display in ticket view */
+        .attachment-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.2s ease;
+        }
+
+        .attachment-item:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .attachment-item .att-icon {
+            font-size: 1.25rem;
+            color: #667eea;
+        }
+
+        .attachment-item .att-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .attachment-item .att-name {
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .attachment-item .att-size {
+            font-size: 0.7rem;
+            color: #6c757d;
+        }
+
+        .attachment-item .att-delete {
+            color: #dc3545;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            padding: 0.25rem;
+        }
+
+        .attachment-item .att-delete:hover {
+            color: #a71d2a;
+        }
+
+        .attachment-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+        }
+
+        /* Notification Styles */
+        .notification-dropdown {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15) !important;
+            border: 1px solid #eee;
+        }
+
+        .notification-dropdown .dropdown-header {
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            padding: 1rem;
+        }
+
+        .notification-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+
+        .notification-item.unread {
+            background: #e7f3ff;
+            font-weight: 500;
+        }
+
+        .notification-item-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-item-message {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        .notification-item-time {
+            font-size: 0.75rem;
+            color: #adb5bd;
+            margin-top: 0.25rem;
+        }
+
+        #notificationBadge {
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            font-size: 0.65rem;
+            padding: 0.25rem 0.5rem;
+        }
+
+        /* Emoji Reaction Styles */
+        .comment-reactions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+            margin-top: 0.6rem;
+        }
+
+        .reaction-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #f0f2f5;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 0.2rem 0.55rem;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .reaction-badge:hover {
+            background: #e8ecff;
+            border-color: #667eea;
+        }
+
+        .reaction-badge.reacted {
+            background: #e8ecff;
+            border-color: #667eea;
+            color: #5a67d8;
+            font-weight: 600;
+        }
+
+        .reaction-badge .reaction-count {
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .add-reaction-btn {
+            background: none;
+            border: 1.5px dashed #ced4da;
+            border-radius: 20px;
+            padding: 0.2rem 0.55rem;
+            font-size: 0.82rem;
+            cursor: pointer;
+            color: #6c757d;
+            transition: all 0.15s ease;
+            line-height: 1.4;
+        }
+
+        .add-reaction-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .emoji-picker {
+            position: fixed;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            padding: 0.5rem;
+            display: flex;
+            gap: 0.25rem;
+            z-index: 9999;
+            flex-wrap: wrap;
+            max-width: 220px;
+        }
+
+        .emoji-picker .emoji-option {
+            font-size: 1.3rem;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 0.25rem 0.35rem;
+            transition: background 0.15s;
+            line-height: 1;
+            border: none;
+            background: none;
+        }
+
+        .emoji-picker .emoji-option:hover {
+            background: #f0f2f5;
+            transform: scale(1.2);
+        }
+
+        @media (max-width: 768px) {
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+
+            .page-header {
+                padding: 1.5rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-store me-2"></i>KALKI O2D
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard">
+                    <i class="fas fa-chart-line me-1"></i> Dashboard
+                </a>
+                <a class="nav-link active" href="/support">
+                    <i class="fas fa-headset me-1"></i> Support
+                </a>
+                <a class="nav-link" href="/settings">
+                    <i class="fas fa-cog me-1"></i> Settings
+                </a>
+                <!-- Notification Bell -->
+                <div class="nav-item dropdown">
+                    <a class="nav-link" href="#" id="notificationBell" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell me-1"></i>
+                        <span class="badge bg-danger" id="notificationBadge" style="display: none;">0</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end notification-dropdown" id="notificationDropdown" style="width: 350px; max-height: 400px; overflow-y: auto;">
+                        <div class="dropdown-header">
+                            <strong>Notifications</strong>
+                            <button type="button" class="btn-close btn-sm" onclick="markAllNotificationsAsRead()"></button>
+                        </div>
+                        <div id="notificationList" class="dropdown-body">
+                            <div class="text-center text-muted py-3">
+                                <small>No notifications</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a class="nav-link" href="/auth/profile">
+                    <i class="fas fa-user me-1"></i> Profile
+                </a>
+                <a class="nav-link" href="/auth/logout">
+                    <i class="fas fa-sign-out-alt me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-2"><i class="fas fa-headset me-3"></i>Help & Support</h1>
+                    <p class="mb-0 opacity-75">Create tickets, get help, and track your support requests</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <button class="btn btn-light create-ticket-btn" onclick="showCreateTicketModal()">
+                        <i class="fas fa-plus me-2"></i>New Ticket
+                    </button>
+                    <a href="/analytics/dashboard" class="btn btn-outline-light ms-2">
+                        <i class="fas fa-chart-bar me-2"></i>Analytics
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Stats Row -->
+        <div class="row mb-4" id="statsRow">
+            <div class="col-6 col-md mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary me-3">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="statOpen">0</div>
+                            <div class="text-muted small">Open</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-info bg-opacity-10 text-info me-3">
+                            <i class="fas fa-spinner"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="statInProgress">0</div>
+                            <div class="text-muted small">In Progress</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning me-3">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="statWaiting">0</div>
+                            <div class="text-muted small">Waiting</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success me-3">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="statResolved">0</div>
+                            <div class="text-muted small">Resolved</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-secondary bg-opacity-10 text-secondary me-3">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value" id="statTotal">0</div>
+                            <div class="text-muted small">Total</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="filter-tabs">
+                    <ul class="nav nav-pills" id="ticketFilters">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-filter="all">All Tickets</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-filter="open">Open</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-filter="in_progress">In Progress</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-filter="waiting">Waiting</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-filter="resolved">Resolved</a>
+                        </li>
+                        {% if is_admin %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-filter="assigned">Assigned to Me</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4 mt-3 mt-md-0">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="fas fa-search text-muted"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0" id="searchInput"
+                           placeholder="Search tickets...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Tickets List -->
+        <div class="row">
+            <div class="col-12">
+                <div id="ticketsList">
+                    <div class="empty-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading tickets...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Ticket Modal -->
+    <div class="modal fade" id="createTicketModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle me-2"></i>Create New Ticket</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createTicketForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Subject <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="ticketSubject" required
+                                   placeholder="Brief description of your issue">
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Category</label>
+                                <select class="form-select" id="ticketCategory">
+                                    <option value="technical">Technical Issue</option>
+                                    <option value="account">Account Related</option>
+                                    <option value="billing">Billing & Payment</option>
+                                    <option value="feature_request">Feature Request</option>
+                                    <option value="bug_report">Bug Report</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Priority</label>
+                                <select class="form-select" id="ticketPriority">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Assign To field -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Assign To</label>
+                            <div class="user-assign-wrapper">
+                                <input type="text" class="form-control pe-4"
+                                       id="createAssignToSearch" placeholder="Search user to assign..."
+                                       autocomplete="off">
+                                <button type="button" class="assign-search-clear" id="createAssignToSearchClear" tabindex="-1">&times;</button>
+                                <input type="hidden" id="createTicketAssignTo">
+                                <div class="user-assign-dropdown" id="createAssignToDropdown"></div>
+                            </div>
+                        </div>
+
+                        <!-- CC field -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-user-friends me-1 text-secondary"></i>CC
+                            </label>
+                            <div class="cc-input-wrapper" id="ccInputWrapper"
+                                 onclick="document.getElementById('ccSearch').focus()">
+                                <div id="ccTagsContainer"></div>
+                                <input type="text" class="cc-search-input" id="ccSearch"
+                                       placeholder="Search users to notify..." autocomplete="off">
+                                <div class="user-assign-dropdown" id="ccDropdown"></div>
+                            </div>
+                            <input type="hidden" id="ccUserIds">
+                            <small class="text-muted">These users will receive all ticket notifications</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Promise Date</label>
+                            <input type="datetime-local" class="form-control" id="createTicketPromiseDate"
+                                   placeholder="Set a promise date for this ticket">
+                            <small class="text-muted">Optional: Set a target resolution date</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Description <span class="text-danger">*</span></label>
+                            <div class="position-relative">
+                                <textarea class="form-control" id="ticketDescription" rows="6" required
+                                          placeholder="Describe your issue in detail. Use @email to mention someone."></textarea>
+                                <div class="user-mention-dropdown" id="mentionDropdown"></div>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Type @ followed by an email to mention someone
+                            </small>
+                        </div>
+
+                        <!-- File Attachments -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-paperclip me-1"></i>Attachments
+                            </label>
+                            <div class="file-upload-zone" id="fileUploadZone">
+                                <input type="file" id="ticketFiles" multiple accept=".png,.jpg,.jpeg,.gif,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip" style="display: none;">
+                                <div class="upload-placeholder" onclick="document.getElementById('ticketFiles').click()">
+                                    <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                                    <p class="mb-1">Drag & drop files here or click to browse</p>
+                                    <small class="text-muted">Supports: Images, PDF, Word, Excel, CSV, TXT, ZIP (Max 10MB each)</small>
+                                </div>
+                                <div id="selectedFilesList" class="selected-files-list"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createTicket()" id="submitTicketBtn">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Ticket
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Ticket Modal -->
+    <div class="modal fade" id="viewTicketModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <span id="viewTicketNumber"></span> - <span id="viewTicketSubject"></span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Main Content -->
+                        <div class="col-lg-8">
+                            <!-- Ticket Details -->
+                            <div class="ticket-detail-section">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <span class="priority-badge me-2" id="viewTicketPriority"></span>
+                                        <span class="status-badge" id="viewTicketStatus"></span>
+                                    </div>
+                                    <small class="text-muted" id="viewTicketDate"></small>
+                                </div>
+
+                                <h6 class="fw-bold mb-2">Description</h6>
+                                <p id="viewTicketDescription" class="mb-0" style="white-space: pre-wrap;"></p>
+                            </div>
+
+                            <!-- Attachments Section -->
+                            <div class="ticket-detail-section">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold mb-0">
+                                        <i class="fas fa-paperclip me-2"></i>Attachments
+                                    </h6>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="showAddAttachmentModal()">
+                                        <i class="fas fa-plus me-1"></i>Add File
+                                    </button>
+                                </div>
+                                <div id="attachmentsList" class="attachment-list">
+                                    <!-- Attachments will be loaded here -->
+                                </div>
+                            </div>
+
+                            <!-- Comments Section -->
+                            <div class="ticket-detail-section">
+                                <h6 class="fw-bold mb-3">
+                                    <i class="fas fa-comments me-2"></i>Comments
+                                </h6>
+
+                                <div id="commentsList">
+                                    <!-- Comments will be loaded here -->
+                                </div>
+
+                                <!-- Add Comment -->
+                                <div class="mt-3 pt-3 border-top">
+                                    <div class="position-relative">
+                                        <textarea class="form-control mb-2" id="newComment" rows="3"
+                                                  placeholder="Add a comment... Use @email to mention someone"></textarea>
+                                        <div class="user-mention-dropdown" id="commentMentionDropdown"></div>
+                                    </div>
+                                    {% if is_admin %}
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="internalComment">
+                                        <label class="form-check-label" for="internalComment">
+                                            <i class="fas fa-lock me-1"></i>Internal note (only visible to staff)
+                                        </label>
+                                    </div>
+                                    {% endif %}
+                                    <button class="btn btn-primary btn-sm" onclick="addComment()">
+                                        <i class="fas fa-paper-plane me-1"></i>Add Comment
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar -->
+                        <div class="col-lg-4">
+                            <!-- Ticket Info -->
+                            <div class="ticket-detail-section">
+                                <h6 class="fw-bold mb-3">Ticket Information</h6>
+
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Created By</small>
+                                    <span id="viewCreator"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Category</small>
+                                    <span id="viewCategory"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Assigned To</small>
+                                    <span id="viewAssignee">Unassigned</span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">CC</small>
+                                    <div id="viewCcUsers"><span class="text-muted small">None</span></div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Promise Date</small>
+                                    <span id="viewPromiseDate">Not set</span>
+                                </div>
+
+                                {% if is_admin %}
+                                <hr>
+                                <h6 class="fw-bold mb-3">Actions</h6>
+
+                                <div class="mb-3">
+                                    <label class="form-label small">Change Status</label>
+                                    <select class="form-select form-select-sm" id="changeStatus" onchange="updateStatus()">
+                                        <option value="open">Open</option>
+                                        <option value="in_progress">In Progress</option>
+                                        <option value="waiting">Waiting</option>
+                                        <option value="resolved">Resolved</option>
+                                        <option value="closed">Closed</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small">Change Priority</label>
+                                    <select class="form-select form-select-sm" id="changePriority" onchange="updatePriority()">
+                                        <option value="low">Low</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="urgent">Urgent</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small">Assign To</label>
+                                    <div class="user-assign-wrapper">
+                                        <input type="text" class="form-control form-control-sm pe-4"
+                                               id="assignToSearch" placeholder="Search user..."
+                                               autocomplete="off">
+                                        <button type="button" class="assign-search-clear" id="assignToSearchClear" tabindex="-1">&times;</button>
+                                        <input type="hidden" id="assignTo">
+                                        <div class="user-assign-dropdown" id="assignToDropdown"></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small">Promise Date</label>
+                                    <input type="datetime-local" class="form-control form-control-sm" id="promiseDateInput" onchange="updatePromiseDate()">
+                                </div>
+
+                                <hr>
+                                <div class="d-grid">
+                                    <button class="btn btn-danger btn-sm" onclick="deleteTicket()">
+                                        <i class="fas fa-trash me-1"></i>Delete Ticket
+                                    </button>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Activity Log -->
+                            <div class="ticket-detail-section">
+                                <h6 class="fw-bold mb-3">
+                                    <i class="fas fa-history me-2"></i>Activity
+                                </h6>
+                                <div id="activityLog" style="max-height: 300px; overflow-y: auto;">
+                                    <!-- Activity will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Attachment Modal -->
+    <div class="modal fade" id="addAttachmentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-paperclip me-2"></i>Add Attachment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="file-upload-zone" id="ticketAttachmentZone">
+                        <input type="file" id="ticketAttachmentFile" multiple accept=".png,.jpg,.jpeg,.gif,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip" style="display: none;">
+                        <div class="upload-placeholder" onclick="document.getElementById('ticketAttachmentFile').click()">
+                            <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                            <p class="mb-1">Click to select files</p>
+                            <small class="text-muted">Max 10MB per file</small>
+                        </div>
+                        <div id="ticketAttachmentFilesList" class="selected-files-list"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="uploadAttachmentBtn" onclick="uploadTicketAttachments()">
+                        <i class="fas fa-upload me-2"></i>Upload
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentTicket = null;
+        let currentFilter = 'all';
+        let searchTimeout = null;
+        const isAdmin = {{ 'true' if is_admin else 'false' }};
+        const userId = {{ user_id or 0 }};
+        const openTicketNumber = '{{ open_ticket or "" }}';
+
+        // Categories mapping
+        const categories = {
+            'technical': 'Technical Issue',
+            'account': 'Account Related',
+            'billing': 'Billing & Payment',
+            'feature_request': 'Feature Request',
+            'bug_report': 'Bug Report',
+            'other': 'Other'
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            loadTickets();
+            setupFilters();
+            setupSearch();
+            setupMentions();
+            initFileUpload();
+            loadUsers();
+
+            // Auto-open ticket if specified in URL
+            if (openTicketNumber) {
+                setTimeout(() => viewTicket(openTicketNumber), 500);
+            }
+        });
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/support/api/stats');
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('statOpen').textContent = data.stats.open || 0;
+                    document.getElementById('statInProgress').textContent = data.stats.in_progress || 0;
+                    document.getElementById('statWaiting').textContent = data.stats.waiting || 0;
+                    document.getElementById('statResolved').textContent = data.stats.resolved || 0;
+                    document.getElementById('statTotal').textContent = data.stats.total || 0;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load tickets
+        async function loadTickets(status = '', search = '') {
+            try {
+                let url = '/support/api/tickets?';
+                if (status && status !== 'all' && status !== 'assigned') {
+                    url += `status=${status}&`;
+                }
+                if (search) {
+                    url += `search=${encodeURIComponent(search)}&`;
+                }
+                if (isAdmin) {
+                    url += 'all=true&';
+                }
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.success) {
+                    let tickets = data.tickets;
+
+                    // Filter for assigned to me
+                    if (status === 'assigned') {
+                        tickets = tickets.filter(t => t.assigned_to === {{ user_id or 0 }});
+                    }
+
+                    renderTickets(tickets);
+                }
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+                document.getElementById('ticketsList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle text-danger"></i>
+                        <p>Error loading tickets</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Render tickets
+        function renderTickets(tickets) {
+            const container = document.getElementById('ticketsList');
+
+            if (tickets.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-ticket-alt"></i>
+                        <h5>No tickets found</h5>
+                        <p>Create a new ticket to get started</p>
+                        <button class="btn btn-primary mt-2" onclick="showCreateTicketModal()">
+                            <i class="fas fa-plus me-2"></i>Create Ticket
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tickets.map(ticket => `
+                <div class="ticket-card priority-${ticket.priority}" onclick="viewTicket('${ticket.ticket_number}')">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-light text-dark me-2">${ticket.ticket_number}</span>
+                                <span class="priority-badge priority-${ticket.priority}">${ticket.priority.toUpperCase()}</span>
+                                <span class="status-badge status-${ticket.status} ms-2">${ticket.status.replace('_', ' ').toUpperCase()}</span>
+                            </div>
+                            <h6 class="mb-1">${escapeHtml(ticket.subject)}</h6>
+                            <p class="text-muted small mb-2">${escapeHtml(ticket.description.substring(0, 100))}${ticket.description.length > 100 ? '...' : ''}</p>
+                            <div class="d-flex align-items-center">
+                                <small class="text-muted me-3">
+                                    <i class="fas fa-user me-1"></i>${ticket.creator_name || 'Unknown'}
+                                </small>
+                                <small class="text-muted me-3">
+                                    <i class="fas fa-folder me-1"></i>${categories[ticket.category] || ticket.category}
+                                </small>
+                                <small class="text-muted">
+                                    <i class="fas fa-comments me-1"></i>${ticket.comment_count || 0}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted d-block">${formatDate(ticket.created_at)}</small>
+                            ${ticket.assignee_name ? `<small class="text-primary"><i class="fas fa-user-check me-1"></i>${ticket.assignee_name}</small>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Setup filters
+        function setupFilters() {
+            document.querySelectorAll('#ticketFilters .nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelectorAll('#ticketFilters .nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.filter;
+                    loadTickets(currentFilter, document.getElementById('searchInput').value);
+                });
+            });
+        }
+
+        // Setup search
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    loadTickets(currentFilter, this.value);
+                }, 300);
+            });
+        }
+
+        // Setup mentions
+        function setupMentions() {
+            setupMentionField('ticketDescription', 'mentionDropdown');
+            setupMentionField('newComment', 'commentMentionDropdown');
+        }
+
+        function setupMentionField(textareaId, dropdownId) {
+            const textarea = document.getElementById(textareaId);
+            const dropdown = document.getElementById(dropdownId);
+
+            textarea.addEventListener('input', async function() {
+                const cursorPos = this.selectionStart;
+                const text = this.value.substring(0, cursorPos);
+                const match = text.match(/@([a-zA-Z0-9._%+-]*)$/);
+
+                if (match && match[1].length >= 2) {
+                    // Search for users
+                    try {
+                        const response = await fetch(`/support/api/users/search?q=${encodeURIComponent(match[1])}`);
+                        const data = await response.json();
+
+                        if (data.success && data.users.length > 0) {
+                            dropdown.innerHTML = data.users.map(user => `
+                                <div class="mention-item" onclick="insertMention('${textareaId}', '${user.email}')">
+                                    <div class="fw-bold">${user.name}</div>
+                                    <small class="text-muted">${user.email}</small>
+                                </div>
+                            `).join('');
+                            dropdown.style.display = 'block';
+
+                            // Position dropdown
+                            const rect = textarea.getBoundingClientRect();
+                            dropdown.style.top = (textarea.offsetTop + 50) + 'px';
+                            dropdown.style.left = textarea.offsetLeft + 'px';
+                            dropdown.style.width = textarea.offsetWidth + 'px';
+                        } else {
+                            dropdown.style.display = 'none';
+                        }
+                    } catch (error) {
+                        console.error('Error searching users:', error);
+                    }
+                } else {
+                    dropdown.style.display = 'none';
+                }
+            });
+
+            // Hide dropdown on click outside
+            document.addEventListener('click', function(e) {
+                if (!textarea.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+        }
+
+        function insertMention(textareaId, email) {
+            const textarea = document.getElementById(textareaId);
+            const cursorPos = textarea.selectionStart;
+            const text = textarea.value;
+
+            // Find the @ position
+            const beforeCursor = text.substring(0, cursorPos);
+            const atPos = beforeCursor.lastIndexOf('@');
+
+            // Replace partial mention with full email
+            textarea.value = text.substring(0, atPos) + '@' + email + ' ' + text.substring(cursorPos);
+
+            // Hide dropdown
+            document.querySelectorAll('.user-mention-dropdown').forEach(d => d.style.display = 'none');
+
+            // Focus textarea
+            textarea.focus();
+        }
+
+        // Show create ticket modal
+        function showCreateTicketModal() {
+            document.getElementById('createTicketForm').reset();
+            selectedFiles = [];
+            document.getElementById('selectedFilesList').innerHTML = '';
+            new bootstrap.Modal(document.getElementById('createTicketModal')).show();
+        }
+
+        // Selected files for upload
+        let selectedFiles = [];
+
+        // Create ticket
+        async function createTicket() {
+            const subject = document.getElementById('ticketSubject').value.trim();
+            const description = document.getElementById('ticketDescription').value.trim();
+            const category = document.getElementById('ticketCategory').value;
+            const priority = document.getElementById('ticketPriority').value;
+
+            if (!subject || !description) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitTicketBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating...';
+
+            try {
+                // Get assigned_to value if admin (element only exists for admins)
+                const assignedTo = document.getElementById('createTicketAssignTo')?.value || null;
+
+                // Get promise_date if admin set one
+                const promiseDate = document.getElementById('createTicketPromiseDate')?.value || null;
+
+                // Collect CC user IDs
+                const ccIds = (document.getElementById('ccUserIds')?.value || '')
+                    .split(',').map(id => parseInt(id)).filter(id => !isNaN(id) && id > 0);
+
+                const response = await fetch('/support/api/tickets', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        subject,
+                        description,
+                        category,
+                        priority,
+                        assigned_to: assignedTo,
+                        promise_date: promiseDate,
+                        cc_users: ccIds
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const ticketNumber = data.ticket_number;
+
+                    // Upload attachments if any
+                    let uploadResults = null;
+                    if (selectedFiles.length > 0) {
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Uploading files...';
+                        uploadResults = await uploadFilesToTicket(ticketNumber);
+                    }
+
+                    bootstrap.Modal.getInstance(document.getElementById('createTicketModal')).hide();
+
+                    // Show success message
+                    let message = 'Ticket created successfully!';
+                    if (promiseDate) {
+                        message += ' Promise date set.';
+                    }
+                    if (uploadResults) {
+                        if (uploadResults.successCount > 0) {
+                            message += ` ${uploadResults.successCount} file(s) uploaded.`;
+                        }
+                        if (uploadResults.errorCount > 0) {
+                            message += ` ${uploadResults.errorCount} file(s) failed.`;
+                        }
+                    }
+                    showToast(message, 'success');
+
+                    loadStats();
+                    loadTickets(currentFilter);
+
+                    // Clear selected files
+                    selectedFiles = [];
+                    document.getElementById('selectedFilesList').innerHTML = '';
+
+                    // Open the newly created ticket (with delay to ensure DB consistency)
+                    setTimeout(() => viewTicket(ticketNumber), 800);
+                } else {
+                    showToast(data.error || 'Failed to create ticket', 'danger');
+                }
+            } catch (error) {
+                console.error('Error creating ticket:', error);
+                showToast('Error creating ticket', 'danger');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit Ticket';
+            }
+        }
+
+        // Upload files to ticket
+        async function uploadFilesToTicket(ticketNumber) {
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const file of selectedFiles) {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                try {
+                    const response = await fetch(`/support/api/tickets/${ticketNumber}/attachments`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                        console.error('Error uploading file:', file.name, data.error);
+                    }
+                } catch (error) {
+                    errorCount++;
+                    console.error('Error uploading file:', file.name, error);
+                }
+            }
+
+            return { successCount, errorCount };
+        }
+
+        // Initialize file upload handlers
+        function initFileUpload() {
+            const fileInput = document.getElementById('ticketFiles');
+            const uploadZone = document.getElementById('fileUploadZone');
+            const filesList = document.getElementById('selectedFilesList');
+
+            if (!fileInput || !uploadZone) return;
+
+            // Handle file selection
+            fileInput.addEventListener('change', (e) => {
+                handleFileSelection(e.target.files);
+            });
+
+            // Drag and drop
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                handleFileSelection(e.dataTransfer.files);
+            });
+        }
+
+        // Handle file selection
+        function handleFileSelection(files) {
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            const allowedExtensions = ['png', 'jpg', 'jpeg', 'gif', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'zip'];
+
+            for (const file of files) {
+                const extension = file.name.split('.').pop().toLowerCase();
+
+                if (!allowedExtensions.includes(extension)) {
+                    showToast(`File type .${extension} is not allowed`, 'warning');
+                    continue;
+                }
+
+                if (file.size > maxSize) {
+                    showToast(`File ${file.name} is too large (max 10MB)`, 'warning');
+                    continue;
+                }
+
+                // Check for duplicates
+                if (selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+                    continue;
+                }
+
+                selectedFiles.push(file);
+            }
+
+            renderSelectedFiles();
+        }
+
+        // Render selected files
+        function renderSelectedFiles() {
+            const container = document.getElementById('selectedFilesList');
+            if (!container) return;
+
+            container.innerHTML = selectedFiles.map((file, index) => {
+                const icon = getFileIcon(file.name);
+                const size = formatFileSize(file.size);
+
+                return `
+                    <div class="file-item">
+                        <i class="fas ${icon} file-icon"></i>
+                        <span class="file-name">${escapeHtml(file.name)}</span>
+                        <span class="file-size">(${size})</span>
+                        <i class="fas fa-times remove-file" onclick="removeSelectedFile(${index})"></i>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Remove selected file
+        function removeSelectedFile(index) {
+            selectedFiles.splice(index, 1);
+            renderSelectedFiles();
+        }
+
+        // Get file icon based on extension
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const iconMap = {
+                'pdf': 'fa-file-pdf',
+                'doc': 'fa-file-word',
+                'docx': 'fa-file-word',
+                'xls': 'fa-file-excel',
+                'xlsx': 'fa-file-excel',
+                'csv': 'fa-file-csv',
+                'txt': 'fa-file-alt',
+                'zip': 'fa-file-archive',
+                'png': 'fa-file-image',
+                'jpg': 'fa-file-image',
+                'jpeg': 'fa-file-image',
+                'gif': 'fa-file-image'
+            };
+            return iconMap[ext] || 'fa-file';
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // View ticket
+        async function viewTicket(ticketNumber) {
+            try {
+                const response = await fetch(`/support/api/tickets/${ticketNumber}`);
+                const data = await response.json();
+
+                console.log('Ticket data received:', data);
+
+                if (data.success) {
+                    currentTicket = data.ticket;
+
+                    // Populate modal
+                    document.getElementById('viewTicketNumber').textContent = data.ticket.ticket_number;
+                    document.getElementById('viewTicketSubject').textContent = data.ticket.subject;
+                    document.getElementById('viewTicketDescription').innerHTML = highlightMentions(escapeHtml(data.ticket.description));
+                    document.getElementById('viewTicketDate').textContent = formatDate(data.ticket.created_at);
+                    document.getElementById('viewCreator').textContent = data.ticket.creator_name || 'Unknown';
+                    document.getElementById('viewCategory').textContent = categories[data.ticket.category] || data.ticket.category;
+                    document.getElementById('viewAssignee').textContent = data.ticket.assignee_name || 'Unassigned';
+
+                    // CC users
+                    const ccContainer = document.getElementById('viewCcUsers');
+                    if (ccContainer) {
+                        const ccList = data.ticket.cc_users || [];
+                        ccContainer.innerHTML = ccList.length
+                            ? ccList.map(u => `<span class="cc-view-tag">${escapeHtml(u.name)}</span>`).join('')
+                            : '<span class="text-muted small">None</span>';
+                    }
+
+                    // Priority badge
+                    const priorityBadge = document.getElementById('viewTicketPriority');
+                    priorityBadge.textContent = data.ticket.priority.toUpperCase();
+                    priorityBadge.className = `priority-badge priority-${data.ticket.priority}`;
+
+                    // Status badge
+                    const statusBadge = document.getElementById('viewTicketStatus');
+                    statusBadge.textContent = data.ticket.status.replace('_', ' ').toUpperCase();
+                    statusBadge.className = `status-badge status-${data.ticket.status}`;
+
+                    // Promise date (promiseDateInput only exists for admins)
+                    const promiseDateInput = document.getElementById('promiseDateInput');
+                    if (data.ticket.promise_date) {
+                        document.getElementById('viewPromiseDate').textContent = formatDate(data.ticket.promise_date);
+                        if (promiseDateInput) promiseDateInput.value = data.ticket.promise_date.split(' ')[0];
+                    } else {
+                        document.getElementById('viewPromiseDate').textContent = 'Not set';
+                        if (promiseDateInput) promiseDateInput.value = '';
+                    }
+
+                    // Admin controls
+                    if (isAdmin) {
+                        // Show/hide "Closed" option — only the ticket raiser may close
+                        const statusSelect = document.getElementById('changeStatus');
+                        const closedOpt = statusSelect.querySelector('option[value="closed"]');
+                        if (closedOpt) {
+                            const isRaiser = (data.ticket.user_id === userId);
+                            closedOpt.hidden   = !isRaiser;
+                            closedOpt.disabled = !isRaiser;
+                        }
+                        statusSelect.value = data.ticket.status;
+                        document.getElementById('changePriority').value = data.ticket.priority;
+                        // Populate searchable assign field
+                        const assignHidden = document.getElementById('assignTo');
+                        const assignSearch = document.getElementById('assignToSearch');
+                        const assignClear = document.getElementById('assignToSearchClear');
+                        if (assignHidden) assignHidden.value = data.ticket.assigned_to || '';
+                        if (assignSearch) assignSearch.value = data.ticket.assignee_name || '';
+                        if (assignClear) assignClear.style.display = data.ticket.assignee_name ? 'block' : 'none';
+                    }
+
+                    // Render comments
+                    renderComments(data.comments);
+
+                    // Render activity
+                    renderActivity(data.activities);
+
+                    // Render attachments
+                    console.log('Attachments to render:', data.attachments);
+                    renderAttachments(data.attachments || []);
+
+                    // Show modal
+                    new bootstrap.Modal(document.getElementById('viewTicketModal')).show();
+                } else {
+                    console.error('Failed to load ticket:', data.error);
+                    showToast(data.error || 'Failed to load ticket', 'danger');
+                }
+            } catch (error) {
+                console.error('Error loading ticket:', error);
+                showToast('Error loading ticket', 'danger');
+            }
+        }
+
+        // Render comments
+        function renderComments(comments) {
+            const container = document.getElementById('commentsList');
+
+            if (comments.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">No comments yet</p>';
+                return;
+            }
+
+            container.innerHTML = comments.map(comment => `
+                <div class="comment-box ${comment.is_internal ? 'internal' : ''}" id="comment-${comment.id}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <strong>${comment.user_name}</strong>
+                            ${comment.user_role === 'admin' ? '<span class="badge bg-primary ms-1">Admin</span>' : ''}
+                            ${comment.is_internal ? '<span class="badge bg-warning text-dark ms-1">Internal</span>' : ''}
+                        </div>
+                        <small class="text-muted">${formatDate(comment.created_at)}</small>
+                    </div>
+                    <p class="mb-0" style="white-space: pre-wrap;">${highlightMentions(escapeHtml(comment.comment))}</p>
+                    <div class="comment-reactions" id="reactions-${comment.id}">
+                        ${renderReactionBadges(comment.reactions || [], comment.id)}
+                        <button class="add-reaction-btn" onclick="showEmojiPicker(${comment.id}, this)" title="Add reaction">
+                            😊 +
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderReactionBadges(reactions, commentId) {
+            return reactions.map(r => `
+                <span class="reaction-badge ${r.user_reacted ? 'reacted' : ''}"
+                      onclick="toggleReaction(${commentId}, '${r.emoji}')"
+                      title="${r.user_reacted ? 'Remove reaction' : 'Add reaction'}">
+                    ${r.emoji} <span class="reaction-count">${r.count}</span>
+                </span>
+            `).join('');
+        }
+
+        async function toggleReaction(commentId, emoji) {
+            try {
+                const response = await fetch(`/support/api/comments/${commentId}/react`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ emoji })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    // Re-render reactions in place without reloading whole ticket
+                    const container = document.getElementById(`reactions-${commentId}`);
+                    if (container) {
+                        const addBtn = container.querySelector('.add-reaction-btn');
+                        container.innerHTML = renderReactionBadges(data.reactions, commentId);
+                        if (addBtn) container.appendChild(addBtn);
+                    }
+                }
+            } catch (error) {
+                console.error('Error toggling reaction:', error);
+            }
+        }
+
+        // Emoji picker
+        const EMOJI_SET = ['👍', '👎', '❤️', '😂', '😮', '😢', '🎉', '🔥'];
+        let activePickerCommentId = null;
+
+        function showEmojiPicker(commentId, btnEl) {
+            // Close existing picker
+            closeEmojiPicker();
+
+            activePickerCommentId = commentId;
+
+            const picker = document.createElement('div');
+            picker.className = 'emoji-picker';
+            picker.id = 'emojiPickerPopup';
+
+            EMOJI_SET.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.className = 'emoji-option';
+                btn.textContent = emoji;
+                btn.title = emoji;
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    toggleReaction(commentId, emoji);
+                    closeEmojiPicker();
+                };
+                picker.appendChild(btn);
+            });
+
+            document.body.appendChild(picker);
+
+            // Position near button
+            const rect = btnEl.getBoundingClientRect();
+            const pickerWidth = 220;
+            let left = rect.left;
+            let top = rect.bottom + 6;
+
+            // Keep within viewport
+            if (left + pickerWidth > window.innerWidth) {
+                left = window.innerWidth - pickerWidth - 10;
+            }
+            if (top + 70 > window.innerHeight) {
+                top = rect.top - 70;
+            }
+
+            picker.style.left = left + 'px';
+            picker.style.top = top + 'px';
+        }
+
+        function closeEmojiPicker() {
+            const existing = document.getElementById('emojiPickerPopup');
+            if (existing) existing.remove();
+            activePickerCommentId = null;
+        }
+
+        // Close picker when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.emoji-picker') && !e.target.closest('.add-reaction-btn')) {
+                closeEmojiPicker();
+            }
+        });
+
+        // Render activity
+        function renderActivity(activities) {
+            const container = document.getElementById('activityLog');
+
+            if (activities.length === 0) {
+                container.innerHTML = '<p class="text-muted small">No activity yet</p>';
+                return;
+            }
+
+            container.innerHTML = activities.map(activity => `
+                <div class="activity-item">
+                    <div class="small">
+                        <strong>${activity.user_name}</strong>
+                        <span class="text-muted">${activity.description}</span>
+                    </div>
+                    <small class="text-muted">${formatDate(activity.created_at)}</small>
+                </div>
+            `).join('');
+        }
+
+        // Render attachments
+        function renderAttachments(attachments) {
+            const container = document.getElementById('attachmentsList');
+            if (!container) {
+                console.warn('Attachments container not found');
+                return;
+            }
+
+            console.log('Rendering attachments:', attachments);
+
+            if (!attachments || attachments.length === 0) {
+                container.innerHTML = '<p class="text-muted small">No attachments</p>';
+                return;
+            }
+
+            container.innerHTML = attachments.map(att => {
+                const isImage = ['png', 'jpg', 'jpeg', 'gif'].includes((att.file_extension || '').toLowerCase());
+                const canDelete = isAdmin || att.uploaded_by === userId;
+
+                return `
+                    <a href="${att.url}" target="_blank" class="attachment-item" title="Click to view/download">
+                        <i class="fas ${att.icon} att-icon"></i>
+                        <div class="att-info">
+                            <span class="att-name">${escapeHtml(att.original_filename)}</span>
+                            <span class="att-size">${att.size_formatted} - by ${att.uploader_name || 'Unknown'}</span>
+                        </div>
+                        ${canDelete ? `<i class="fas fa-trash att-delete" onclick="event.preventDefault(); deleteAttachment(${att.id}, '${escapeHtml(att.original_filename)}')"></i>` : ''}
+                    </a>
+                    ${isImage ? `<img src="${att.url}" class="attachment-preview" alt="${escapeHtml(att.original_filename)}" onerror="this.style.display='none'">` : ''}
+                `;
+            }).join('');
+        }
+
+        // Delete attachment
+        async function deleteAttachment(attachmentId, filename) {
+            if (!confirm(`Delete attachment "${filename}"?`)) return;
+
+            try {
+                const response = await fetch(`/support/api/attachments/${attachmentId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Attachment deleted', 'success');
+                    viewTicket(currentTicket.ticket_number);
+                } else {
+                    showToast(data.error || 'Failed to delete attachment', 'danger');
+                }
+            } catch (error) {
+                console.error('Error deleting attachment:', error);
+                showToast('Error deleting attachment', 'danger');
+            }
+        }
+
+        // Selected files for ticket attachment
+        let ticketAttachmentFiles = [];
+
+        // Show add attachment modal
+        function showAddAttachmentModal() {
+            ticketAttachmentFiles = [];
+            document.getElementById('ticketAttachmentFilesList').innerHTML = '';
+
+            // Setup file input handler
+            const fileInput = document.getElementById('ticketAttachmentFile');
+            fileInput.onchange = (e) => {
+                handleTicketAttachmentSelection(e.target.files);
+            };
+
+            new bootstrap.Modal(document.getElementById('addAttachmentModal')).show();
+        }
+
+        // Handle file selection for ticket attachment
+        function handleTicketAttachmentSelection(files) {
+            const maxSize = 10 * 1024 * 1024;
+            const allowedExtensions = ['png', 'jpg', 'jpeg', 'gif', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'zip'];
+
+            for (const file of files) {
+                const extension = file.name.split('.').pop().toLowerCase();
+
+                if (!allowedExtensions.includes(extension)) {
+                    showToast(`File type .${extension} is not allowed`, 'warning');
+                    continue;
+                }
+
+                if (file.size > maxSize) {
+                    showToast(`File ${file.name} is too large (max 10MB)`, 'warning');
+                    continue;
+                }
+
+                if (ticketAttachmentFiles.some(f => f.name === file.name && f.size === file.size)) {
+                    continue;
+                }
+
+                ticketAttachmentFiles.push(file);
+            }
+
+            renderTicketAttachmentFiles();
+        }
+
+        // Render selected files for ticket attachment
+        function renderTicketAttachmentFiles() {
+            const container = document.getElementById('ticketAttachmentFilesList');
+
+            container.innerHTML = ticketAttachmentFiles.map((file, index) => {
+                const icon = getFileIcon(file.name);
+                const size = formatFileSize(file.size);
+
+                return `
+                    <div class="file-item">
+                        <i class="fas ${icon} file-icon"></i>
+                        <span class="file-name">${escapeHtml(file.name)}</span>
+                        <span class="file-size">(${size})</span>
+                        <i class="fas fa-times remove-file" onclick="removeTicketAttachmentFile(${index})"></i>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Remove ticket attachment file
+        function removeTicketAttachmentFile(index) {
+            ticketAttachmentFiles.splice(index, 1);
+            renderTicketAttachmentFiles();
+        }
+
+        // Upload ticket attachments
+        async function uploadTicketAttachments() {
+            if (ticketAttachmentFiles.length === 0) {
+                showToast('Please select at least one file', 'warning');
+                return;
+            }
+
+            if (!currentTicket) {
+                showToast('No ticket selected', 'danger');
+                return;
+            }
+
+            const uploadBtn = document.getElementById('uploadAttachmentBtn');
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Uploading...';
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const file of ticketAttachmentFiles) {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                try {
+                    const response = await fetch(`/support/api/tickets/${currentTicket.ticket_number}/attachments`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                    }
+                } catch (error) {
+                    console.error('Error uploading file:', file.name, error);
+                    errorCount++;
+                }
+            }
+
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '<i class="fas fa-upload me-2"></i>Upload';
+
+            if (successCount > 0) {
+                showToast(`${successCount} file(s) uploaded successfully`, 'success');
+            }
+            if (errorCount > 0) {
+                showToast(`${errorCount} file(s) failed to upload`, 'danger');
+            }
+
+            // Close modal and refresh ticket (with delay to ensure DB consistency)
+            bootstrap.Modal.getInstance(document.getElementById('addAttachmentModal')).hide();
+            ticketAttachmentFiles = [];
+
+            // Add a small delay before refreshing to ensure DB has committed
+            setTimeout(() => {
+                viewTicket(currentTicket.ticket_number);
+            }, 500);
+        }
+
+        // Add comment
+        async function addComment() {
+            const comment = document.getElementById('newComment').value.trim();
+            const isInternal = document.getElementById('internalComment')?.checked || false;
+
+            if (!comment) {
+                alert('Please enter a comment');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/support/api/tickets/${currentTicket.ticket_number}/comment`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ comment, is_internal: isInternal })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('newComment').value = '';
+                    if (document.getElementById('internalComment')) {
+                        document.getElementById('internalComment').checked = false;
+                    }
+                    showToast('Comment added successfully', 'success');
+                    viewTicket(currentTicket.ticket_number);
+                } else {
+                    showToast(data.error || 'Failed to add comment', 'danger');
+                }
+            } catch (error) {
+                console.error('Error adding comment:', error);
+                showToast('Error adding comment', 'danger');
+            }
+        }
+
+        // Update status (Admin only)
+        async function updateStatus() {
+            const newStatus = document.getElementById('changeStatus').value;
+
+            try {
+                const response = await fetch(`/support/api/tickets/${currentTicket.ticket_number}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Status updated', 'success');
+                    loadStats();
+                    loadTickets(currentFilter);
+                    viewTicket(currentTicket.ticket_number);
+                } else {
+                    showToast(data.error || 'Failed to update status', 'danger');
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+            }
+        }
+
+        // Update priority
+        async function updatePriority() {
+            const newPriority = document.getElementById('changePriority').value;
+
+            try {
+                const response = await fetch(`/support/api/tickets/${currentTicket.ticket_number}/priority`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ priority: newPriority })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Priority updated', 'success');
+                    loadTickets(currentFilter);
+                    viewTicket(currentTicket.ticket_number);
+                }
+            } catch (error) {
+                console.error('Error updating priority:', error);
+            }
+        }
+
+        // Assign ticket (Admin only)
+        async function assignTicket() {
+            const assigneeId = document.getElementById('assignTo').value;
+
+            try {
+                const response = await fetch(`/support/api/tickets/${currentTicket.ticket_number}/assign`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ assignee_id: assigneeId || null })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    loadTickets(currentFilter);
+                    viewTicket(currentTicket.ticket_number);
+                }
+            } catch (error) {
+                console.error('Error assigning ticket:', error);
+            }
+        }
+
+        // Delete ticket (Admin only)
+        async function deleteTicket() {
+            if (!confirm(`Are you sure you want to permanently delete ticket ${currentTicket.ticket_number}? This cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/support/api/tickets/${currentTicket.ticket_number}`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('viewTicketModal')).hide();
+                    showToast(data.message, 'success');
+                    loadTickets(currentFilter);
+                } else {
+                    showToast(data.error || 'Failed to delete ticket', 'danger');
+                }
+            } catch (error) {
+                console.error('Error deleting ticket:', error);
+                showToast('Error deleting ticket', 'danger');
+            }
+        }
+
+        // Update promise date (Admin/Manager/Doer only)
+        async function updatePromiseDate() {
+            const promiseDate = document.getElementById('promiseDateInput').value;
+
+            if (!promiseDate) {
+                showToast('Please select a promise date', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/support/api/tickets/${currentTicket.ticket_number}/promise-date`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ promise_date: promiseDate })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Promise date updated', 'success');
+                    loadTickets(currentFilter);
+                    viewTicket(currentTicket.ticket_number);
+                } else {
+                    showToast(data.error || 'Failed to update promise date', 'danger');
+                }
+            } catch (error) {
+                console.error('Error updating promise date:', error);
+                showToast('Error updating promise date', 'danger');
+            }
+        }
+
+        // Setup searchable assign dropdowns (Admin only)
+        function loadUsers() {
+            setupAssignField('assignToSearch', 'assignTo', 'assignToDropdown', 'assignToSearchClear', true);
+            setupAssignField('createAssignToSearch', 'createTicketAssignTo', 'createAssignToDropdown', 'createAssignToSearchClear', false);
+            setupCcField();
+        }
+
+        function setupAssignField(inputId, hiddenId, dropdownId, clearBtnId, autoAssign) {
+            const input = document.getElementById(inputId);
+            const hidden = document.getElementById(hiddenId);
+            const dropdown = document.getElementById(dropdownId);
+            const clearBtn = document.getElementById(clearBtnId);
+            if (!input || !hidden || !dropdown) return;
+
+            let searchTimer;
+
+            // Show dropdown on focus
+            input.addEventListener('focus', function() {
+                fetchAssignUsers(this.value.trim(), input, hidden, dropdown, clearBtn, autoAssign);
+            });
+
+            // Search as user types
+            input.addEventListener('input', function() {
+                clearTimeout(searchTimer);
+                const q = this.value.trim();
+                // Show/hide clear button
+                if (clearBtn) clearBtn.style.display = q ? 'block' : 'none';
+                searchTimer = setTimeout(() => {
+                    fetchAssignUsers(q, input, hidden, dropdown, clearBtn, autoAssign);
+                }, 220);
+            });
+
+            // Clear button
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function() {
+                    input.value = '';
+                    hidden.value = '';
+                    clearBtn.style.display = 'none';
+                    dropdown.style.display = 'none';
+                    if (autoAssign) assignTicket();
+                });
+            }
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+        }
+
+        async function fetchAssignUsers(q, input, hidden, dropdown, clearBtn, autoAssign) {
+            try {
+                const url = '/support/api/users/search?q=' + encodeURIComponent(q);
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!data.success) return;
+
+                let html = `<div class="assign-item unassign-item" data-id="" data-name="">
+                                <span class="assign-name">— Unassigned</span>
+                            </div>`;
+
+                if (data.users && data.users.length > 0) {
+                    html += data.users.map(u =>
+                        `<div class="assign-item" data-id="${u.id}" data-name="${escapeHtml(u.name)}">
+                            <div>
+                                <div class="assign-name">${escapeHtml(u.name)}</div>
+                                <div class="assign-email">${escapeHtml(u.email)}</div>
+                            </div>
+                        </div>`
+                    ).join('');
+                } else {
+                    html += '<div class="assign-no-results">No users found</div>';
+                }
+
+                dropdown.innerHTML = html;
+                dropdown.style.display = 'block';
+
+                // Attach click handlers to items
+                dropdown.querySelectorAll('.assign-item').forEach(item => {
+                    item.addEventListener('mousedown', function(e) {
+                        e.preventDefault(); // prevent input blur before click fires
+                        const id = this.dataset.id;
+                        const name = this.dataset.name;
+                        hidden.value = id;
+                        input.value = name || '';
+                        if (clearBtn) clearBtn.style.display = name ? 'block' : 'none';
+                        dropdown.style.display = 'none';
+                        if (autoAssign) assignTicket();
+                    });
+                });
+            } catch (err) {
+                console.error('Error searching assign users:', err);
+            }
+        }
+
+        // ── CC (Carbon Copy) ──────────────────────────────────────────────────
+        const ccUsers = {}; // id → name map
+
+        function setupCcField() {
+            const input    = document.getElementById('ccSearch');
+            const dropdown = document.getElementById('ccDropdown');
+            const wrapper  = document.getElementById('ccInputWrapper');
+            if (!input) return;
+
+            let timer;
+            input.addEventListener('focus', () => fetchCcUsers(input.value.trim(), dropdown));
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(() => fetchCcUsers(this.value.trim(), dropdown), 220);
+            });
+            document.addEventListener('click', function (e) {
+                if (wrapper && !wrapper.contains(e.target))
+                    dropdown.style.display = 'none';
+            });
+
+            // Reset CC when create-ticket modal closes
+            document.getElementById('createTicketModal')
+                .addEventListener('hidden.bs.modal', clearCcField);
+        }
+
+        async function fetchCcUsers(q, dropdown) {
+            try {
+                const res  = await fetch('/support/api/users/search?q=' + encodeURIComponent(q));
+                const data = await res.json();
+                if (!data.success) return;
+
+                // Filter out already-added users
+                const available = (data.users || []).filter(u => !ccUsers[u.id]);
+
+                let html = available.length
+                    ? available.map(u =>
+                        `<div class="assign-item" data-id="${u.id}" data-name="${escapeHtml(u.name)}">
+                            <div>
+                                <div class="assign-name">${escapeHtml(u.name)}</div>
+                                <div class="assign-email">${escapeHtml(u.email)}</div>
+                            </div>
+                        </div>`).join('')
+                    : '<div class="assign-no-results">No users found</div>';
+
+                dropdown.innerHTML = html;
+                dropdown.style.display = 'block';
+
+                dropdown.querySelectorAll('.assign-item').forEach(item => {
+                    item.addEventListener('mousedown', function (e) {
+                        e.preventDefault();
+                        addCcUser(this.dataset.id, this.dataset.name);
+                        document.getElementById('ccSearch').value = '';
+                        dropdown.style.display = 'none';
+                    });
+                });
+            } catch (e) {
+                console.error('CC search error:', e);
+            }
+        }
+
+        function addCcUser(id, name) {
+            if (ccUsers[id]) return;
+            ccUsers[id] = name;
+            renderCcTags();
+            updateCcHidden();
+        }
+
+        function removeCcUser(id) {
+            delete ccUsers[id];
+            renderCcTags();
+            updateCcHidden();
+        }
+
+        function renderCcTags() {
+            const container = document.getElementById('ccTagsContainer');
+            if (!container) return;
+            container.innerHTML = Object.entries(ccUsers).map(([id, name]) =>
+                `<span class="cc-tag">
+                    ${escapeHtml(name)}
+                    <button type="button" class="cc-tag-remove"
+                            onclick="removeCcUser(${id})" tabindex="-1">&times;</button>
+                </span>`
+            ).join('');
+        }
+
+        function updateCcHidden() {
+            const h = document.getElementById('ccUserIds');
+            if (h) h.value = Object.keys(ccUsers).join(',');
+        }
+
+        function clearCcField() {
+            Object.keys(ccUsers).forEach(id => delete ccUsers[id]);
+            renderCcTags();
+            updateCcHidden();
+            const input = document.getElementById('ccSearch');
+            if (input) input.value = '';
+        }
+        // ─────────────────────────────────────────────────────────────────────
+
+        // Helper functions
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+            if (diff < 604800000) return Math.floor(diff / 86400000) + 'd ago';
+
+            return date.toLocaleDateString();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function highlightMentions(text) {
+            return text.replace(/@([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g,
+                '<span class="mention-highlight">@$1</span>');
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 250px;';
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ===== Notification System =====
+        const _NOTIF_DATA_KEY = 'o2d_notif_data';
+        const _NOTIF_TS_KEY   = 'o2d_notif_ts';
+        const _NOTIF_LOCK_KEY = 'o2d_notif_lock';
+        const _NOTIF_TTL      = 30000; // 30 s — must match server NOTIF_CACHE_TTL
+
+        function formatNotificationTime(dateStr) {
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+            return date.toLocaleDateString();
+        }
+
+        function _renderNotifications(data) {
+            const badge = document.getElementById('notificationBadge');
+            const count = (data.notifications || []).filter(n => !n.is_read).length;
+            if (badge) {
+                if (count > 0) { badge.textContent = count; badge.style.display = 'inline-block'; }
+                else { badge.style.display = 'none'; }
+            }
+            const notificationList = document.getElementById('notificationList');
+            if (!notificationList) return;
+            if (!data.notifications || data.notifications.length === 0) {
+                notificationList.innerHTML = '<div class="text-center text-muted py-3"><small>No notifications</small></div>';
+            } else {
+                notificationList.innerHTML = data.notifications.map(notification => `
+                    <div class="notification-item ${!notification.is_read ? 'unread' : ''}" onclick="handleNotificationClick('${notification.id}', '${notification.link}')">
+                        <div class="notification-item-title">${notification.title}</div>
+                        <div class="notification-item-message">${notification.message}</div>
+                        <div class="notification-item-time">${formatNotificationTime(notification.created_at)}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function loadNotifications() {
+            // Serve from cross-tab localStorage cache if still fresh
+            try {
+                const ts  = parseInt(localStorage.getItem(_NOTIF_TS_KEY) || '0');
+                const raw = localStorage.getItem(_NOTIF_DATA_KEY);
+                if (raw && (Date.now() - ts) < _NOTIF_TTL) { _renderNotifications(JSON.parse(raw)); return; }
+            } catch(e) {}
+            // If another tab is already fetching (lock held < 5 s), wait and retry
+            const lockTs = parseInt(localStorage.getItem(_NOTIF_LOCK_KEY) || '0');
+            if ((Date.now() - lockTs) < 5000) { setTimeout(loadNotifications, 1500); return; }
+            localStorage.setItem(_NOTIF_LOCK_KEY, String(Date.now()));
+            try {
+                const response = await fetch('/api/notifications');
+                const data = await response.json();
+                if (!data.success) return;
+                localStorage.setItem(_NOTIF_DATA_KEY, JSON.stringify(data));
+                localStorage.setItem(_NOTIF_TS_KEY, String(Date.now()));
+                _renderNotifications(data);
+            } catch (error) { console.error('Error loading notifications:', error); }
+            finally { localStorage.removeItem(_NOTIF_LOCK_KEY); }
+        }
+
+        async function handleNotificationClick(notificationId, link) {
+            try {
+                await fetch(`/api/notifications/${notificationId}/read`, { method: 'PUT' });
+                localStorage.removeItem(_NOTIF_DATA_KEY);
+                loadNotifications();
+                if (link) { window.location.href = link; }
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+            }
+        }
+
+        async function markAllNotificationsAsRead() {
+            try {
+                await fetch('/api/notifications/mark-all-read', { method: 'PUT' });
+                localStorage.removeItem(_NOTIF_DATA_KEY);
+                loadNotifications();
+            } catch (error) {
+                console.error('Error marking all notifications as read:', error);
+            }
+        }
+
+        // Load notifications on page load and every 60 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotifications();
+            setInterval(loadNotifications, 60000);
+        });
+    </script>
+</body>
+</html>

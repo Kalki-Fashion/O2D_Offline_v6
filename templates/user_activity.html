@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KALKI O2D — Activity Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<style>
+/* ════════════════════════════════════════════
+   LIGHT SKEUOMORPHISM SYSTEM
+════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#eae6de;--bg2:#e2ddd4;--surface:#f5f2ec;--surface2:#faf8f4;
+  --border:#cfc8b8;--border2:#e0d8c8;
+  --text1:#2a2118;--text2:#6b5f4e;--text3:#a09484;
+  --gold:#b07c1a;--blue:#2450a0;--blue-lt:#dbe8fc;
+  --green:#1a6840;--green-lt:#d1f0e0;
+  --red:#962020;--red-lt:#fde0e0;
+  --amber:#b05820;--amber-lt:#fdecd8;
+  --purple:#5a2090;--purple-lt:#eadcfc;
+  --teal:#0f6870;--teal-lt:#d0f0f4;
+  --card-sh: 0 1px 0 rgba(255,255,255,.9) inset, 0 -1px 0 rgba(0,0,0,.06) inset, 2px 4px 12px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.06);
+  --card-sh-hover: 0 1px 0 rgba(255,255,255,.9) inset, 0 -1px 0 rgba(0,0,0,.06) inset, 4px 8px 24px rgba(0,0,0,.13), 0 2px 6px rgba(0,0,0,.08);
+  --inset-sh: 0 2px 6px rgba(0,0,0,.08) inset, 0 1px 0 rgba(255,255,255,.6);
+  --btn-sh: 0 1px 0 rgba(255,255,255,.8) inset, 0 -1px 0 rgba(0,0,0,.12) inset, 0 2px 6px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+  --btn-press: 0 1px 4px rgba(0,0,0,.15) inset, 0 1px 0 rgba(255,255,255,.4) inset;
+}
+
+body{font-family:'Inter',sans-serif;background:var(--bg);min-height:100vh;color:var(--text1);overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E")}
+
+/* ── TOPBAR ── */
+.topbar{position:sticky;top:0;z-index:500;height:60px;
+  background:linear-gradient(180deg,#faf8f4 0%,#f0ece2 60%,#e8e2d6 100%);
+  border-bottom:2px solid var(--border);
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 4px 16px rgba(0,0,0,.1);
+  display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem}
+.brand{display:flex;align-items:center;gap:.75rem;text-decoration:none}
+.brand-seal{width:40px;height:40px;border-radius:10px;
+  background:linear-gradient(145deg,#d4a020,#b07c1a,#e8c040);
+  border:1px solid #c89018;box-shadow:var(--btn-sh);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.brand-name{font-size:1rem;font-weight:800;color:var(--text1);letter-spacing:-.01em}
+.brand-sub{font-size:.65rem;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase}
+.topbar-right{display:flex;align-items:center;gap:.7rem}
+.live-clock{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:600;color:var(--text2);
+  background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:.3rem .75rem;
+  box-shadow:var(--inset-sh);letter-spacing:.06em}
+.online-pill{display:flex;align-items:center;gap:.4rem;background:var(--green-lt);
+  border:1px solid rgba(26,104,64,.25);border-radius:20px;padding:.25rem .7rem;
+  font-size:.75rem;font-weight:700;color:var(--green);box-shadow:var(--btn-sh)}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green);
+  animation:livePulse 2s ease-in-out infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 2px rgba(26,104,64,.2)}50%{box-shadow:0 0 0 5px rgba(26,104,64,.06)}}
+.top-btn{display:flex;align-items:center;gap:.35rem;padding:.32rem .8rem;border-radius:7px;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);
+  cursor:pointer;font-size:.75rem;font-weight:600;color:var(--text2);text-decoration:none;
+  box-shadow:var(--btn-sh);transition:all .15s}
+.top-btn:hover{color:var(--text1);background:#fff}
+.top-btn:active{box-shadow:var(--btn-press);transform:translateY(1px)}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1580px;margin:0 auto;padding:1.2rem 1.4rem 3rem;position:relative;z-index:1}
+.section-hd{font-size:.67rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:.65rem;display:flex;align-items:center;gap:.5rem}
+.section-hd::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+/* ── CARD ── */
+.card{background:linear-gradient(160deg,#fdfbf7 0%,#f8f4ee 60%,#f5f1e9 100%);
+  border:1px solid var(--border);border-radius:14px;box-shadow:var(--card-sh);
+  overflow:hidden;position:relative;transition:box-shadow .2s}
+.card::before{content:'';position:absolute;top:0;left:12px;right:12px;height:1px;background:rgba(255,255,255,.9)}
+.card:hover{box-shadow:var(--card-sh-hover)}
+.card-hd{padding:.75rem 1.1rem;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.1));
+  border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.card-title{font-size:.8rem;font-weight:700;color:var(--text1);display:flex;align-items:center;gap:.4rem}
+.card-title i{color:var(--text3);font-size:.75rem}
+.card-body{padding:1rem}
+
+.badge{font-size:.67rem;font-weight:700;padding:.15rem .55rem;border-radius:12px}
+.bg-green{background:var(--green-lt);color:var(--green);border:1px solid rgba(26,104,64,.2)}
+.bg-blue {background:var(--blue-lt); color:var(--blue); border:1px solid rgba(36,80,160,.2)}
+.bg-amber{background:var(--amber-lt);color:var(--amber);border:1px solid rgba(176,88,32,.2)}
+.bg-red  {background:var(--red-lt);  color:var(--red);  border:1px solid rgba(150,32,32,.2)}
+.bg-gray {background:#f0ede8;        color:var(--text3);border:1px solid var(--border)}
+.bg-gold {background:#fdf3d8;        color:var(--gold); border:1px solid rgba(176,124,26,.2)}
+.bg-purple{background:var(--purple-lt);color:var(--purple);border:1px solid rgba(90,32,144,.2)}
+
+.icon-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);
+  background:linear-gradient(180deg,var(--surface2),var(--surface));color:var(--text3);
+  font-size:.75rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--btn-sh);transition:all .15s}
+.icon-btn:hover{color:var(--text1);border-color:var(--text3)}
+.icon-btn:active{box-shadow:var(--btn-press);transform:translateY(1px)}
+
+/* ── GAUGES ── */
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;margin-bottom:1.1rem}
+.gauge{background:linear-gradient(160deg,#fdfbf7,#f5f1e9);border:1px solid var(--border);border-radius:12px;
+  padding:.9rem 1rem .8rem;position:relative;overflow:hidden;box-shadow:var(--card-sh);transition:transform .2s,box-shadow .2s}
+.gauge::before{content:'';position:absolute;top:0;left:10px;right:10px;height:1px;background:rgba(255,255,255,.9)}
+.gauge:hover{transform:translateY(-2px);box-shadow:var(--card-sh-hover)}
+.gauge-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;margin-bottom:.5rem;box-shadow:var(--btn-sh)}
+.gi-gold  {background:linear-gradient(145deg,#f0d060,#c8900a,#f4e080);color:#fff}
+.gi-blue  {background:linear-gradient(145deg,#6090e0,#1a3d8a,#80b0ff);color:#fff}
+.gi-green {background:linear-gradient(145deg,#50c080,#0d5430,#60d890);color:#fff}
+.gi-amber {background:linear-gradient(145deg,#f0a060,#9a4010,#f0c080);color:#fff}
+.gi-purple{background:linear-gradient(145deg,#b080e0,#4a1080,#c8a0f8);color:#fff}
+.gi-teal  {background:linear-gradient(145deg,#40c0c8,#0a5860,#60e0e8);color:#fff}
+.gi-red   {background:linear-gradient(145deg,#f07070,#801010,#f09090);color:#fff}
+.gauge-val{font-family:'JetBrains Mono',monospace;font-size:1.65rem;font-weight:700;color:var(--text1);line-height:1}
+.gauge-lbl{font-size:.68rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:.18rem}
+.gauge-sub{font-size:.65rem;color:var(--text3);opacity:.7;margin-top:.06rem}
+
+/* ═══════════════════════════════════════
+   FILTER BAR
+═══════════════════════════════════════ */
+.filter-wrap{margin-bottom:1.1rem}
+
+.filter-toggle-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem}
+.filter-toggle-btn{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.42rem 1rem;border-radius:9px;cursor:pointer;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid var(--border);box-shadow:var(--btn-sh);
+  font-size:.78rem;font-weight:700;color:var(--text2);transition:all .15s;user-select:none}
+.filter-toggle-btn:hover{color:var(--text1);background:#fff}
+.filter-toggle-btn.active{background:linear-gradient(180deg,var(--blue-lt),rgba(219,232,252,.5));
+  border-color:rgba(36,80,160,.3);color:var(--blue)}
+.filter-toggle-btn:active{box-shadow:var(--btn-press);transform:translateY(1px)}
+.filter-count{background:var(--blue);color:#fff;border-radius:10px;
+  font-size:.65rem;padding:.1rem .45rem;font-weight:800;min-width:18px;text-align:center}
+
+/* Active filter chips row */
+.active-chips{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;flex:1}
+.chip-tag{display:flex;align-items:center;gap:.3rem;padding:.22rem .6rem;border-radius:14px;
+  background:var(--blue-lt);border:1px solid rgba(36,80,160,.25);
+  font-size:.7rem;font-weight:600;color:var(--blue);cursor:pointer;transition:all .15s}
+.chip-tag:hover{background:#fde0e0;border-color:rgba(150,32,32,.25);color:var(--red)}
+.chip-tag i{font-size:.6rem}
+
+/* Quick date presets */
+.date-preset{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.preset-btn{padding:.3rem .7rem;border-radius:7px;font-size:.72rem;font-weight:600;cursor:pointer;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid var(--border);color:var(--text2);box-shadow:var(--btn-sh);transition:all .15s}
+.preset-btn:hover{background:#fff;color:var(--text1)}
+.preset-btn.sel{background:linear-gradient(180deg,var(--blue-lt),rgba(219,232,252,.6));
+  border-color:rgba(36,80,160,.35);color:var(--blue)}
+.preset-btn:active{box-shadow:var(--btn-press);transform:translateY(1px)}
+
+/* Filter panel */
+.filter-panel{
+  background:linear-gradient(160deg,#fdfbf7,#f8f4ee);
+  border:1px solid var(--border);border-radius:14px;
+  box-shadow:var(--card-sh);overflow:hidden;
+  max-height:0;transition:max-height .35s cubic-bezier(.4,0,.2,1),opacity .25s;opacity:0;
+}
+.filter-panel.open{max-height:500px;opacity:1}
+
+.filter-inner{padding:1.1rem 1.25rem}
+.filter-row{display:flex;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.filter-group{display:flex;flex-direction:column;gap:.35rem;min-width:140px}
+.filter-label{font-size:.67rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+
+/* inputs inside filter */
+.f-input,.f-select{
+  border:1px solid var(--border);border-radius:8px;padding:.38rem .75rem;
+  font-size:.78rem;color:var(--text1);background:var(--surface2);
+  font-family:'Inter',sans-serif;box-shadow:var(--inset-sh);outline:none;
+  transition:border-color .18s}
+.f-input:focus,.f-select:focus{border-color:var(--blue);background:#fff}
+.f-input{width:200px}
+.f-select{width:160px;cursor:pointer}
+
+/* Chip toggles (role, store, action) */
+.chip-group{display:flex;gap:.35rem;flex-wrap:wrap}
+.chip-toggle{padding:.28rem .65rem;border-radius:7px;font-size:.72rem;font-weight:600;cursor:pointer;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid var(--border);color:var(--text2);box-shadow:var(--btn-sh);
+  transition:all .15s;user-select:none}
+.chip-toggle:hover{background:#fff;color:var(--text1)}
+.chip-toggle.on{border-color:rgba(36,80,160,.35);color:var(--blue);
+  background:linear-gradient(180deg,var(--blue-lt),rgba(219,232,252,.5))}
+.chip-toggle:active{box-shadow:var(--btn-press);transform:translateY(1px)}
+
+/* Filter divider */
+.filter-divider{width:1px;background:var(--border2);align-self:stretch;margin:0 .25rem}
+
+/* Filter actions */
+.filter-actions{display:flex;gap:.5rem;margin-top:.85rem;padding-top:.85rem;border-top:1px solid var(--border2);align-items:center}
+.btn-apply{padding:.4rem 1.1rem;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;
+  background:linear-gradient(180deg,#4070d0,#2450a0);border:1px solid #1a3d8a;
+  color:#fff;box-shadow:0 2px 8px rgba(36,80,160,.3);transition:all .15s}
+.btn-apply:hover{background:linear-gradient(180deg,#5080e0,#3060b0)}
+.btn-apply:active{box-shadow:var(--btn-press);transform:translateY(1px)}
+.btn-clear{padding:.4rem 1rem;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid var(--border);color:var(--text2);box-shadow:var(--btn-sh);transition:all .15s}
+.btn-clear:hover{color:var(--red);border-color:rgba(150,32,32,.4)}
+.btn-clear:active{box-shadow:var(--btn-press);transform:translateY(1px)}
+.filter-result-info{font-size:.75rem;color:var(--text3);margin-left:auto}
+
+/* ── MAIN GRID ── */
+.main-grid{display:grid;grid-template-columns:1fr 300px;gap:1rem}
+@media(max-width:1100px){.main-grid{grid-template-columns:1fr}}
+
+/* ── FEED ── */
+.feed-scroll{max-height:520px;overflow-y:auto}
+.feed-scroll::-webkit-scrollbar{width:4px}
+.feed-scroll::-webkit-scrollbar-track{background:var(--bg2)}
+.feed-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.feed-item{display:flex;align-items:flex-start;gap:.8rem;padding:.78rem 1rem;
+  border-bottom:1px solid var(--border2);cursor:pointer;position:relative;transition:background .15s}
+.feed-item::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 2px 2px 0;opacity:0;transition:opacity .18s}
+.feed-item:hover{background:rgba(255,255,255,.7)}
+.feed-item:hover::after{opacity:1}
+.feed-item:last-child{border-bottom:none}
+.fi-login::after{background:var(--green)}.fi-logout::after{background:var(--text3)}
+.fi-create::after{background:var(--blue)}.fi-update::after{background:var(--amber)}
+.fi-delete::after{background:var(--red)}.fi-view::after{background:var(--purple)}
+.fi-export::after{background:var(--teal)}.fi-approve::after{background:var(--green)}
+.fi-default::after{background:var(--gold)}
+.feed-av{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.8rem;color:#fff;border:2px solid rgba(255,255,255,.8);
+  box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.feed-body{flex:1;min-width:0}
+.feed-top{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-bottom:.15rem}
+.feed-name{font-size:.83rem;font-weight:700;color:var(--text1)}
+.feed-verb{font-size:.76rem;color:var(--text3)}
+.feed-chip{font-size:.65rem;font-weight:700;padding:.1rem .4rem;border-radius:5px;border:1px solid;white-space:nowrap}
+.feed-detail{font-size:.74rem;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed-right{display:flex;flex-direction:column;align-items:flex-end;gap:.12rem;flex-shrink:0}
+.feed-time{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);white-space:nowrap}
+.feed-store{font-size:.65rem;color:var(--text3);opacity:.8;white-space:nowrap}
+
+/* chip colors */
+.chip-login  {background:var(--green-lt); color:var(--green); border-color:rgba(26,104,64,.25)}
+.chip-logout {background:#f0ede8;          color:var(--text3); border-color:var(--border)}
+.chip-create {background:var(--blue-lt);  color:var(--blue);  border-color:rgba(36,80,160,.25)}
+.chip-update {background:var(--amber-lt); color:var(--amber); border-color:rgba(176,88,32,.25)}
+.chip-delete {background:var(--red-lt);   color:var(--red);   border-color:rgba(150,32,32,.25)}
+.chip-view   {background:var(--purple-lt);color:var(--purple);border-color:rgba(90,32,144,.25)}
+.chip-export {background:var(--teal-lt);  color:var(--teal);  border-color:rgba(15,104,112,.25)}
+.chip-approve{background:var(--green-lt); color:var(--green); border-color:rgba(26,104,64,.25)}
+.chip-default{background:#fdf3d8;          color:var(--gold);  border-color:rgba(176,124,26,.25)}
+
+/* ── ONLINE PANEL ── */
+.user-card{display:flex;align-items:center;gap:.6rem;padding:.58rem .65rem;border-radius:9px;
+  background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.2));
+  border:1px solid var(--border2);margin-bottom:.4rem;cursor:pointer;transition:all .15s;
+  box-shadow:var(--btn-sh);position:relative;overflow:hidden}
+.user-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.user-card.uc-on::before{background:var(--green)}.user-card.uc-re::before{background:var(--amber)}
+.user-card:hover{background:rgba(255,255,255,.9);box-shadow:var(--card-sh)}
+.uc-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.75rem;color:#fff;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.uc-name{font-size:.79rem;font-weight:700;color:var(--text1)}
+.uc-meta{font-size:.68rem;color:var(--text3)}
+.uc-dot{width:7px;height:7px;border-radius:50%;margin-left:auto;flex-shrink:0}
+.uc-on .uc-dot{background:var(--green);box-shadow:0 0 0 2px rgba(26,104,64,.15)}
+.uc-re .uc-dot{background:var(--amber)}
+
+/* ── TOP ACTIONS ── */
+.ta-row{display:flex;align-items:center;gap:.6rem;padding:.45rem .7rem;border-bottom:1px solid var(--border2)}
+.ta-row:last-child{border-bottom:none}
+.ta-name{font-size:.76rem;font-weight:600;color:var(--text2);flex:1}
+.ta-bar{flex:2;height:5px;background:var(--bg2);border-radius:3px;overflow:hidden;box-shadow:var(--inset-sh)}
+.ta-fill{height:100%;border-radius:3px;transition:width 1s ease}
+.ta-cnt{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:600;color:var(--text2);width:32px;text-align:right}
+
+/* ── CHARTS ── */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:1rem}
+@media(max-width:1100px){.chart-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.chart-grid{grid-template-columns:1fr}}
+
+/* ═══════════════════════════════════════
+   LOGS TABLE SECTION
+═══════════════════════════════════════ */
+.logs-section{margin-top:1.1rem}
+.logs-table-wrap{overflow-x:auto}
+table.logs-table{width:100%;border-collapse:collapse;font-size:.77rem}
+table.logs-table th{
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.1));
+  color:var(--text3);font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+  padding:.65rem .85rem;border-bottom:1.5px solid var(--border2);white-space:nowrap;cursor:pointer;user-select:none}
+table.logs-table th:hover{color:var(--text2)}
+table.logs-table th .sort-icon{opacity:.4;margin-left:.3rem;font-size:.6rem}
+table.logs-table th.sorted .sort-icon{opacity:1;color:var(--blue)}
+table.logs-table td{padding:.6rem .85rem;border-bottom:1px solid var(--border2);vertical-align:middle;color:var(--text1)}
+table.logs-table tr:hover td{background:rgba(255,255,255,.6)}
+table.logs-table tr:last-child td{border-bottom:none}
+
+.tbl-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.7rem;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer;flex-shrink:0}
+.tbl-name{font-weight:700;font-size:.79rem;cursor:pointer}
+.tbl-name:hover{color:var(--blue)}
+.tbl-detail{color:var(--text3);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl-ip{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3)}
+.tbl-time{font-family:'JetBrains Mono',monospace;font-size:.7rem;white-space:nowrap}
+.role-badge{font-size:.65rem;font-weight:700;padding:.12rem .45rem;border-radius:6px}
+.rb-admin   {background:#fdf3d8;color:var(--gold)}
+.rb-manager {background:var(--blue-lt);color:var(--blue)}
+.rb-staff   {background:var(--green-lt);color:var(--green)}
+.rb-viewer  {background:#f0ede8;color:var(--text3)}
+.rb-crm     {background:var(--purple-lt);color:var(--purple)}
+
+/* Pagination */
+.pag-bar{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;
+  border-top:1px solid var(--border2);font-size:.75rem;color:var(--text3);background:rgba(255,255,255,.4)}
+.pag-btns{display:flex;gap:.3rem;align-items:center}
+.pag-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);
+  background:linear-gradient(180deg,var(--surface2),var(--surface));cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--text2);
+  box-shadow:var(--btn-sh);transition:all .15s}
+.pag-btn:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.pag-btn.cur{background:linear-gradient(180deg,var(--blue-lt),rgba(219,232,252,.6));
+  border-color:rgba(36,80,160,.35);color:var(--blue);font-weight:700}
+.pag-btn:disabled{opacity:.38;cursor:default}
+.pag-btn:active:not(:disabled){box-shadow:var(--btn-press);transform:translateY(1px)}
+
+/* Export btn */
+.export-btn{display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:7px;
+  background:linear-gradient(180deg,#f5f2ec,#ede8de);border:1px solid var(--border);
+  color:var(--text2);font-size:.74rem;font-weight:600;cursor:pointer;box-shadow:var(--btn-sh);transition:all .15s}
+.export-btn:hover{color:var(--green);border-color:rgba(26,104,64,.4)}
+.export-btn:active{box-shadow:var(--btn-press);transform:translateY(1px)}
+
+/* ── SPINNER ── */
+.spinner{width:26px;height:26px;border:2px solid var(--border2);border-top-color:var(--gold);
+  border-radius:50%;animation:spin .75s linear infinite;margin:1.5rem auto;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ════════════════════════════════════════════
+   USER DETAIL DRAWER
+════════════════════════════════════════════ */
+.drw-overlay{position:fixed;inset:0;z-index:900;background:rgba(42,33,24,.3);
+  backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}
+.drw-overlay.open{opacity:1;pointer-events:all}
+.drw{position:fixed;top:0;right:0;bottom:0;z-index:901;width:min(740px,96vw);
+  background:linear-gradient(160deg,#fdfbf7,#f8f4ee);border-left:1px solid var(--border);
+  box-shadow:-8px 0 40px rgba(0,0,0,.14);display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.drw.open{transform:translateX(0)}
+
+/* Drawer header */
+.drw-head{flex-shrink:0;padding:1.1rem 1.3rem .9rem;
+  background:linear-gradient(180deg,#fff,var(--surface));border-bottom:1px solid var(--border2);
+  box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.drw-head-row{display:flex;align-items:center;gap:.9rem}
+.drw-av{width:56px;height:56px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:1.25rem;font-weight:800;color:#fff;border:3px solid rgba(255,255,255,.8);
+  box-shadow:0 4px 16px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.5)}
+.drw-name{font-size:1.12rem;font-weight:800;color:var(--text1);letter-spacing:-.02em}
+.drw-meta{font-size:.75rem;color:var(--text3);margin-top:.18rem;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.drw-close{margin-left:auto;width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);
+  cursor:pointer;color:var(--text3);display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;box-shadow:var(--btn-sh);transition:all .15s;flex-shrink:0}
+.drw-close:hover{color:var(--red);border-color:rgba(150,32,32,.4)}
+.drw-strip{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border2);
+  margin-top:.8rem;padding-top:.8rem;gap:.3rem}
+.ss-item{text-align:center}
+.ss-val{font-family:'JetBrains Mono',monospace;font-size:1.05rem;font-weight:700;color:var(--text1)}
+.ss-lbl{font-size:.6rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:.08rem}
+
+/* Drawer tabs */
+.drw-tabs{display:flex;border-bottom:1px solid var(--border2);flex-shrink:0;background:rgba(255,255,255,.5);overflow-x:auto}
+.dtab{padding:.58rem .9rem;font-size:.73rem;font-weight:700;letter-spacing:.03em;color:var(--text3);
+  cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:all .15s;text-transform:uppercase;white-space:nowrap}
+.dtab:hover{color:var(--text1)}
+.dtab.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* Drawer body */
+.drw-body{flex:1;overflow-y:auto;padding:1.1rem 1.2rem}
+.drw-body::-webkit-scrollbar{width:4px}
+.drw-body::-webkit-scrollbar-track{background:var(--bg2)}
+.drw-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.dpanel{display:none}.dpanel.active{display:block}
+
+.sub-title{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--text3);margin:1rem 0 .55rem;padding-bottom:.4rem;border-bottom:1px solid var(--border2)}
+.sub-title:first-child{margin-top:0}
+
+/* Now block */
+.now-block{background:linear-gradient(135deg,var(--blue-lt),rgba(219,232,252,.35));
+  border:1px solid rgba(36,80,160,.18);border-radius:11px;padding:.9rem 1rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.now-block::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),transparent)}
+.now-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--blue);margin-bottom:.35rem;display:flex;align-items:center;gap:.35rem}
+.now-pulse{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:livePulse 1.5s ease-in-out infinite}
+.now-action{font-size:.88rem;font-weight:700;color:var(--text1);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.now-detail{font-size:.76rem;color:var(--text2);margin-top:.2rem}
+.now-time{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue);margin-top:.22rem}
+
+/* Mini stats */
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem}
+.mini-stat{background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.4));
+  border:1px solid var(--border2);border-radius:9px;padding:.68rem .65rem;text-align:center;box-shadow:var(--btn-sh)}
+.ms-val{font-family:'JetBrains Mono',monospace;font-size:1.15rem;font-weight:700;color:var(--text1)}
+.ms-lbl{font-size:.62rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-top:.12rem}
+
+/* Timeline */
+.timeline{position:relative;padding-left:1.4rem}
+.timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:1px;background:var(--border2)}
+.tl-item{position:relative;padding-bottom:.85rem}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-1.4rem;top:3px;width:11px;height:11px;border-radius:50%;
+  border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.tl-time{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);margin-bottom:.15rem}
+.tl-action{font-size:.79rem;font-weight:600;color:var(--text1);display:flex;align-items:center;gap:.4rem}
+.tl-detail{font-size:.72rem;color:var(--text3);margin-top:.08rem}
+
+/* Sessions */
+.sess-row{display:flex;align-items:center;gap:.65rem;padding:.58rem .65rem;
+  background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.2));
+  border:1px solid var(--border2);border-radius:8px;margin-bottom:.4rem;box-shadow:var(--btn-sh)}
+.sess-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;flex-shrink:0}
+.sess-info{flex:1;min-width:0}
+.sess-time{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text2);font-weight:600}
+.sess-meta{font-size:.67rem;color:var(--text3)}
+.sess-dur{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text2);text-align:right;flex-shrink:0}
+
+/* Log rows in drawer */
+.log-row{display:flex;align-items:flex-start;gap:.55rem;padding:.5rem 0;
+  border-bottom:1px solid var(--border2);font-size:.76rem}
+.log-row:last-child{border-bottom:none}
+.log-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.log-time{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);white-space:nowrap;flex-shrink:0}
+.log-chip{font-size:.63rem;font-weight:700;padding:.09rem .36rem;border-radius:4px;border:1px solid;white-space:nowrap;flex-shrink:0}
+.log-detail{color:var(--text3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ═══════ TOPBAR ═══════ -->
+<header class="topbar">
+  <a href="/order-management" class="brand">
+    <div class="brand-seal">K</div>
+    <div><div class="brand-name">KALKI O2D</div><div class="brand-sub">Activity Management</div></div>
+  </a>
+  <div class="topbar-right">
+    <div class="online-pill"><div class="pulse-dot"></div><span id="hdOnline">0</span>&nbsp;online</div>
+    <div class="live-clock" id="liveClock">00:00:00</div>
+    <a href="/auth/manage-users" class="top-btn"><i class="fas fa-users"></i> Users</a>
+    <a href="/settings/settings" class="top-btn"><i class="fas fa-cog"></i></a>
+    <a href="/order-management" class="top-btn"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ═══════ GAUGES ═══════ -->
+  <div class="section-hd"><i class="fas fa-tachometer-alt"></i> System Overview</div>
+  <div class="gauges">
+    <div class="gauge"><div class="gauge-icon gi-gold"><i class="fas fa-bolt"></i></div><div class="gauge-val" id="gToday">—</div><div class="gauge-lbl">Actions Today</div></div>
+    <div class="gauge"><div class="gauge-icon gi-blue"><i class="fas fa-calendar-week"></i></div><div class="gauge-val" id="gWeek">—</div><div class="gauge-lbl">This Week</div></div>
+    <div class="gauge"><div class="gauge-icon gi-green"><i class="fas fa-circle"></i></div><div class="gauge-val" id="gOnline">—</div><div class="gauge-lbl">Online Now</div><div class="gauge-sub">last 5 min</div></div>
+    <div class="gauge"><div class="gauge-icon gi-amber"><i class="fas fa-sign-in-alt"></i></div><div class="gauge-val" id="gLogins">—</div><div class="gauge-lbl">Logins Today</div></div>
+    <div class="gauge"><div class="gauge-icon gi-purple"><i class="fas fa-trophy"></i></div><div class="gauge-val" id="gTop" style="font-size:1rem;line-height:1.3">—</div><div class="gauge-lbl">Top User</div><div class="gauge-sub" id="gTopCnt"></div></div>
+    <div class="gauge"><div class="gauge-icon gi-teal"><i class="fas fa-clock"></i></div><div class="gauge-val" id="gPeak">—</div><div class="gauge-lbl">Peak Hour</div></div>
+    <div class="gauge"><div class="gauge-icon gi-red"><i class="fas fa-users"></i></div><div class="gauge-val" id="gUsers">—</div><div class="gauge-lbl">Active Users</div></div>
+  </div>
+
+  <!-- ═══════ FILTER BAR ═══════ -->
+  <div class="filter-wrap">
+    <div class="filter-toggle-row">
+      <!-- Toggle button -->
+      <button class="filter-toggle-btn" id="filterToggleBtn" onclick="toggleFilter()">
+        <i class="fas fa-sliders-h"></i>
+        Filters
+        <span class="filter-count" id="filterCount" style="display:none">0</span>
+      </button>
+
+      <!-- Quick date presets -->
+      <div class="date-preset" id="datePresets">
+        <button class="preset-btn sel" data-preset="today"     onclick="applyPreset('today',this)">Today</button>
+        <button class="preset-btn"     data-preset="yesterday" onclick="applyPreset('yesterday',this)">Yesterday</button>
+        <button class="preset-btn"     data-preset="7d"        onclick="applyPreset('7d',this)">Last 7 Days</button>
+        <button class="preset-btn"     data-preset="30d"       onclick="applyPreset('30d',this)">Last 30 Days</button>
+        <button class="preset-btn"     data-preset="all"       onclick="applyPreset('all',this)">All Time</button>
+      </div>
+
+      <!-- Active filter chips -->
+      <div class="active-chips" id="activeChips"></div>
+
+      <!-- Export -->
+      <button class="export-btn" onclick="doExport()"><i class="fas fa-download"></i> Export CSV</button>
+    </div>
+
+    <!-- Expandable filter panel -->
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-inner">
+        <div class="filter-row">
+
+          <!-- Search -->
+          <div class="filter-group">
+            <div class="filter-label"><i class="fas fa-search"></i> Search</div>
+            <input class="f-input" id="fSearch" type="text" placeholder="User, action, details…" oninput="scheduleApply()">
+          </div>
+
+          <div class="filter-divider"></div>
+
+          <!-- User -->
+          <div class="filter-group">
+            <div class="filter-label"><i class="fas fa-user"></i> User</div>
+            <select class="f-select" id="fUser" onchange="scheduleApply()">
+              <option value="">All Users</option>
+            </select>
+          </div>
+
+          <div class="filter-divider"></div>
+
+          <!-- Date range -->
+          <div class="filter-group">
+            <div class="filter-label"><i class="fas fa-calendar"></i> Date Range</div>
+            <div style="display:flex;gap:.4rem;align-items:center">
+              <input class="f-input" id="fDateFrom" type="date" style="width:140px" onchange="scheduleApply()">
+              <span style="color:var(--text3);font-size:.75rem">to</span>
+              <input class="f-input" id="fDateTo"   type="date" style="width:140px" onchange="scheduleApply()">
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Role chips -->
+        <div class="filter-row" style="margin-top:.85rem">
+          <div class="filter-group">
+            <div class="filter-label"><i class="fas fa-id-badge"></i> Role</div>
+            <div class="chip-group" id="roleChips">
+              <button class="chip-toggle" data-val="admin"       onclick="toggleChip(this,'role')">Admin</button>
+              <button class="chip-toggle" data-val="manager"     onclick="toggleChip(this,'role')">Manager</button>
+              <button class="chip-toggle" data-val="staff"       onclick="toggleChip(this,'role')">Staff</button>
+              <button class="chip-toggle" data-val="viewer"      onclick="toggleChip(this,'role')">Viewer</button>
+              <button class="chip-toggle" data-val="crm"         onclick="toggleChip(this,'role')">CRM</button>
+              <button class="chip-toggle" data-val="crm_manager" onclick="toggleChip(this,'role')">CRM Mgr</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Store chips -->
+        <div class="filter-row" style="margin-top:.75rem">
+          <div class="filter-group">
+            <div class="filter-label"><i class="fas fa-store"></i> Store</div>
+            <div class="chip-group" id="storeChips">
+              <button class="chip-toggle" data-val="santacruz"  onclick="toggleChip(this,'store')">Santacruz</button>
+              <button class="chip-toggle" data-val="ahmedabad"  onclick="toggleChip(this,'store')">Ahmedabad</button>
+              <button class="chip-toggle" data-val="surat"      onclick="toggleChip(this,'store')">Surat</button>
+              <button class="chip-toggle" data-val="indore"     onclick="toggleChip(this,'store')">Indore</button>
+              <button class="chip-toggle" data-val="delhi"      onclick="toggleChip(this,'store')">Delhi</button>
+              <button class="chip-toggle" data-val="pitampura"  onclick="toggleChip(this,'store')">Pitampura</button>
+              <button class="chip-toggle" data-val="hyderabad"  onclick="toggleChip(this,'store')">Hyderabad</button>
+              <button class="chip-toggle" data-val="bangalore"  onclick="toggleChip(this,'store')">Bangalore</button>
+              <button class="chip-toggle" data-val="kalaghoda"  onclick="toggleChip(this,'store')">Kalaghoda</button>
+              <button class="chip-toggle" data-val="ludhiana"   onclick="toggleChip(this,'store')">Ludhiana</button>
+              <button class="chip-toggle" data-val="chennai"    onclick="toggleChip(this,'store')">Chennai</button>
+              <button class="chip-toggle" data-val="chhatarpur" onclick="toggleChip(this,'store')">Chhatarpur</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Action type chips -->
+        <div class="filter-row" style="margin-top:.75rem">
+          <div class="filter-group">
+            <div class="filter-label"><i class="fas fa-bolt"></i> Action Type</div>
+            <div class="chip-group" id="actionChips">
+              <button class="chip-toggle" data-val="login"   onclick="toggleChip(this,'action')">Login</button>
+              <button class="chip-toggle" data-val="logout"  onclick="toggleChip(this,'action')">Logout</button>
+              <button class="chip-toggle" data-val="create"  onclick="toggleChip(this,'action')">Create</button>
+              <button class="chip-toggle" data-val="update"  onclick="toggleChip(this,'action')">Update</button>
+              <button class="chip-toggle" data-val="delete"  onclick="toggleChip(this,'action')">Delete</button>
+              <button class="chip-toggle" data-val="view"    onclick="toggleChip(this,'action')">View</button>
+              <button class="chip-toggle" data-val="export"  onclick="toggleChip(this,'action')">Export</button>
+              <button class="chip-toggle" data-val="approve" onclick="toggleChip(this,'action')">Approve</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions row -->
+        <div class="filter-actions">
+          <button class="btn-apply" onclick="applyFilters()"><i class="fas fa-check me-1"></i> Apply Filters</button>
+          <button class="btn-clear" onclick="clearFilters()"><i class="fas fa-times"></i> Clear All</button>
+          <span class="filter-result-info" id="filterResultInfo"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ MAIN GRID ═══════ -->
+  <div class="main-grid">
+    <!-- FEED -->
+    <div>
+      <div class="section-hd"><i class="fas fa-rss"></i> Live Feed <span style="color:var(--text3);font-weight:400;letter-spacing:0">· click any row to see full user profile</span></div>
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title"><i class="fas fa-satellite-dish"></i> Real-Time Activity Stream</span>
+          <div style="display:flex;gap:.4rem;align-items:center">
+            <span class="badge bg-green" id="liveBadge" style="display:none">● LIVE</span>
+            <button class="icon-btn" id="pauseBtn" onclick="togglePause()" title="Pause"><i class="fas fa-pause"></i></button>
+            <button class="icon-btn" onclick="loadFeed(true)"><i class="fas fa-sync-alt"></i></button>
+          </div>
+        </div>
+        <div class="feed-scroll" id="feedWrap"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      <div class="section-hd"><i class="fas fa-users"></i> Who's Online</div>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-hd">
+          <span class="card-title"><i class="fas fa-wifi"></i> Active Users</span>
+          <span class="badge bg-green" id="onlineCnt">0</span>
+        </div>
+        <div style="padding:.55rem;max-height:230px;overflow-y:auto" id="onlinePanel">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+      <div class="section-hd"><i class="fas fa-fire-alt"></i> Top Actions (7d)</div>
+      <div class="card">
+        <div class="card-hd"><span class="card-title"><i class="fas fa-chart-bar"></i> Action Frequency</span></div>
+        <div id="topActionsWrap" style="padding:.25rem 0"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ CHARTS ═══════ -->
+  <div class="section-hd" style="margin-top:1.1rem"><i class="fas fa-chart-line"></i> Analytics</div>
+  <div class="chart-grid">
+    <div class="card"><div class="card-hd"><span class="card-title"><i class="fas fa-chart-area"></i> Daily Trend (14d)</span></div><div class="card-body"><canvas id="cTrend" height="130"></canvas></div></div>
+    <div class="card"><div class="card-hd"><span class="card-title"><i class="fas fa-chart-bar"></i> Hourly Activity</span></div><div class="card-body"><canvas id="cHourly" height="130"></canvas></div></div>
+    <div class="card"><div class="card-hd"><span class="card-title"><i class="fas fa-chart-pie"></i> Action Types (7d)</span></div><div class="card-body"><canvas id="cDonut" height="130"></canvas></div></div>
+  </div>
+
+  <!-- ═══════ FILTERED LOGS TABLE ═══════ -->
+  <div class="logs-section">
+    <div class="section-hd"><i class="fas fa-list"></i> Activity Log Table <span id="logsSectionBadge" style="font-weight:400;letter-spacing:0;color:var(--text3)"></span></div>
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title"><i class="fas fa-table"></i> All Activity Records</span>
+        <div style="display:flex;gap:.4rem;align-items:center">
+          <span id="logsCount" class="badge bg-gray">—</span>
+          <button class="export-btn" onclick="doExport()"><i class="fas fa-download"></i> CSV</button>
+        </div>
+      </div>
+      <div class="logs-table-wrap">
+        <table class="logs-table">
+          <thead>
+            <tr>
+              <th onclick="sortLogs('created_at')" id="th-time">Time <i class="fas fa-sort sort-icon"></i></th>
+              <th>User</th>
+              <th>Role</th>
+              <th>Store</th>
+              <th onclick="sortLogs('action')" id="th-action">Action <i class="fas fa-sort sort-icon"></i></th>
+              <th>Entity</th>
+              <th>Details</th>
+              <th>IP Address</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"><tr><td colspan="8" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr></tbody>
+        </table>
+      </div>
+      <div class="pag-bar">
+        <span id="pagInfo">Loading…</span>
+        <div class="pag-btns" id="pagBtns"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+
+<!-- ═══════════════════════════════════════════
+     USER DETAIL DRAWER
+═══════════════════════════════════════════ -->
+<div class="drw-overlay" id="drwOverlay" onclick="closeDrawer()"></div>
+<div class="drw" id="drw">
+  <div class="drw-head">
+    <div class="drw-head-row">
+      <div class="drw-av" id="dAv">?</div>
+      <div style="flex:1;min-width:0">
+        <div class="drw-name" id="dName">User</div>
+        <div class="drw-meta"><span id="dRole"></span><span style="opacity:.35">·</span><span id="dStore"></span><span style="opacity:.35">·</span><span id="dStatus"></span></div>
+      </div>
+      <button class="drw-close" onclick="closeDrawer()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="drw-strip">
+      <div class="ss-item"><div class="ss-val" id="dToday">—</div><div class="ss-lbl">Today</div></div>
+      <div class="ss-item"><div class="ss-val" id="dTotal">—</div><div class="ss-lbl">30d Total</div></div>
+      <div class="ss-item"><div class="ss-val" id="dSess">—</div><div class="ss-lbl">Sessions</div></div>
+      <div class="ss-item"><div class="ss-val" id="dTopAct" style="font-size:.82rem">—</div><div class="ss-lbl">Top Action</div></div>
+      <div class="ss-item"><div class="ss-val" id="dSeen">—</div><div class="ss-lbl">Last Seen</div></div>
+    </div>
+  </div>
+  <div class="drw-tabs">
+    <button class="dtab active" onclick="dTab('now',this)">Now</button>
+    <button class="dtab" onclick="dTab('today',this)">Today</button>
+    <button class="dtab" onclick="dTab('analytics',this)">Analytics</button>
+    <button class="dtab" onclick="dTab('sessions',this)">Sessions</button>
+    <button class="dtab" onclick="dTab('history',this)">Full Log</button>
+  </div>
+  <div class="drw-body">
+    <div class="dpanel active" id="dp-now"><div id="nowBlock"><div class="spinner"></div></div></div>
+    <div class="dpanel" id="dp-today"><div class="sub-title">Today's Timeline</div><div class="timeline" id="todayTL"><div class="spinner"></div></div></div>
+    <div class="dpanel" id="dp-analytics">
+      <div class="sub-title">Action Breakdown (30 days)</div>
+      <div id="dBars"></div>
+      <div class="sub-title" style="margin-top:1.1rem">Activity Trend (14 days)</div>
+      <canvas id="dChart" height="110" style="margin-top:.4rem"></canvas>
+    </div>
+    <div class="dpanel" id="dp-sessions"><div class="sub-title">Login Sessions (recent 15)</div><div id="dSessList"></div></div>
+    <div class="dpanel" id="dp-history"><div class="sub-title">All Recent Activity (50 entries)</div><div id="dLogList"></div></div>
+  </div>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════════════════════
+// COLORS & HELPERS
+// ═══════════════════════════════════════════════════════
+const AC = {
+  login:  {bg:'var(--green-lt)', fg:'var(--green)',  dot:'#1a6840'},
+  logout: {bg:'#f0ede8',         fg:'var(--text3)',  dot:'#a09484'},
+  create: {bg:'var(--blue-lt)',  fg:'var(--blue)',   dot:'#2450a0'},
+  update: {bg:'var(--amber-lt)', fg:'var(--amber)',  dot:'#b05820'},
+  delete: {bg:'var(--red-lt)',   fg:'var(--red)',    dot:'#962020'},
+  view:   {bg:'var(--purple-lt)',fg:'var(--purple)', dot:'#5a2090'},
+  export: {bg:'var(--teal-lt)',  fg:'var(--teal)',   dot:'#0f6870'},
+  approve:{bg:'var(--green-lt)', fg:'var(--green)',  dot:'#1a6840'},
+  default:{bg:'#fdf3d8',         fg:'var(--gold)',   dot:'#b07c1a'},
+};
+function ak(a){if(!a)return'default';const l=a.toLowerCase();for(const k of Object.keys(AC))if(k!=='default'&&l.includes(k))return k;return'default';}
+function acol(a){return AC[ak(a)];}
+
+const AVC=['#2450a0','#6d28d9','#b05820','#1a6840','#962020','#0f6870','#b07c1a','#5a2090','#1e40af','#047857'];
+function avc(n){let h=0;for(const c of(n||'?'))h=(h*31+c.charCodeAt(0))>>>0;return AVC[h%AVC.length];}
+function ini(n){if(!n)return'?';return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function ago(s){if(!s)return'—';const d=(Date.now()-new Date(s).getTime())/1000;
+  if(d<5)return'just now';if(d<60)return`${Math.floor(d)}s ago`;
+  if(d<3600)return`${Math.floor(d/60)}m ago`;if(d<86400)return`${Math.floor(d/3600)}h ago`;return`${Math.floor(d/86400)}d ago`;}
+function dur(m){if(!m||m<=0)return'—';if(m<60)return`${m}m`;return`${Math.floor(m/60)}h ${m%60}m`;}
+function fmtT(s){return s?s.slice(11,19):'—';}
+function esc(s){return(s||'').replace(/'/g,"\\'");}
+
+// ═══════════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════════
+setInterval(()=>{document.getElementById('liveClock').textContent=
+  new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});},1000);
+
+// ═══════════════════════════════════════════════════════
+// FILTER STATE
+// ═══════════════════════════════════════════════════════
+const F = {
+  search:'', user_id:'', roles:new Set(), stores:new Set(), actions:new Set(),
+  date_from:'', date_to:'', preset:'today',
+};
+let applyTimer = null;
+
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function daysAgo(n){const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10);}
+function yesterdayStr(){return daysAgo(1);}
+
+// Set default preset (today)
+function initDates(){
+  F.date_from = todayStr();
+  F.date_to   = todayStr();
+  document.getElementById('fDateFrom').value = F.date_from;
+  document.getElementById('fDateTo').value   = F.date_to;
+}
+
+function applyPreset(key, btn){
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  F.preset = key;
+  if(key==='today')     { F.date_from=todayStr();    F.date_to=todayStr(); }
+  else if(key==='yesterday'){ F.date_from=yesterdayStr(); F.date_to=yesterdayStr(); }
+  else if(key==='7d')   { F.date_from=daysAgo(7);    F.date_to=todayStr(); }
+  else if(key==='30d')  { F.date_from=daysAgo(30);   F.date_to=todayStr(); }
+  else if(key==='all')  { F.date_from='';             F.date_to=''; }
+  document.getElementById('fDateFrom').value = F.date_from;
+  document.getElementById('fDateTo').value   = F.date_to;
+  applyFilters();
+}
+
+function toggleFilter(){
+  const panel = document.getElementById('filterPanel');
+  const btn   = document.getElementById('filterToggleBtn');
+  panel.classList.toggle('open');
+  btn.classList.toggle('active');
+}
+
+function toggleChip(el, type){
+  const val = el.dataset.val;
+  const set = type==='role'?F.roles : type==='store'?F.stores : F.actions;
+  if(set.has(val)){set.delete(val);el.classList.remove('on');}
+  else{set.add(val);el.classList.add('on');}
+  scheduleApply();
+}
+
+function scheduleApply(){
+  clearTimeout(applyTimer);
+  applyTimer = setTimeout(applyFilters, 600);
+}
+
+function buildParams(extra={}){
+  const p = new URLSearchParams();
+  const search = document.getElementById('fSearch').value.trim();
+  const uid    = document.getElementById('fUser').value;
+  const df     = document.getElementById('fDateFrom').value || F.date_from;
+  const dt     = document.getElementById('fDateTo').value   || F.date_to;
+  if(search) p.set('search', search);
+  if(uid)    p.set('user_id', uid);
+  if(df)     p.set('date_from', df);
+  if(dt)     p.set('date_to', dt);
+  if(F.roles.size===1)   p.set('role',  [...F.roles][0]);
+  if(F.stores.size===1)  p.set('store', [...F.stores][0]);
+  if(F.actions.size===1) p.set('action',[...F.actions][0]);
+  // If multiple: pass as comma-separated (backend handles single val; multiple = no filter)
+  Object.entries(extra).forEach(([k,v])=>p.set(k,v));
+  return p;
+}
+
+function applyFilters(){
+  // Sync F from inputs
+  F.search  = document.getElementById('fSearch').value.trim();
+  F.user_id = document.getElementById('fUser').value;
+  F.date_from = document.getElementById('fDateFrom').value;
+  F.date_to   = document.getElementById('fDateTo').value;
+  // unset preset if custom dates entered
+  if(F.date_from || F.date_to){
+    // check if matches a preset
+    const today = todayStr(), yest = yesterdayStr(), ago7 = daysAgo(7), ago30 = daysAgo(30);
+    if(F.date_from===today&&F.date_to===today) setPresetSel('today');
+    else if(F.date_from===yest&&F.date_to===yest) setPresetSel('yesterday');
+    else if(F.date_from===ago7&&F.date_to===today) setPresetSel('7d');
+    else if(F.date_from===ago30&&F.date_to===today) setPresetSel('30d');
+    else setPresetSel('');
+  }
+  updateActiveChips();
+  loadFeed(true);
+  logsPage = 1;
+  loadLogs();
+}
+
+function setPresetSel(key){
+  document.querySelectorAll('.preset-btn').forEach(b=>{
+    b.classList.toggle('sel', b.dataset.preset===key);
+  });
+}
+
+function clearFilters(){
+  F.roles.clear(); F.stores.clear(); F.actions.clear();
+  F.search=''; F.user_id=''; F.date_from=''; F.date_to='';
+  document.getElementById('fSearch').value='';
+  document.getElementById('fUser').value='';
+  document.getElementById('fDateFrom').value='';
+  document.getElementById('fDateTo').value='';
+  document.querySelectorAll('.chip-toggle.on').forEach(b=>b.classList.remove('on'));
+  setPresetSel('all');
+  updateActiveChips();
+  loadFeed(true);
+  logsPage=1; loadLogs();
+}
+
+function updateActiveChips(){
+  const chips = document.getElementById('activeChips');
+  let tags = [], count = 0;
+  if(F.search){tags.push({label:'Search: '+F.search.slice(0,18),key:'search'});count++;}
+  if(F.user_id){const sel=document.getElementById('fUser');const opt=sel.options[sel.selectedIndex];
+    tags.push({label:'User: '+(opt?opt.text.split(' (')[0]:'#'+F.user_id),key:'user'});count++;}
+  if(F.date_from||F.date_to){
+    tags.push({label:(F.date_from||'…')+' → '+(F.date_to||'…'),key:'date'});count++;}
+  F.roles.forEach(r=>{tags.push({label:'Role: '+r,key:'role:'+r});count++;});
+  F.stores.forEach(s=>{tags.push({label:'Store: '+s,key:'store:'+s});count++;});
+  F.actions.forEach(a=>{tags.push({label:'Action: '+a,key:'action:'+a});count++;});
+
+  chips.innerHTML = tags.map(t=>`<div class="chip-tag" onclick="removeFilter('${t.key}')" title="Remove filter">
+    <i class="fas fa-times"></i> ${t.label}
+  </div>`).join('');
+
+  const fc = document.getElementById('filterCount');
+  if(count>0){fc.textContent=count;fc.style.display='';}else{fc.style.display='none';}
+  document.getElementById('filterResultInfo').textContent = count ? `${count} filter${count>1?'s':''} active` : '';
+}
+
+function removeFilter(key){
+  if(key==='search'){F.search='';document.getElementById('fSearch').value='';}
+  else if(key==='user'){F.user_id='';document.getElementById('fUser').value='';}
+  else if(key==='date'){F.date_from='';F.date_to='';document.getElementById('fDateFrom').value='';document.getElementById('fDateTo').value='';}
+  else if(key.startsWith('role:')){const v=key.slice(5);F.roles.delete(v);document.querySelector(`.chip-toggle[data-val="${v}"]`)?.classList.remove('on');}
+  else if(key.startsWith('store:')){const v=key.slice(6);F.stores.delete(v);document.querySelector(`#storeChips .chip-toggle[data-val="${v}"]`)?.classList.remove('on');}
+  else if(key.startsWith('action:')){const v=key.slice(7);F.actions.delete(v);document.querySelector(`#actionChips .chip-toggle[data-val="${v}"]`)?.classList.remove('on');}
+  applyFilters();
+}
+
+// ═══════════════════════════════════════════════════════
+// OVERVIEW STATS
+// ═══════════════════════════════════════════════════════
+function loadOverview(){
+  fetch('/api/activity/overview').then(r=>r.json()).then(d=>{
+    if(d.error)return;
+    document.getElementById('gToday').textContent  = d.actions_today.toLocaleString();
+    document.getElementById('gWeek').textContent   = d.actions_week.toLocaleString();
+    document.getElementById('gOnline').textContent = d.active_now;
+    document.getElementById('gLogins').textContent = d.logins_today;
+    document.getElementById('gTop').textContent    = d.most_active;
+    document.getElementById('gTopCnt').textContent = d.most_active_count?`${d.most_active_count} actions`:'';
+    document.getElementById('gPeak').textContent   = d.peak_hour;
+    document.getElementById('gUsers').textContent  = d.total_users;
+  }).catch(()=>{});
+}
+
+// ═══════════════════════════════════════════════════════
+// LIVE FEED — respects active filters
+// ═══════════════════════════════════════════════════════
+let feedPaused=false, feedLastId=0;
+
+function feedParams(){
+  const p = buildParams({limit:10});
+  return p.toString();
+}
+
+function buildFeedItem(log){
+  const k=ak(log.action), col=acol(log.action);
+  return `<div class="feed-item fi-${k}" onclick="openDrawer(${log.user_id||0},'${esc(log.user_name)}')" title="View ${log.user_name}'s profile">
+    <div class="feed-av" style="background:${avc(log.user_name)}">${ini(log.user_name)}</div>
+    <div class="feed-body">
+      <div class="feed-top">
+        <span class="feed-name">${log.user_name||'System'}</span>
+        <span class="feed-verb">·</span>
+        <span class="feed-chip chip-${k}">${log.action||'—'}</span>
+        ${log.role?`<span class="badge bg-gray" style="font-size:.6rem">${log.role}</span>`:''}
+      </div>
+      <div class="feed-detail">${log.details||log.entity_type||(log.entity_id?'#'+log.entity_id:'')||'&nbsp;'}</div>
+    </div>
+    <div class="feed-right">
+      <span class="feed-time">${ago(log.created_at)}</span>
+      <span class="feed-store">${log.store||''}</span>
+    </div>
+  </div>`;
+}
+
+function loadFeed(force=false){
+  if(feedPaused&&!force)return;
+  fetch('/api/activity/feed?'+feedParams()).then(r=>r.json()).then(d=>{
+    if(!d.logs||!d.logs.length){
+      if(force)document.getElementById('feedWrap').innerHTML=`<div style="text-align:center;padding:2rem;color:var(--text3);font-size:.82rem"><i class="fas fa-satellite" style="font-size:2rem;display:block;margin-bottom:.75rem;opacity:.25"></i>No activity matches current filters</div>`;
+      return;
+    }
+    const newMax=Math.max(...d.logs.map(l=>l.id));
+    if(!force&&newMax===feedLastId)return;
+    feedLastId=newMax;
+    document.getElementById('feedWrap').innerHTML=d.logs.map(buildFeedItem).join('');
+    const b=document.getElementById('liveBadge');
+    b.style.display='';clearTimeout(b._t);b._t=setTimeout(()=>{b.style.display='none';},2500);
+  }).catch(()=>{});
+}
+
+function togglePause(){
+  feedPaused=!feedPaused;
+  const btn=document.getElementById('pauseBtn');
+  btn.innerHTML=feedPaused?'<i class="fas fa-play"></i>':'<i class="fas fa-pause"></i>';
+  btn.style.color=feedPaused?'var(--amber)':'';
+}
+
+// ═══════════════════════════════════════════════════════
+// ONLINE USERS
+// ═══════════════════════════════════════════════════════
+function loadOnline(){
+  fetch('/api/activity/active-users').then(r=>r.json()).then(d=>{
+    if(d.error)return;
+    const tot=d.online.length;
+    document.getElementById('hdOnline').textContent=tot;
+    document.getElementById('onlineCnt').textContent=tot;
+    const panel=document.getElementById('onlinePanel');
+    if(!tot&&!d.recently_active.length){panel.innerHTML='<div style="text-align:center;padding:1rem;font-size:.78rem;color:var(--text3)">No active users</div>';return;}
+    panel.innerHTML=[
+      ...d.online.map(u=>`<div class="user-card uc-on" onclick="openDrawer(${u.user_id},'${esc(u.user_name)}')">
+        <div class="uc-av" style="background:${avc(u.user_name)}">${ini(u.user_name)}</div>
+        <div><div class="uc-name">${u.user_name}</div><div class="uc-meta">${u.role||''} · ${u.store||''} · ${dur(u.session_minutes)}</div></div>
+        <div class="uc-dot"></div></div>`),
+      ...d.recently_active.map(u=>`<div class="user-card uc-re" onclick="openDrawer(${u.user_id},'${esc(u.user_name)}')">
+        <div class="uc-av" style="background:${avc(u.user_name)}">${ini(u.user_name)}</div>
+        <div><div class="uc-name">${u.user_name}</div><div class="uc-meta">${u.role||''} · ${u.minutes_ago}m ago</div></div>
+        <div class="uc-dot"></div></div>`)
+    ].join('');
+  }).catch(()=>{});
+}
+
+// ═══════════════════════════════════════════════════════
+// TOP ACTIONS
+// ═══════════════════════════════════════════════════════
+function loadTopActions(){
+  fetch('/api/activity/top-actions').then(r=>r.json()).then(d=>{
+    const w=document.getElementById('topActionsWrap');
+    if(!d.actions?.length){w.innerHTML='<div style="text-align:center;padding:1rem;color:var(--text3);font-size:.78rem">No data</div>';return;}
+    const mx=d.actions[0].cnt;
+    w.innerHTML=d.actions.slice(0,8).map(a=>{
+      const c=acol(a.action),pct=Math.round((a.cnt/mx)*100);
+      return `<div class="ta-row"><span class="ta-name">${a.action}</span>
+        <div class="ta-bar"><div class="ta-fill" style="width:${pct}%;background:${c.dot}"></div></div>
+        <span class="ta-cnt">${a.cnt}</span></div>`;
+    }).join('');
+  }).catch(()=>{});
+}
+
+// ═══════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════
+let charts={};
+const COPT={
+  plugins:{legend:{display:false},tooltip:{backgroundColor:'#fff',borderColor:'#cfc8b8',borderWidth:1,titleColor:'#2a2118',bodyColor:'#6b5f4e',padding:10,cornerRadius:8}},
+  scales:{x:{grid:{color:'rgba(207,200,184,.3)'},ticks:{color:'#a09484',font:{family:'JetBrains Mono',size:9},maxTicksLimit:8}},
+          y:{grid:{color:'rgba(207,200,184,.3)'},ticks:{color:'#a09484',font:{family:'JetBrains Mono',size:9}},beginAtZero:true}}};
+function loadCharts(){
+  fetch('/api/activity/daily-trend?days=14').then(r=>r.json()).then(d=>{
+    if(charts.t)charts.t.destroy();
+    charts.t=new Chart(document.getElementById('cTrend'),{type:'line',data:{labels:d.trend.map(t=>t.day.slice(5)),datasets:[{data:d.trend.map(t=>t.count),borderColor:'#b07c1a',backgroundColor:'rgba(176,124,26,.08)',fill:true,tension:.4,pointRadius:3,pointHoverRadius:5,pointBackgroundColor:'#b07c1a',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:true,...COPT}});});
+  fetch('/api/activity/hourly').then(r=>r.json()).then(d=>{
+    if(charts.h)charts.h.destroy();
+    const mx=Math.max(...d.data);
+    charts.h=new Chart(document.getElementById('cHourly'),{type:'bar',data:{labels:d.labels.map(l=>l.slice(0,2)),datasets:[{data:d.data,backgroundColor:d.data.map(v=>v===mx?'#2450a0':'rgba(36,80,160,.18)'),borderRadius:4,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:true,...COPT}});});
+  fetch('/api/activity/top-actions').then(r=>r.json()).then(d=>{
+    if(!d.actions?.length)return;
+    const top=d.actions.slice(0,7);
+    if(charts.d)charts.d.destroy();
+    charts.d=new Chart(document.getElementById('cDonut'),{type:'doughnut',data:{labels:top.map(a=>a.action),datasets:[{data:top.map(a=>a.cnt),backgroundColor:top.map(a=>acol(a.action).dot),borderColor:'#faf8f4',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{position:'right',labels:{color:'#6b5f4e',font:{family:'Inter',size:10},padding:10,boxWidth:10}},tooltip:{backgroundColor:'#fff',borderColor:'#cfc8b8',borderWidth:1,titleColor:'#2a2118',bodyColor:'#6b5f4e',padding:10,cornerRadius:8}}}});});
+}
+
+// ═══════════════════════════════════════════════════════
+// LOGS TABLE
+// ═══════════════════════════════════════════════════════
+let logsPage=1, logsSortCol='created_at', logsSortDir='desc';
+
+function logsParams(){
+  const p=buildParams({page:logsPage,per_page:50});
+  return p.toString();
+}
+
+function loadLogs(){
+  const tbody=document.getElementById('logsBody');
+  tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr>`;
+  fetch('/api/activity/logs?'+logsParams()).then(r=>r.json()).then(d=>{
+    if(d.error){tbody.innerHTML=`<tr><td colspan="8" style="color:var(--red);padding:1rem">${d.error}</td></tr>`;return;}
+    const pag=d.pagination;
+    document.getElementById('logsCount').textContent=pag.total.toLocaleString()+' records';
+    document.getElementById('logsSectionBadge').textContent=`· ${pag.total.toLocaleString()} records`;
+    if(!d.logs.length){
+      tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:2.5rem;color:var(--text3);font-size:.82rem">No records match the current filters</td></tr>`;
+      renderPag(pag);return;
+    }
+    const RB={'admin':'rb-admin','manager':'rb-manager','staff':'rb-staff','viewer':'rb-viewer','crm':'rb-crm','crm_manager':'rb-crm'};
+    tbody.innerHTML=d.logs.map(log=>{
+      const k=ak(log.action),col=acol(log.action),rb=RB[log.role]||'rb-viewer';
+      return `<tr>
+        <td class="tbl-time">${(log.created_at||'—').replace('T',' ')}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:.5rem">
+            <div class="tbl-av" style="background:${avc(log.user_name)}" onclick="openDrawer(${log.user_id||0},'${esc(log.user_name)}')">${ini(log.user_name)}</div>
+            <span class="tbl-name" onclick="openDrawer(${log.user_id||0},'${esc(log.user_name)}')">${log.user_name||'—'}</span>
+          </div>
+        </td>
+        <td><span class="role-badge ${rb}">${log.role||'—'}</span></td>
+        <td style="font-size:.73rem;color:var(--text2)">${log.store||'—'}</td>
+        <td><span class="feed-chip chip-${k}" style="font-size:.68rem">${log.action||'—'}</span></td>
+        <td style="font-size:.73rem;color:var(--text2)">${log.entity_type?(log.entity_type+(log.entity_id?' #'+log.entity_id:'')):'—'}</td>
+        <td class="tbl-detail" title="${log.details||''}">${log.details||'—'}</td>
+        <td class="tbl-ip">${log.ip_address||'—'}</td>
+      </tr>`;
+    }).join('');
+    renderPag(pag);
+  }).catch(()=>{tbody.innerHTML=`<tr><td colspan="8" style="color:var(--red);padding:1rem">Network error</td></tr>`;});
+}
+
+function renderPag(pag){
+  const info=document.getElementById('pagInfo');
+  const start=(pag.page-1)*pag.per_page+1, end=Math.min(pag.page*pag.per_page,pag.total);
+  info.textContent=pag.total?`Showing ${start}–${end} of ${pag.total.toLocaleString()}`:'No results';
+  const btns=document.getElementById('pagBtns'); btns.innerHTML='';
+  const mk=(label,page,dis,cur)=>{
+    const b=document.createElement('button');
+    b.className='pag-btn'+(cur?' cur':''); b.innerHTML=label; b.disabled=dis;
+    if(!dis) b.onclick=()=>{logsPage=page;loadLogs();window.scrollTo({top:document.getElementById('logsBody').getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'});};
+    return b;};
+  btns.appendChild(mk('<i class="fas fa-chevron-left"></i>',pag.page-1,pag.page<=1,false));
+  const s=Math.max(1,pag.page-2), e=Math.min(pag.pages,pag.page+2);
+  if(s>1){btns.appendChild(mk(1,1,false,false));if(s>2)btns.appendChild(Object.assign(document.createElement('span'),{textContent:'…',style:'padding:0 .3rem;color:var(--text3)'}))}
+  for(let p=s;p<=e;p++) btns.appendChild(mk(p,p,false,p===pag.page));
+  if(e<pag.pages){if(e<pag.pages-1)btns.appendChild(Object.assign(document.createElement('span'),{textContent:'…',style:'padding:0 .3rem;color:var(--text3)'}));btns.appendChild(mk(pag.pages,pag.pages,false,false));}
+  btns.appendChild(mk('<i class="fas fa-chevron-right"></i>',pag.page+1,pag.page>=pag.pages,false));
+}
+
+function sortLogs(col){
+  if(logsSortCol===col) logsSortDir=logsSortDir==='asc'?'desc':'asc';
+  else{logsSortCol=col;logsSortDir='desc';}
+  document.querySelectorAll('table.logs-table th').forEach(th=>th.classList.remove('sorted'));
+  const th=document.getElementById('th-'+col);
+  if(th){th.classList.add('sorted');th.querySelector('.sort-icon').className='fas fa-sort-'+logsSortDir+' sort-icon';}
+  logsPage=1;loadLogs();
+}
+
+function doExport(){
+  const p=buildParams();
+  p.set('date_from', document.getElementById('fDateFrom').value||F.date_from);
+  p.set('date_to',   document.getElementById('fDateTo').value||F.date_to);
+  window.location.href='/api/activity/export?'+p.toString();
+}
+
+// ═══════════════════════════════════════════════════════
+// USER DROPDOWN (for filter)
+// ═══════════════════════════════════════════════════════
+function loadUserDropdown(){
+  fetch('/api/activity/user-list').then(r=>r.json()).then(d=>{
+    const sel=document.getElementById('fUser');
+    sel.innerHTML='<option value="">All Users</option>'+
+      d.users.map(u=>`<option value="${u.id}">${u.name} (${u.role})</option>`).join('');
+  }).catch(()=>{});
+}
+
+// ═══════════════════════════════════════════════════════
+// DRAWER
+// ═══════════════════════════════════════════════════════
+let drawerChart=null;
+
+function openDrawer(uid, name){
+  if(!uid)return;
+  document.getElementById('drwOverlay').classList.add('open');
+  document.getElementById('drw').classList.add('open');
+  document.body.style.overflow='hidden';
+  const av=document.getElementById('dAv');
+  av.textContent=ini(name); av.style.background=avc(name);
+  document.getElementById('dName').textContent=name;
+  ['dRole','dStore','dStatus'].forEach(id=>document.getElementById(id).textContent='');
+  ['dToday','dTotal','dSess','dTopAct','dSeen'].forEach(id=>document.getElementById(id).textContent='…');
+  dTab('now',document.querySelector('.dtab'));
+  document.getElementById('nowBlock').innerHTML='<div class="spinner"></div>';
+
+  fetch(`/api/activity/user/${uid}`).then(r=>r.json()).then(fillDrawer).catch(()=>{
+    document.getElementById('nowBlock').innerHTML='<p style="color:var(--red);padding:.5rem">Failed to load</p>';
+  });
+}
+
+function fillDrawer(d){
+  if(d.error){document.getElementById('nowBlock').innerHTML=`<p style="color:var(--red)">${d.error}</p>`;return;}
+  const u=d.user;
+  document.getElementById('dRole').textContent  = u.role||'—';
+  document.getElementById('dStore').textContent = u.store||'—';
+  document.getElementById('dStatus').innerHTML  = u.is_active?'<span style="color:var(--green);font-weight:700">● Active</span>':'<span style="color:var(--text3)">Inactive</span>';
+
+  const today=new Date().toISOString().slice(0,10);
+  const todayLogs=d.recent_logs.filter(l=>(l.created_at||'').startsWith(today));
+  const total=d.action_summary.reduce((s,a)=>s+a.cnt,0);
+  const topAction=d.action_summary.length?d.action_summary[0].action:'—';
+  const hourAgo=new Date(Date.now()-3600000).toISOString().slice(0,19).replace('T',' ');
+  const lastHr=d.recent_logs.filter(l=>(l.created_at||'')>=hourAgo).length;
+  const isOnline=d.sessions.some(s=>s.is_active);
+  const activeSess=d.sessions.find(s=>s.is_active);
+
+  document.getElementById('dToday').textContent  = todayLogs.length;
+  document.getElementById('dTotal').textContent  = total.toLocaleString();
+  document.getElementById('dSess').textContent   = d.sessions.length;
+  document.getElementById('dTopAct').textContent = topAction;
+  document.getElementById('dSeen').textContent   = d.recent_logs[0]?ago(d.recent_logs[0].created_at):'—';
+
+  // ── NOW TAB ──
+  const latest=d.recent_logs[0];
+  let nowHtml='';
+  if(latest){
+    const k=ak(latest.action);
+    nowHtml+=`<div class="now-block">
+      <div class="now-label">${isOnline?'<div class="now-pulse"></div> Currently Active':'<i class="fas fa-history"></i> Last Activity'}</div>
+      <div class="now-action"><span class="feed-chip chip-${k}" style="font-size:.73rem">${latest.action}</span>
+        ${latest.entity_type?`<span style="color:var(--text2)">${latest.entity_type}${latest.entity_id?' #'+latest.entity_id:''}</span>`:''}
+      </div>
+      <div class="now-detail">${latest.details||'No details'}</div>
+      <div class="now-time">${ago(latest.created_at)} &nbsp;·&nbsp; ${latest.created_at||''}</div>
+    </div>`;
+  }
+  nowHtml+=`<div class="mini-stats">
+    <div class="mini-stat"><div class="ms-val" style="color:var(--blue)">${todayLogs.length}</div><div class="ms-lbl">Today</div></div>
+    <div class="mini-stat"><div class="ms-val" style="color:var(--amber)">${lastHr}</div><div class="ms-lbl">Last Hour</div></div>
+    <div class="mini-stat"><div class="ms-val" style="color:${isOnline?'var(--green)':'var(--text3)'}">${isOnline?dur(activeSess?.duration_min):'Offline'}</div><div class="ms-lbl">${isOnline?'Session':'Status'}</div></div>
+  </div>`;
+  if(d.recent_logs.length>1){
+    nowHtml+=`<div class="sub-title">Recent Actions</div>`;
+    d.recent_logs.slice(0,5).forEach(l=>{
+      const c=acol(l.action);
+      nowHtml+=`<div class="log-row">
+        <span class="log-dot" style="background:${c.dot}"></span>
+        <span class="log-time">${fmtT(l.created_at)}</span>
+        <span class="log-chip" style="background:${c.bg};color:${c.fg};border-color:${c.dot}44">${l.action}</span>
+        <span class="log-detail">${l.details||l.entity_type||(l.entity_id?'#'+l.entity_id:'')||'—'}</span>
+      </div>`;
+    });
+  }
+  document.getElementById('nowBlock').innerHTML=nowHtml;
+
+  // ── TODAY TAB ──
+  document.getElementById('todayTL').innerHTML=todayLogs.length?todayLogs.slice(0,30).map(l=>{
+    const c=acol(l.action),k=ak(l.action);
+    return `<div class="tl-item">
+      <div class="tl-dot" style="background:${c.dot}"></div>
+      <div class="tl-time">${fmtT(l.created_at)}</div>
+      <div class="tl-action"><span class="feed-chip chip-${k}" style="font-size:.65rem">${l.action}</span>
+        ${l.entity_type?`<span style="font-size:.78rem;color:var(--text2)">${l.entity_type}${l.entity_id?' #'+l.entity_id:''}</span>`:''}
+      </div>
+      <div class="tl-detail">${l.details||'—'}</div>
+    </div>`;
+  }).join('')
+  :'<p style="color:var(--text3);font-size:.8rem">No activity today</p>';
+
+  // ── ANALYTICS TAB ──
+  const mx=d.action_summary.length?d.action_summary[0].cnt:1;
+  document.getElementById('dBars').innerHTML=d.action_summary.slice(0,10).map(a=>{
+    const c=acol(a.action),pct=Math.round((a.cnt/mx)*100);
+    return `<div class="ta-row"><span class="ta-name">${a.action}</span>
+      <div class="ta-bar"><div class="ta-fill" style="width:${pct}%;background:${c.dot}"></div></div>
+      <span class="ta-cnt">${a.cnt}</span></div>`;
+  }).join('')||'<p style="color:var(--text3);padding:.5rem;font-size:.8rem">No data</p>';
+
+  if(drawerChart)drawerChart.destroy();
+  const dcolor=avc(u.name);
+  drawerChart=new Chart(document.getElementById('dChart'),{type:'line',data:{
+    labels:d.daily_activity.map(x=>x.day.slice(5)),
+    datasets:[{data:d.daily_activity.map(x=>x.count),borderColor:dcolor,backgroundColor:dcolor+'18',fill:true,tension:.4,pointRadius:3,pointHoverRadius:5,pointBackgroundColor:dcolor,borderWidth:2}]
+  },options:{responsive:true,maintainAspectRatio:true,...COPT}});
+
+  // ── SESSIONS TAB ──
+  document.getElementById('dSessList').innerHTML=d.sessions.slice(0,15).map(s=>{
+    const a=s.is_active;
+    return `<div class="sess-row">
+      <div class="sess-icon" style="background:${a?'var(--green-lt)':'#f0ede8'};color:${a?'var(--green)':'var(--text3)'}"><i class="fas fa-${a?'circle':'power-off'}"></i></div>
+      <div class="sess-info">
+        <div class="sess-time">${s.login_time||'—'}</div>
+        <div class="sess-meta">${s.ip_address||'—'} · ${a?'<span style="color:var(--green);font-weight:700">Active now</span>':'ended '+fmtT(s.logout_time)}</div>
+      </div>
+      <div class="sess-dur">${dur(s.duration_min)}</div>
+    </div>`;
+  }).join('')||'<p style="color:var(--text3);font-size:.8rem">No sessions</p>';
+
+  // ── FULL LOG TAB ──
+  document.getElementById('dLogList').innerHTML=d.recent_logs.slice(0,50).map(l=>{
+    const c=acol(l.action);
+    return `<div class="log-row">
+      <span class="log-dot" style="background:${c.dot}"></span>
+      <span class="log-time">${(l.created_at||'').slice(0,19).replace('T',' ')}</span>
+      <span class="log-chip" style="background:${c.bg};color:${c.fg};border-color:${c.dot}44">${l.action}</span>
+      <span class="log-detail">${l.details||(l.entity_type?(l.entity_type+(l.entity_id?' #'+l.entity_id:'')):'—')}</span>
+    </div>`;
+  }).join('')||'<p style="color:var(--text3);font-size:.8rem">No activity</p>';
+}
+
+function dTab(name, btn){
+  document.querySelectorAll('.dpanel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.dtab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('dp-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+function closeDrawer(){
+  document.getElementById('drwOverlay').classList.remove('open');
+  document.getElementById('drw').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  initDates();
+  loadOverview();
+  loadOnline();
+  loadTopActions();
+  loadCharts();
+  loadUserDropdown();
+  loadFeed(true);
+  loadLogs();
+
+  // Open filter panel by default
+  document.getElementById('filterPanel').classList.add('open');
+  document.getElementById('filterToggleBtn').classList.add('active');
+
+  // Heartbeat
+  fetch('/api/activity/heartbeat',{method:'POST'}).catch(()=>{});
+  setInterval(()=>fetch('/api/activity/heartbeat',{method:'POST'}).catch(()=>{}),60000);
+
+  // Auto refresh
+  setInterval(()=>{loadOverview();loadOnline();},30000);
+  setInterval(()=>loadFeed(false),5000);
+  setInterval(loadTopActions,120000);
+});
+</script>
+</body>
+</html>

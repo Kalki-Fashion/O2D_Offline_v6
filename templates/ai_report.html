@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Report Generator — KALKI O2D</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:      #020817;
+  --surface: rgba(10,15,35,0.82);
+  --surface2:rgba(15,22,50,0.9);
+  --glass:   rgba(255,255,255,0.04);
+  --border:  rgba(99,179,255,0.15);
+  --accent:  #38BDF8;
+  --accent2: #818CF8;
+  --green:   #34D399;
+  --gold:    #FBBF24;
+  --pink:    #F472B6;
+  --text:    #E2E8F0;
+  --muted:   #94A3B8;
+  --radius:  16px;
+  --rsm:     10px;
+  --shadow:  0 8px 40px rgba(0,0,0,0.6);
+  --glow:    0 0 30px rgba(56,189,248,0.15);
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ══════════════════════════════════════════
+   ANIMATED BACKGROUND CANVAS
+══════════════════════════════════════════ */
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Radial glow blobs */
+.blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .35;
+  pointer-events: none;
+  z-index: 0;
+  animation: blobFloat 12s ease-in-out infinite alternate;
+}
+.blob-1 { width:600px;height:600px; background:radial-gradient(circle,#0EA5E9,transparent); top:-150px;left:-100px; animation-duration:14s; }
+.blob-2 { width:500px;height:500px; background:radial-gradient(circle,#6366F1,transparent); bottom:-100px;right:-80px; animation-duration:18s;animation-delay:-6s; }
+.blob-3 { width:400px;height:400px; background:radial-gradient(circle,#0D9488,transparent); top:40%;left:40%;transform:translate(-50%,-50%); animation-duration:22s;animation-delay:-10s; }
+
+@keyframes blobFloat {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(30px,20px) scale(1.05); }
+  100% { transform: translate(-20px,30px) scale(0.97); }
+}
+
+/* Grid overlay */
+.grid-overlay {
+  position: fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(56,189,248,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Scanline sweep */
+.scanline {
+  position: fixed; top:0; left:0; right:0;
+  height: 2px;
+  background: linear-gradient(90deg,transparent,rgba(56,189,248,0.4),transparent);
+  z-index: 1; pointer-events:none;
+  animation: scanSweep 6s linear infinite;
+}
+@keyframes scanSweep {
+  0%   { top:-2px; opacity:0; }
+  5%   { opacity:1; }
+  95%  { opacity:.4; }
+  100% { top:100vh; opacity:0; }
+}
+
+/* ══════════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════════ */
+.topbar {
+  position: sticky; top:0; z-index: 200;
+  background: rgba(2,8,23,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px; height: 58px;
+  display:flex; align-items:center; gap:18px;
+  box-shadow: 0 1px 0 rgba(56,189,248,0.1), 0 4px 24px rgba(0,0,0,0.4);
+}
+
+.brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
+.brand-icon {
+  width:36px; height:36px; border-radius:10px;
+  background: linear-gradient(135deg,#38BDF8,#6366F1);
+  display:grid; place-items:center; font-size:16px; color:#fff;
+  box-shadow: 0 0 16px rgba(56,189,248,0.4);
+}
+.brand-text { color:#fff; font-weight:800; font-size:17px; letter-spacing:.5px; }
+
+.topbar-nav { display:flex; gap:4px; margin-left:20px; }
+.tn-link {
+  color: var(--muted); text-decoration:none; font-size:13px; font-weight:500;
+  padding:5px 12px; border-radius:8px; transition:all .2s;
+  border: 1px solid transparent;
+}
+.tn-link:hover { background:rgba(56,189,248,0.08); color:var(--accent); border-color:rgba(56,189,248,0.2); }
+
+.topbar-right { margin-left:auto; display:flex; gap:10px; align-items:center; }
+.ai-pill {
+  background: linear-gradient(135deg,#0EA5E9,#6366F1);
+  color:#fff; font-size:10px; font-weight:800;
+  padding:3px 10px; border-radius:20px; letter-spacing:1px;
+  text-transform:uppercase;
+  box-shadow: 0 0 12px rgba(56,189,248,0.3);
+  animation: pillPulse 3s ease-in-out infinite;
+}
+@keyframes pillPulse {
+  0%,100%{ box-shadow:0 0 12px rgba(56,189,248,0.3); }
+  50%    { box-shadow:0 0 22px rgba(56,189,248,0.6); }
+}
+
+.btn-nav {
+  display:flex; align-items:center; gap:6px;
+  color:var(--muted); text-decoration:none; font-size:12px;
+  padding:6px 14px; border-radius:8px;
+  border:1px solid var(--border); background:var(--glass);
+  transition:all .2s; backdrop-filter:blur(8px);
+}
+.btn-nav:hover { border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,0.06); }
+
+/* ══════════════════════════════════════════
+   PROGRESS STEPS
+══════════════════════════════════════════ */
+.steps-bar {
+  position:sticky; top:58px; z-index:190;
+  background: rgba(2,8,23,0.8);
+  backdrop-filter: blur(16px);
+  border-bottom:1px solid var(--border);
+  padding: 0 28px; height:50px;
+  display:flex; align-items:center;
+}
+.steps { display:flex; align-items:center; gap:0; }
+.step {
+  display:flex; align-items:center; gap:10px;
+  padding:0 20px; height:50px;
+  font-size:12px; font-weight:600; color:var(--muted);
+  position:relative; transition:color .3s;
+}
+.step::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+  background:transparent; transition:background .3s;
+}
+.step.active { color:var(--accent); }
+.step.active::after { background: linear-gradient(90deg,transparent,var(--accent),transparent); box-shadow:0 0 8px var(--accent); }
+.step.done   { color:var(--green); }
+.step.done::after   { background: linear-gradient(90deg,transparent,var(--green),transparent); }
+
+.step-num {
+  width:22px; height:22px; border-radius:50%;
+  display:grid; place-items:center; font-size:11px; font-weight:800;
+  background:rgba(255,255,255,0.06); color:var(--muted);
+  border:1.5px solid rgba(255,255,255,0.1); transition:all .3s; flex-shrink:0;
+}
+.step.active .step-num {
+  background:linear-gradient(135deg,#38BDF8,#6366F1);
+  color:#fff; border-color:transparent;
+  box-shadow:0 0 12px rgba(56,189,248,0.5);
+}
+.step.done .step-num {
+  background:var(--green); color:#fff; border-color:transparent;
+  box-shadow:0 0 10px rgba(52,211,153,0.4);
+}
+.step-chevron { color:rgba(255,255,255,0.15); font-size:11px; padding:0 2px; }
+
+/* ══════════════════════════════════════════
+   PAGE LAYOUT
+══════════════════════════════════════════ */
+.page-wrap {
+  position:relative; z-index:10;
+  display:grid; grid-template-columns:minmax(0,1fr) 290px;
+  gap:20px; padding:24px 28px 60px;
+  max-width:1420px; margin:0 auto; overflow:hidden;
+}
+@media(max-width:1100px){ .page-wrap{grid-template-columns:minmax(0,1fr);} .sidebar{display:none;} }
+
+/* ══════════════════════════════════════════
+   GLASS CARDS
+══════════════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 18px;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow), var(--glow);
+  position:relative; overflow:hidden;
+  transition: border-color .3s, box-shadow .3s;
+}
+.card:hover { border-color:rgba(56,189,248,0.3); box-shadow:var(--shadow),0 0 40px rgba(56,189,248,0.12); }
+
+/* subtle inner glow line on top */
+.card::before {
+  content:'';
+  position:absolute; top:0; left:10%; right:10%; height:1px;
+  background: linear-gradient(90deg,transparent,rgba(56,189,248,0.4),transparent);
+}
+
+.card-header-row {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:20px;
+}
+.card-title {
+  font-size:14px; font-weight:700; color:#fff;
+  display:flex; align-items:center; gap:10px;
+}
+.card-title .title-icon {
+  width:32px; height:32px; border-radius:9px;
+  display:grid; place-items:center; font-size:14px;
+}
+.card-title .title-icon.cyan   { background:rgba(56,189,248,0.15); color:var(--accent); }
+.card-title .title-icon.indigo { background:rgba(99,102,241,0.15); color:var(--accent2); }
+.card-title .title-icon.green  { background:rgba(52,211,153,0.12); color:var(--green); }
+.card-title .title-icon.gold   { background:rgba(251,191,36,0.12); color:var(--gold); }
+
+.card-badge {
+  font-size:10px; font-weight:700; padding:3px 10px;
+  border-radius:20px; letter-spacing:.5px; text-transform:uppercase;
+  background:rgba(56,189,248,0.08); color:var(--accent);
+  border:1px solid rgba(56,189,248,0.2);
+}
+
+/* ══════════════════════════════════════════
+   QUERY INPUT
+══════════════════════════════════════════ */
+.query-textarea {
+  width:100%; min-height:108px;
+  background:rgba(0,0,0,0.35);
+  border:1.5px solid rgba(56,189,248,0.2);
+  border-radius:var(--rsm); color:var(--text);
+  font-size:15px; padding:16px 18px;
+  resize:vertical; line-height:1.65;
+  transition:border-color .25s, box-shadow .25s;
+  font-family:inherit;
+  backdrop-filter:blur(8px);
+}
+.query-textarea:focus {
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(56,189,248,0.1), 0 0 20px rgba(56,189,248,0.08);
+}
+.query-textarea::placeholder { color:rgba(148,163,184,0.5); }
+
+.char-count {
+  float:right; font-size:10px; color:var(--muted); margin-top:5px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Example chips */
+.chips { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+.chip {
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(56,189,248,0.15);
+  border-radius:20px; padding:5px 13px;
+  font-size:11.5px; color:var(--muted);
+  cursor:pointer; transition:all .2s; user-select:none;
+}
+.chip:hover { background:rgba(56,189,248,0.12); color:var(--accent); border-color:var(--accent); }
+
+/* Generate button */
+.btn-generate {
+  display:inline-flex; align-items:center; gap:10px;
+  background: linear-gradient(135deg,#0EA5E9,#6366F1);
+  color:#fff; border:none; border-radius:var(--rsm);
+  padding:13px 30px; font-size:14px; font-weight:700;
+  cursor:pointer; margin-top:18px; transition:all .25s;
+  box-shadow:0 4px 20px rgba(14,165,233,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+  letter-spacing:.3px;
+}
+.btn-generate:hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 30px rgba(14,165,233,0.45), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.btn-generate:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+
+.hint-text {
+  font-size:11px; color:var(--muted); margin-top:10px;
+  display:flex; align-items:center; gap:6px;
+}
+kbd {
+  background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+  border-radius:4px; padding:1px 6px; font-size:10px; font-family:inherit;
+  color:var(--text);
+}
+
+/* ══════════════════════════════════════════
+   AI THINKING
+══════════════════════════════════════════ */
+.ai-thinking {
+  display:none; align-items:center; gap:14px;
+  padding:16px 18px; margin-top:14px;
+  background:rgba(56,189,248,0.06);
+  border:1px solid rgba(56,189,248,0.2);
+  border-radius:var(--rsm); position:relative; overflow:hidden;
+}
+.ai-thinking.visible { display:flex; animation:fadeIn .3s ease; }
+.ai-thinking-sweep {
+  position:absolute; inset:0;
+  background: linear-gradient(90deg,transparent,rgba(56,189,248,0.06),transparent);
+  animation: sweep 2s linear infinite;
+}
+@keyframes sweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+.ai-orb {
+  width:40px; height:40px; border-radius:50%;
+  background: linear-gradient(135deg,#38BDF8,#6366F1);
+  display:grid; place-items:center; font-size:17px; color:#fff; flex-shrink:0;
+  box-shadow:0 0 20px rgba(56,189,248,0.5);
+  animation: orbPulse 1.5s ease-in-out infinite;
+}
+@keyframes orbPulse {
+  0%,100%{transform:scale(1);   box-shadow:0 0 20px rgba(56,189,248,0.5);}
+  50%    {transform:scale(1.12);box-shadow:0 0 35px rgba(56,189,248,0.8);}
+}
+.ai-thinking-label { font-size:13px; font-weight:700; color:var(--accent); margin-bottom:3px; }
+.ai-thinking-sub   { font-size:11.5px; color:var(--muted); }
+
+.dots span {
+  display:inline-block; width:5px; height:5px; border-radius:50%;
+  background:var(--accent); margin:0 2px;
+  animation:dotBlink 1.2s infinite;
+}
+.dots span:nth-child(2){animation-delay:.2s;}
+.dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dotBlink{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+/* ══════════════════════════════════════════
+   SQL PANEL
+══════════════════════════════════════════ */
+.sql-panel { display:none; }
+.sql-panel.visible { display:block; animation:fadeIn .35s ease; }
+
+.sql-explanation {
+  display:flex; align-items:flex-start; gap:10px;
+  padding:12px 16px; margin-bottom:14px;
+  background:rgba(14,165,233,0.07);
+  border:1px solid rgba(14,165,233,0.2);
+  border-radius:var(--rsm); font-size:13px; color:#7DD3FC; line-height:1.55;
+}
+.sql-explanation i { margin-top:2px; flex-shrink:0; color:var(--accent); }
+
+.sql-editor {
+  width:100%; min-height:130px;
+  background:rgba(0,0,0,0.5);
+  border:1px solid rgba(56,189,248,0.15);
+  border-radius:var(--rsm);
+  color:#7DD3FC;
+  font-family:'Cascadia Code','Consolas','Courier New',monospace;
+  font-size:13px; line-height:1.7;
+  padding:14px 16px; resize:vertical;
+  transition:border-color .2s;
+}
+.sql-editor:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(56,189,248,0.08); }
+
+.sql-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.btn-action {
+  display:flex; align-items:center; gap:6px;
+  padding:8px 18px; border-radius:var(--rsm);
+  border:1px solid var(--border); background:var(--glass);
+  color:var(--text); font-size:12px; font-weight:600;
+  cursor:pointer; transition:all .2s; backdrop-filter:blur(8px);
+}
+.btn-action:hover { border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,0.06); }
+.btn-action.primary {
+  background:linear-gradient(135deg,rgba(14,165,233,0.2),rgba(99,102,241,0.2));
+  border-color:rgba(56,189,248,0.3); color:var(--accent);
+}
+.btn-action.primary:hover { background:linear-gradient(135deg,rgba(14,165,233,0.35),rgba(99,102,241,0.35)); }
+
+/* ══════════════════════════════════════════
+   PREVIEW TABLE
+══════════════════════════════════════════ */
+.preview-panel,.insights-panel,.chart-preview,.download-panel { display:none; }
+.preview-panel.visible,.insights-panel.visible,.chart-preview.visible,.download-panel.visible {
+  display:block; animation:fadeIn .35s ease;
+}
+
+.search-input {
+  background:rgba(0,0,0,0.3); border:1px solid var(--border);
+  border-radius:8px; color:var(--text); font-size:12px;
+  padding:7px 12px; flex:1; min-width:200px; backdrop-filter:blur(8px);
+  transition:border-color .2s;
+}
+.search-input:focus { outline:none; border-color:var(--accent); }
+
+.table-wrap {
+  overflow-x:auto; overflow-y:auto; border-radius:var(--rsm);
+  border:1px solid var(--border); max-height:400px;
+  width:100%; max-width:100%;
+}
+.table-wrap::-webkit-scrollbar { width:5px; height:5px; }
+.table-wrap::-webkit-scrollbar-track { background:transparent; }
+.table-wrap::-webkit-scrollbar-thumb { background:rgba(56,189,248,0.2); border-radius:99px; }
+
+.data-table { width:100%; border-collapse:collapse; font-size:12px; }
+.data-table thead th {
+  background:rgba(56,189,248,0.06);
+  color:var(--accent); padding:10px 14px;
+  font-weight:700; font-size:11px; text-align:left; white-space:nowrap;
+  letter-spacing:.5px; text-transform:uppercase;
+  position:sticky; top:0; z-index:2;
+  border-bottom:1px solid var(--border); cursor:pointer; user-select:none;
+  transition:color .15s;
+}
+.data-table thead th:hover { color:#fff; }
+.data-table thead th.sort-asc,.data-table thead th.sort-desc { color:#fff; }
+.sort-icon { margin-left:4px; opacity:.35; font-size:9px; }
+.sort-asc .sort-icon,.sort-desc .sort-icon { opacity:1; color:var(--accent); }
+
+.data-table tbody tr { transition:background .12s; }
+.data-table tbody tr:nth-child(even){ background:rgba(255,255,255,0.015); }
+.data-table tbody tr:hover { background:rgba(56,189,248,0.05); }
+.data-table tbody td {
+  padding:9px 14px; border-bottom:1px solid rgba(255,255,255,0.04);
+  white-space:nowrap; max-width:220px; overflow:hidden; text-overflow:ellipsis;
+  color:var(--text);
+}
+.null-val { color:rgba(148,163,184,0.3); font-style:italic; font-size:10px; }
+.num-val  { color:var(--green); font-variant-numeric:tabular-nums; font-weight:600; }
+
+/* ══════════════════════════════════════════
+   INSIGHTS
+══════════════════════════════════════════ */
+.insight-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  gap:10px; margin-bottom:16px;
+}
+.insight-chip {
+  background:rgba(56,189,248,0.05);
+  border:1px solid rgba(56,189,248,0.12);
+  border-radius:var(--rsm); padding:14px 12px; text-align:center;
+  transition:border-color .2s;
+}
+.insight-chip:hover { border-color:rgba(56,189,248,0.3); }
+.ic-val { font-size:20px; font-weight:800; color:var(--accent); letter-spacing:-.5px; }
+.ic-lbl { font-size:10px; color:var(--muted); margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }
+
+.ai-narrative {
+  background:rgba(99,102,241,0.07);
+  border:1px solid rgba(99,102,241,0.2);
+  border-radius:var(--rsm); padding:14px 16px;
+  font-size:13px; color:var(--text); line-height:1.7;
+}
+.narrative-head {
+  font-weight:700; color:var(--accent2);
+  display:flex; align-items:center; gap:7px; margin-bottom:8px;
+}
+
+/* ══════════════════════════════════════════
+   CHART PREVIEW
+══════════════════════════════════════════ */
+.chart-tabs { display:flex; gap:6px; }
+.chart-tab {
+  padding:6px 13px; border-radius:7px;
+  border:1px solid var(--border); background:var(--glass);
+  color:var(--muted); font-size:12px; font-weight:600;
+  cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:5px;
+}
+.chart-tab.active {
+  background:linear-gradient(135deg,rgba(14,165,233,0.2),rgba(99,102,241,0.2));
+  border-color:rgba(56,189,248,0.35); color:var(--accent);
+  box-shadow:0 0 10px rgba(56,189,248,0.15);
+}
+
+.axis-label { font-size:11px; color:var(--muted); font-weight:600; margin-bottom:5px; text-transform:uppercase; letter-spacing:.5px; }
+.axis-select {
+  width:100%; background:rgba(0,0,0,0.3); border:1px solid var(--border);
+  border-radius:8px; color:var(--text); padding:7px 10px; font-size:12px;
+  transition:border-color .2s;
+}
+.axis-select:focus { outline:none; border-color:var(--accent); }
+
+/* ══════════════════════════════════════════
+   DOWNLOAD / FORMAT CARDS
+══════════════════════════════════════════ */
+.format-grid {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0;
+}
+@media(max-width:600px){ .format-grid{grid-template-columns:repeat(2,1fr);} }
+
+.format-card {
+  border:1.5px solid var(--border);
+  border-radius:var(--rsm); padding:18px 12px; text-align:center;
+  cursor:pointer; transition:all .25s;
+  background:var(--glass); backdrop-filter:blur(8px);
+}
+.format-card:hover { border-color:rgba(56,189,248,0.35); transform:translateY(-2px); }
+.format-card.selected {
+  border-color:var(--accent);
+  background:rgba(56,189,248,0.08);
+  box-shadow:0 0 20px rgba(56,189,248,0.1);
+}
+.fmt-icon { font-size:26px; margin-bottom:8px; }
+.fmt-name { font-weight:700; font-size:13px; color:#fff; }
+.fmt-desc { font-size:10px; color:var(--muted); margin-top:3px; }
+.fmt-csv   .fmt-icon { color:var(--green); }
+.fmt-xlsx  .fmt-icon { color:#34D399; }
+.fmt-pdf   .fmt-icon { color:#F87171; }
+.fmt-chart .fmt-icon { color:var(--gold); }
+
+.chart-settings {
+  background:rgba(0,0,0,0.2); border:1px solid var(--border);
+  border-radius:var(--rsm); padding:16px; margin:12px 0;
+  display:none;
+}
+.chart-settings.visible { display:block; }
+
+.ctype-btn {
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  border:1.5px solid var(--border); border-radius:9px;
+  padding:10px 16px; cursor:pointer; transition:all .2s;
+  font-size:11px; background:var(--glass); color:var(--muted);
+}
+.ctype-btn i { font-size:18px; }
+.ctype-btn.selected { border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,0.08); }
+
+.title-input {
+  width:100%; background:rgba(0,0,0,0.3); border:1px solid var(--border);
+  border-radius:9px; color:var(--text); font-size:13px;
+  padding:9px 13px; margin-bottom:14px;
+  transition:border-color .2s;
+}
+.title-input:focus { outline:none; border-color:var(--accent); }
+
+.btn-download {
+  display:inline-flex; align-items:center; gap:10px;
+  background:linear-gradient(135deg,#059669,#10B981);
+  color:#fff; border:none; border-radius:var(--rsm);
+  padding:13px 30px; font-size:14px; font-weight:700;
+  cursor:pointer; margin-top:16px; transition:all .25s;
+  box-shadow:0 4px 20px rgba(16,185,129,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.btn-download:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(16,185,129,0.45); }
+.btn-download:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+
+/* ══════════════════════════════════════════
+   ALERTS
+══════════════════════════════════════════ */
+.alert-box {
+  border-radius:var(--rsm); padding:12px 16px;
+  font-size:13px; display:flex; align-items:flex-start; gap:10px;
+  margin-bottom:12px; line-height:1.55;
+}
+.alert-box.error   { background:rgba(239,68,68,.08); border:1px solid rgba(239,68,68,.25); color:#FCA5A5; }
+.alert-box.success { background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.25); color:var(--green); }
+.alert-box.info    { background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.25); color:var(--accent); }
+
+/* ══════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════ */
+.sidebar-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:18px; margin-bottom:14px;
+  backdrop-filter:blur(20px); box-shadow:var(--shadow);
+  position:relative; overflow:hidden;
+}
+.sidebar-card::before {
+  content:''; position:absolute; top:0; left:15%; right:15%; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(56,189,248,0.3),transparent);
+}
+.sidebar-title {
+  font-size:12px; font-weight:700; color:#fff;
+  display:flex; align-items:center; gap:7px; margin-bottom:14px;
+}
+.sidebar-title i { color:var(--accent); }
+
+.hist-item {
+  padding:10px 12px; border:1px solid rgba(56,189,248,0.08);
+  border-radius:8px; margin-bottom:7px; cursor:pointer;
+  transition:all .2s; font-size:12px; background:rgba(255,255,255,0.02);
+}
+.hist-item:hover { border-color:rgba(56,189,248,0.25); background:rgba(56,189,248,0.04); }
+.hist-desc { color:var(--text); font-weight:500; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hist-time { color:var(--muted); font-size:10px; margin-top:4px; }
+.no-history { color:var(--muted); font-size:12px; text-align:center; padding:20px 0; line-height:1.9; }
+#historyList {
+  max-height:320px; overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:thin; scrollbar-color:rgba(56,189,248,0.2) transparent;
+}
+#historyList::-webkit-scrollbar { width:4px; }
+#historyList::-webkit-scrollbar-track { background:transparent; }
+#historyList::-webkit-scrollbar-thumb { background:rgba(56,189,248,0.2); border-radius:99px; }
+
+.tips-list { list-style:none; padding:0; }
+.tips-list li {
+  padding:7px 0; font-size:11.5px; color:var(--muted);
+  line-height:1.5; border-bottom:1px solid rgba(255,255,255,0.04);
+  display:flex; align-items:flex-start; gap:8px;
+}
+.tips-list li:last-child { border:none; }
+.tips-list li::before { content:'›'; color:var(--accent); font-size:14px; line-height:1.2; font-weight:700; }
+
+.store-pill {
+  background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.12);
+  border-radius:6px; padding:3px 10px; font-size:10px; color:var(--muted);
+  transition:all .2s;
+}
+.store-pill:hover { border-color:var(--accent); color:var(--accent); }
+
+/* ══════════════════════════════════════════
+   FULLSCREEN
+══════════════════════════════════════════ */
+.fs-overlay {
+  display:none; position:fixed; inset:0;
+  background:var(--bg); z-index:1000; flex-direction:column;
+}
+.fs-overlay.visible { display:flex; animation:fadeIn .2s ease; }
+.fs-header {
+  background:rgba(2,8,23,0.9); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border); padding:14px 20px;
+  display:flex; align-items:center; gap:12px; flex-shrink:0;
+}
+.fs-body { flex:1; overflow:auto; padding:16px; }
+.btn-close-fs {
+  background:rgba(239,68,68,0.15); color:#FCA5A5; border:1px solid rgba(239,68,68,0.25);
+  border-radius:8px; padding:6px 14px; font-size:12px; font-weight:600;
+  cursor:pointer; margin-left:auto; transition:all .2s;
+}
+.btn-close-fs:hover { background:rgba(239,68,68,0.3); }
+
+/* ══════════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════════ */
+@keyframes fadeIn {
+  from{opacity:0;transform:translateY(10px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<canvas id="bgCanvas"></canvas>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+<div class="grid-overlay"></div>
+<div class="scanline"></div>
+
+<!-- ───── TOPBAR ───── -->
+<header class="topbar">
+  <a href="/dashboard" class="brand">
+    <div class="brand-icon"><i class="fas fa-crown"></i></div>
+    <span class="brand-text">KALKI O2D</span>
+  </a>
+  <nav class="topbar-nav">
+    <a class="tn-link" href="/dashboard"><i class="fas fa-chart-pie me-1"></i>Dashboard</a>
+    <a class="tn-link" href="/order-management"><i class="fas fa-tasks me-1"></i>Orders</a>
+  </nav>
+  <div class="topbar-right">
+    <span class="ai-pill">AI BETA</span>
+    <a class="btn-nav" href="/auth/logout"><i class="fas fa-sign-out-alt"></i>Logout</a>
+  </div>
+</header>
+
+<!-- ───── STEPS ───── -->
+<div class="steps-bar">
+  <div class="steps">
+    <div class="step active" id="step1">
+      <div class="step-num" id="s1n">1</div><span>Describe Report</span>
+    </div>
+    <i class="fas fa-chevron-right step-chevron"></i>
+    <div class="step" id="step2">
+      <div class="step-num" id="s2n">2</div><span>Review SQL</span>
+    </div>
+    <i class="fas fa-chevron-right step-chevron"></i>
+    <div class="step" id="step3">
+      <div class="step-num" id="s3n">3</div><span>Preview Data</span>
+    </div>
+    <i class="fas fa-chevron-right step-chevron"></i>
+    <div class="step" id="step4">
+      <div class="step-num" id="s4n">4</div><span>Export</span>
+    </div>
+  </div>
+</div>
+
+<!-- ───── PAGE WRAP ───── -->
+<div class="page-wrap">
+
+  <!-- MAIN COLUMN -->
+  <div style="min-width:0;overflow:hidden">
+
+    <!-- Step 1 -->
+    <div class="card" id="queryCard">
+      <div class="card-header-row">
+        <div class="card-title">
+          <span class="title-icon cyan"><i class="fas fa-robot"></i></span>
+          Describe Your Report
+        </div>
+        <span class="card-badge">Step 1 / 4</span>
+      </div>
+
+      <div id="globalAlert"></div>
+
+      <div style="position:relative">
+        <textarea class="query-textarea" id="queryInput"
+          placeholder="e.g. Show all orders from Delhi store in January 2025 where final amount is above ₹50,000 — grouped by Kalki expert, sorted by total value descending"
+          oninput="updateChar(this)" maxlength="800"></textarea>
+        <span class="char-count" id="charCount">0 / 800</span>
+      </div>
+      <div class="chips">
+        <span class="chip" onclick="useEx(this)">Top 20 customers by order value this year</span>
+        <span class="chip" onclick="useEx(this)">Monthly sales trend all stores 2024</span>
+        <span class="chip" onclick="useEx(this)">Orders with pending payment across all stores</span>
+        <span class="chip" onclick="useEx(this)">Wedding category orders last 30 days</span>
+        <span class="chip" onclick="useEx(this)">Staff performance by Kalki expert — count &amp; revenue</span>
+        <span class="chip" onclick="useEx(this)">MTO orders with QC status Fail</span>
+        <span class="chip" onclick="useEx(this)">NPS score breakdown per store</span>
+        <span class="chip" onclick="useEx(this)">Orders shipped by BlueDart this month</span>
+        <span class="chip" onclick="useEx(this)">New vs returning customers per store this quarter</span>
+        <span class="chip" onclick="useEx(this)">Revenue by product category 2025</span>
+      </div>
+
+      <div class="ai-thinking" id="aiThinking">
+        <div class="ai-thinking-sweep"></div>
+        <div class="ai-orb"><i class="fas fa-brain"></i></div>
+        <div>
+          <div class="ai-thinking-label">AI is building your query</div>
+          <div class="ai-thinking-sub">Analysing schema &amp; generating optimal SQL <span class="dots"><span></span><span></span><span></span></span></div>
+        </div>
+      </div>
+
+      <button class="btn-generate" id="btnGenerate" onclick="generateSQL()">
+        <i class="fas fa-magic"></i>
+        <span id="genText">Generate with AI</span>
+      </button>
+      <div class="hint-text">
+        <i class="fas fa-keyboard"></i>
+        Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to generate instantly
+      </div>
+    </div>
+
+    <!-- Step 2: SQL -->
+    <div class="card sql-panel" id="sqlPanel">
+      <div class="card-header-row">
+        <div class="card-title">
+          <span class="title-icon indigo"><i class="fas fa-code"></i></span>
+          Generated SQL Query
+        </div>
+        <span class="card-badge">Step 2 / 4 — Editable</span>
+      </div>
+      <div id="sqlExplanation" class="sql-explanation" style="display:none">
+        <i class="fas fa-info-circle"></i><span id="explanationText"></span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:7px;display:flex;align-items:center;gap:6px">
+        <i class="fas fa-edit" style="color:var(--accent)"></i>You can edit this SQL before previewing
+      </div>
+      <textarea class="sql-editor" id="sqlEditor" spellcheck="false"></textarea>
+      <div class="sql-actions">
+        <button class="btn-action primary" onclick="previewData()"><i class="fas fa-eye"></i>Preview Data</button>
+        <button class="btn-action" onclick="scrollDL()"><i class="fas fa-download"></i>Skip to Export</button>
+        <button class="btn-action" onclick="copySQL()"><i class="fas fa-copy"></i>Copy SQL</button>
+        <button class="btn-action" onclick="resetAll()" style="margin-left:auto"><i class="fas fa-undo"></i>New Query</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Preview -->
+    <div class="card preview-panel" id="previewPanel">
+      <div class="card-header-row">
+        <div class="card-title">
+          <span class="title-icon cyan"><i class="fas fa-table"></i></span>
+          Data Preview
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="card-badge" id="previewMeta">—</span>
+          <button class="btn-action" onclick="openFS()" style="padding:5px 10px;font-size:11px"><i class="fas fa-expand"></i>Full Screen</button>
+        </div>
+      </div>
+      <div id="previewAlert"></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+        <input type="text" class="search-input" id="tableSearch" placeholder="Filter rows…" oninput="filterTable(this.value)">
+        <span style="font-size:11px;color:var(--muted)" id="filteredCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="previewTable">
+          <thead id="previewHead"></thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Insights -->
+    <div class="card insights-panel" id="insightsPanel">
+      <div class="card-header-row">
+        <div class="card-title">
+          <span class="title-icon gold"><i class="fas fa-lightbulb"></i></span>
+          AI Data Insights
+        </div>
+        <span class="card-badge">Auto-generated</span>
+      </div>
+      <div class="insight-grid" id="insightGrid"></div>
+      <div class="ai-narrative" id="aiNarrative" style="display:none">
+        <div class="narrative-head"><i class="fas fa-robot"></i> Summary</div>
+        <div id="narrativeText"></div>
+      </div>
+    </div>
+
+    <!-- Chart Preview -->
+    <div class="card chart-preview" id="chartPreviewCard">
+      <div class="card-header-row">
+        <div class="card-title">
+          <span class="title-icon indigo"><i class="fas fa-chart-bar"></i></span>
+          Chart Preview
+        </div>
+        <div class="chart-tabs" id="previewTabs">
+          <div class="chart-tab active" data-type="bar"     onclick="switchTab(this)"><i class="fas fa-chart-bar"></i>Bar</div>
+          <div class="chart-tab"        data-type="line"    onclick="switchTab(this)"><i class="fas fa-chart-line"></i>Line</div>
+          <div class="chart-tab"        data-type="pie"     onclick="switchTab(this)"><i class="fas fa-chart-pie"></i>Pie</div>
+          <div class="chart-tab"        data-type="doughnut"onclick="switchTab(this)"><i class="fas fa-circle-half-stroke"></i>Donut</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div>
+          <div class="axis-label">X-Axis / Label</div>
+          <select class="axis-select" id="xColPreview" onchange="renderPChart()"></select>
+        </div>
+        <div>
+          <div class="axis-label">Y-Axis / Value (numeric)</div>
+          <select class="axis-select" id="yColPreview" onchange="renderPChart()"></select>
+        </div>
+      </div>
+      <div style="height:320px;position:relative"><canvas id="previewChart"></canvas></div>
+    </div>
+
+    <!-- Step 4: Export -->
+    <div class="card download-panel" id="downloadPanel">
+      <div class="card-header-row">
+        <div class="card-title">
+          <span class="title-icon green"><i class="fas fa-file-export"></i></span>
+          Export Report
+        </div>
+        <span class="card-badge">Step 4 / 4</span>
+      </div>
+      <div id="downloadAlert"></div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.8px">Report Title</div>
+      <input type="text" class="title-input" id="reportTitle" placeholder="e.g. Delhi Store — January 2025 Sales Report">
+      <div style="height:1px;background:var(--border);margin:14px 0"></div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px">Choose Format</div>
+      <div class="format-grid">
+        <div class="format-card fmt-csv selected" data-fmt="csv" onclick="selFmt(this)">
+          <div class="fmt-icon"><i class="fas fa-file-csv"></i></div>
+          <div class="fmt-name">CSV</div><div class="fmt-desc">Universal · Excel · Sheets</div>
+        </div>
+        <div class="format-card fmt-xlsx" data-fmt="xlsx" onclick="selFmt(this)">
+          <div class="fmt-icon"><i class="fas fa-file-excel"></i></div>
+          <div class="fmt-name">Excel</div><div class="fmt-desc">Formatted workbook</div>
+        </div>
+        <div class="format-card fmt-pdf" data-fmt="pdf" onclick="selFmt(this)">
+          <div class="fmt-icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="fmt-name">PDF</div><div class="fmt-desc">Printable report</div>
+        </div>
+        <div class="format-card fmt-chart" data-fmt="png" onclick="selFmt(this)">
+          <div class="fmt-icon"><i class="fas fa-chart-pie"></i></div>
+          <div class="fmt-name">Chart PNG</div><div class="fmt-desc">High-res image</div>
+        </div>
+      </div>
+      <div class="chart-settings" id="chartSettings">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px"><i class="fas fa-sliders-h me-1"></i>Chart Settings</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="ctype-btn selected" data-type="bar"  onclick="selCType(this)"><i class="fas fa-chart-bar"></i><span>Bar</span></div>
+          <div class="ctype-btn"         data-type="line"  onclick="selCType(this)"><i class="fas fa-chart-line"></i><span>Line</span></div>
+          <div class="ctype-btn"         data-type="pie"   onclick="selCType(this)"><i class="fas fa-chart-pie"></i><span>Pie</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <div><div class="axis-label">X-Axis</div><select class="axis-select" id="xColSelect"></select></div>
+          <div><div class="axis-label">Y-Axis (numeric)</div><select class="axis-select" id="yColSelect"></select></div>
+        </div>
+      </div>
+      <button class="btn-download" id="btnDL" onclick="downloadReport()">
+        <i class="fas fa-download"></i><span id="dlText">Download Report</span>
+      </button>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-title"><i class="fas fa-history"></i>Recent Queries</div>
+      <div id="historyList">
+        <div class="no-history">
+          <i class="fas fa-clock" style="font-size:26px;opacity:.15;display:block;margin-bottom:8px"></i>
+          No queries yet.<br>Your history appears here.
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-title"><i class="fas fa-lightbulb" style="color:var(--gold)"></i>Tips</div>
+      <ul class="tips-list">
+        <li>Mention store names for filtered results</li>
+        <li>Use natural ranges: "last 30 days", "Jan 2025"</li>
+        <li>Ask for sums, averages, or counts naturally</li>
+        <li>Edit the SQL before downloading</li>
+        <li>Preview data before exporting</li>
+        <li>Chart PNG is ideal for presentations</li>
+        <li>Ctrl+Enter generates instantly</li>
+        <li>Full Screen for wide tables</li>
+      </ul>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-title"><i class="fas fa-database"></i>Available Stores</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        {% set stores=['Santacruz','Delhi','Pitampura','Ahmedabad','Surat','Hyderabad','Bangalore','Indore','Kalaghoda','Ludhiana','Chennai','Chhatarpur'] %}
+        {% for s in stores %}
+        <span class="store-pill">{{s}}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<!-- FULLSCREEN -->
+<div class="fs-overlay" id="fsOverlay">
+  <div class="fs-header">
+    <div style="font-weight:700;font-size:14px;color:#fff"><i class="fas fa-table me-2" style="color:var(--accent)"></i>Full Data View</div>
+    <span id="fsCount" style="font-size:12px;color:var(--muted)"></span>
+    <button class="btn-close-fs" onclick="closeFS()"><i class="fas fa-compress me-1"></i>Close</button>
+  </div>
+  <div class="fs-body">
+    <div class="table-wrap" style="max-height:none">
+      <table class="data-table"><thead id="fsHead"></thead><tbody id="fsBody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CANVAS ANIMATION — REAL SHOOTING STARS
+═══════════════════════════════════════════ -->
+<script>
+(function () {
+  const canvas = document.getElementById('bgCanvas');
+  const ctx    = canvas.getContext('2d');
+
+  /* ── Symbol pool ─────────────────────────────────── */
+  const POOL = [
+    '0','1','2','3','4','5','6','7','8','9',
+    '42','100','999','404','786','2025','3.14','2.71',
+    '10K','25L','1Cr','5Cr','99%','₹50K','₹1L','₹5Cr',
+    'SELECT','FROM','WHERE','JOIN','GROUP BY','SUM()',
+    'AVG()','COUNT(*)','MAX()','MIN()','ORDER BY','DISTINCT',
+    'Σ','∫','π','∞','√','Δ','μ','σ','λ','θ','α','β','Ω','∂',
+    '{ }','[ ]','</>','=>','&&','||','!==','++','**',
+    'AI','ML','DB','API','LLM','NLP','ETL',
+    'pandas','numpy','schema','query','neural','tensor',
+  ];
+
+  /* ── Vivid colours ───────────────────────────────── */
+  const COLORS = [
+    [0,   220, 255],  // electric cyan
+    [140,  80, 255],  // purple
+    [0,   255, 140],  // neon green
+    [255, 210,   0],  // gold
+    [255,  70, 160],  // hot pink
+    [80,  160, 255],  // sky blue
+    [255, 110,  30],  // orange
+    [170, 255,  60],  // lime
+    [255,  50,  80],  // red
+    [50,  240, 210],  // teal
+    [255, 160, 255],  // lavender
+    [255, 255, 100],  // yellow
+  ];
+
+  let W, H;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* ───────────────────────────────────────────────────
+     ShootingStar — appears, glows, accelerates, vanishes
+  ─────────────────────────────────────────────────── */
+  class ShootingStar {
+    constructor() { this.init(); }
+
+    init() {
+      this.sym  = POOL[Math.floor(Math.random() * POOL.length)];
+      const col = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.r = col[0]; this.g = col[1]; this.b = col[2];
+
+      /* font size — large so clearly readable */
+      this.size = Math.random() * 20 + 22;   // 22–42 px
+
+      /* ── spawn from one of the 4 edges ── */
+      const edge = Math.floor(Math.random() * 4);
+      const pad  = 60;
+      if (edge === 0) {                                          // top edge
+        this.x  = pad + Math.random() * (W - pad * 2);
+        this.y  = -pad;
+        this.ax = (Math.random() - 0.5) * 0.012;
+        this.ay = Math.random() * 0.04 + 0.025;   // downward accel
+      } else if (edge === 1) {                                   // right edge
+        this.x  = W + pad;
+        this.y  = pad + Math.random() * (H - pad * 2);
+        this.ax = -(Math.random() * 0.04 + 0.025);// leftward accel
+        this.ay = (Math.random() - 0.5) * 0.012;
+      } else if (edge === 2) {                                   // bottom edge
+        this.x  = pad + Math.random() * (W - pad * 2);
+        this.y  = H + pad;
+        this.ax = (Math.random() - 0.5) * 0.012;
+        this.ay = -(Math.random() * 0.04 + 0.025);// upward accel
+      } else {                                                   // left edge
+        this.x  = -pad;
+        this.y  = pad + Math.random() * (H - pad * 2);
+        this.ax = Math.random() * 0.04 + 0.025;   // rightward accel
+        this.ay = (Math.random() - 0.5) * 0.012;
+      }
+
+      /* initial velocity — very slow (almost still) */
+      this.vx = this.ax * 2;
+      this.vy = this.ay * 2;
+
+      /* life phases:
+         APPEAR  → alpha ramps up   (star appears)
+         CRUISE  → moves at mid speed
+         RUSH    → acceleration kicks in hard
+         FADE    → alpha drops to 0 (disappears)         */
+      this.phase    = 'APPEAR';
+      this.alpha    = 0;
+      this.maxAlpha = Math.random() * 0.35 + 0.65;  // 0.65–1.0
+
+      /* how long each phase lasts (frames) */
+      this.appearDur = Math.floor(Math.random() * 30 + 20);   // 20–50 f
+      this.cruiseDur = Math.floor(Math.random() * 60 + 40);   // 40–100 f
+      this.rushDur   = Math.floor(Math.random() * 40 + 30);   // 30–70 f
+      this.fadeDur   = Math.floor(Math.random() * 25 + 15);   // 15–40 f
+      this.phaseF    = 0;  // frames in current phase
+
+      /* trail storage */
+      this.trail = [];
+      this.TLEN  = 22;
+
+      this.dead = false;
+    }
+
+    update() {
+      this.phaseF++;
+
+      /* ── phase transitions ── */
+      if (this.phase === 'APPEAR' && this.phaseF >= this.appearDur) {
+        this.phase = 'CRUISE'; this.phaseF = 0;
+      } else if (this.phase === 'CRUISE' && this.phaseF >= this.cruiseDur) {
+        this.phase = 'RUSH';   this.phaseF = 0;
+      } else if (this.phase === 'RUSH'   && this.phaseF >= this.rushDur) {
+        this.phase = 'FADE';   this.phaseF = 0;
+      } else if (this.phase === 'FADE'   && this.phaseF >= this.fadeDur) {
+        this.dead = true; return;
+      }
+
+      /* ── alpha control ── */
+      if (this.phase === 'APPEAR') {
+        this.alpha = Math.min((this.phaseF / this.appearDur) * this.maxAlpha, this.maxAlpha);
+      } else if (this.phase === 'FADE') {
+        this.alpha = Math.max(this.maxAlpha * (1 - this.phaseF / this.fadeDur), 0);
+      } else {
+        this.alpha = this.maxAlpha;
+      }
+
+      /* ── velocity / acceleration ── */
+      if (this.phase === 'CRUISE') {
+        /* gentle constant speed — small accel */
+        this.vx += this.ax * 0.3;
+        this.vy += this.ay * 0.3;
+      } else if (this.phase === 'RUSH' || this.phase === 'FADE') {
+        /* full acceleration — gets noticeably faster every frame */
+        const boost = 1 + this.phaseF * 0.04;  // ramps up hard
+        this.vx += this.ax * boost;
+        this.vy += this.ay * boost;
+      }
+      /* APPEAR: vx/vy stay near zero — star materialises in place */
+
+      /* save trail */
+      this.trail.push({ x: this.x, y: this.y, a: this.alpha });
+      if (this.trail.length > this.TLEN) this.trail.shift();
+
+      this.x += this.vx;
+      this.y += this.vy;
+    }
+
+    draw() {
+      if (this.alpha <= 0) return;
+
+      /* ── comet tail ─────────────────────────────── */
+      for (let i = 0; i < this.trail.length; i++) {
+        const t   = this.trail[i];
+        const pct = (i + 1) / this.trail.length;   // 0 = oldest tail end, 1 = head
+        const ta  = pct * pct * t.a * 0.6;
+        const ts  = Math.max(this.size * pct * 0.7, 4);
+
+        if (ta < 0.01) continue;
+
+        ctx.save();
+        ctx.font         = `800 ${ts}px 'Cascadia Code','Consolas',monospace`;
+        ctx.textAlign    = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor  = `rgba(${this.r},${this.g},${this.b},${ta})`;
+        ctx.shadowBlur   = 12 * pct;
+        ctx.fillStyle    = `rgba(${this.r},${this.g},${this.b},${ta})`;
+        ctx.fillText(this.sym, t.x, t.y);
+        ctx.restore();
+      }
+
+      /* ── head — bright glowing symbol ───────────── */
+      ctx.save();
+      ctx.textAlign    = 'center';
+      ctx.textBaseline = 'middle';
+
+      /* outer glow pass */
+      ctx.font        = `800 ${this.size}px 'Cascadia Code','Consolas',monospace`;
+      ctx.shadowColor = `rgba(${this.r},${this.g},${this.b},1)`;
+      ctx.shadowBlur  = 28;
+      ctx.fillStyle   = `rgba(${this.r},${this.g},${this.b},${this.alpha})`;
+      ctx.fillText(this.sym, this.x, this.y);
+
+      /* white-hot centre — gives the "star" look */
+      ctx.shadowColor = 'rgba(255,255,255,0.85)';
+      ctx.shadowBlur  = 10;
+      ctx.fillStyle   = `rgba(255,255,255,${this.alpha * 0.6})`;
+      ctx.fillText(this.sym, this.x, this.y);
+
+      ctx.restore();
+    }
+  }
+
+  /* ───────────────────────────────────────────────────
+     Spawner — controls HOW MANY stars exist at once
+     and randomises the gaps between new ones
+  ─────────────────────────────────────────────────── */
+  const MAX_LIVE   = 4;          // at most 4 stars on screen at once
+  const MIN_LIVE   = 1;          // at least 1 always eventually
+  let   active     = [];         // currently living stars
+  let   spawnTimer = 0;          // frames until next spawn attempt
+  let   spawnGap   = 40;         // current gap (frames) — randomised each time
+
+  function scheduleNextSpawn() {
+    /* random gap: 20–90 frames ≈ 0.3–1.5 seconds at 60fps */
+    spawnGap   = Math.floor(Math.random() * 70 + 20);
+    spawnTimer = spawnGap;
+  }
+  scheduleNextSpawn();
+
+  function spawnIfNeeded() {
+    spawnTimer--;
+    if (spawnTimer <= 0) {
+      if (active.length < MAX_LIVE) {
+        /* spawn 1, 2 or 3 at once randomly (burst effect) */
+        const burst = active.length === 0
+          ? Math.floor(Math.random() * 3) + 1   // if screen empty: 1–3
+          : 1;                                   // otherwise just 1
+        for (let i = 0; i < burst; i++) {
+          active.push(new ShootingStar());
+        }
+      }
+      scheduleNextSpawn();
+    }
+  }
+
+  /* ── Main loop ───────────────────────────────────── */
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+
+    spawnIfNeeded();
+
+    /* update & draw all active stars, remove dead ones */
+    active = active.filter(s => {
+      s.update();
+      if (!s.dead) s.draw();
+      return !s.dead;
+    });
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+})();
+</script>
+
+<!-- ═══════════════════════════════════════
+     APP LOGIC
+═══════════════════════════════════════ -->
+<script>
+Chart.defaults.color       = '#94A3B8';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+Chart.defaults.font.family = "'Segoe UI',system-ui,sans-serif";
+
+const PALETTE = ['#38BDF8','#818CF8','#34D399','#FBBF24','#F472B6',
+                 '#F87171','#A78BFA','#6EE7B7','#FCD34D','#FB7185','#67E8F9','#A5F3FC'];
+
+let currentSQL='', currentColumns=[], currentRows=[], pChart=null;
+let aiChart='bar', aiX=null, aiY=null, sortState={col:-1,asc:true};
+let history=JSON.parse(localStorage.getItem('air_hist_v3')||'[]');
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtN(n){return Number(n).toLocaleString('en-IN');}
+function toWords(n){
+  n=Math.round(n);
+  const c=Math.floor(n/10000000),l=Math.floor((n%10000000)/100000);
+  let p=[];
+  if(c)p.push(c+(c===1?' Crore':' Crores'));
+  if(l)p.push(l+(l===1?' Lakh':' Lakhs'));
+  return p.join(' ')||fmtN(n);
+}
+function isNum(v){return v!==null&&v!==''&&!isNaN(+v);}
+function updateChar(el){document.getElementById('charCount').textContent=el.value.length+' / 800';}
+function useEx(el){const t=document.getElementById('queryInput');t.value=el.textContent.trim();updateChar(t);t.focus();}
+
+// ── Steps ──────────────────────────────────────────────────────────────────
+function setStep(n){
+  for(let i=1;i<=4;i++){
+    const el=document.getElementById('step'+i);
+    const sn=document.getElementById('s'+i+'n');
+    el.classList.remove('active','done');
+    if(i<n){el.classList.add('done');sn.innerHTML='<i class="fas fa-check" style="font-size:9px"></i>';}
+    else if(i===n){el.classList.add('active');sn.textContent=i;}
+    else sn.textContent=i;
+  }
+}
+
+// ── Alerts ─────────────────────────────────────────────────────────────────
+function showAlert(id,type,msg){
+  const ic={error:'exclamation-circle',success:'check-circle',info:'info-circle'};
+  document.getElementById(id).innerHTML=`<div class="alert-box ${type}"><i class="fas fa-${ic[type]}"></i><span>${msg}</span></div>`;
+}
+function clearAlert(id){document.getElementById(id).innerHTML='';}
+
+// ── History ─────────────────────────────────────────────────────────────────
+function saveHistory(desc,sql){
+  history.unshift({desc,sql,time:new Date().toLocaleTimeString()});
+  if(history.length>20)history.pop();
+  localStorage.setItem('air_hist_v3',JSON.stringify(history));
+  renderHistory();
+}
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  if(!history.length){list.innerHTML='<div class="no-history"><i class="fas fa-clock" style="font-size:26px;opacity:.15;display:block;margin-bottom:8px"></i>No queries yet.</div>';return;}
+  list.innerHTML=history.slice(0,10).map((h,i)=>`
+    <div class="hist-item" onclick="loadHist(${i})">
+      <div class="hist-desc">${esc(h.desc)}</div>
+      <div class="hist-time"><i class="fas fa-clock me-1"></i>${h.time}</div>
+    </div>`).join('');
+}
+function loadHist(i){
+  const h=history[i];
+  document.getElementById('queryInput').value=h.desc;
+  updateChar(document.getElementById('queryInput'));
+  showSQL(h.sql,'',aiChart,null,null,h.desc);
+  setStep(2);
+}
+
+// ── Step 1: Generate ────────────────────────────────────────────────────────
+async function generateSQL(){
+  const desc=document.getElementById('queryInput').value.trim();
+  if(!desc){showAlert('globalAlert','error','Please describe the report you want.');return;}
+  clearAlert('globalAlert');
+  document.getElementById('btnGenerate').disabled=true;
+  document.getElementById('genText').textContent='Generating…';
+  document.getElementById('aiThinking').classList.add('visible');
+  try{
+    const r=await fetch('/ai-report/generate-sql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:desc})});
+    const d=await r.json();
+    if(!d.success){showAlert('globalAlert','error',d.error+(d.install_hint?`<br><code>${d.install_hint}</code>`:''));return;}
+    aiChart=d.suggested_chart||'bar'; aiX=d.x_column||null; aiY=d.y_column||null;
+    showSQL(d.sql,d.explanation,aiChart,aiX,aiY,d.report_title||desc.substring(0,60));
+    saveHistory(desc,d.sql); setStep(2);
+  }catch(e){showAlert('globalAlert','error','Network error. Please try again.');}
+  finally{
+    document.getElementById('btnGenerate').disabled=false;
+    document.getElementById('genText').textContent='Generate with AI';
+    document.getElementById('aiThinking').classList.remove('visible');
+  }
+}
+
+function showSQL(sql,expl,chartType,xCol,yCol,title){
+  currentSQL=sql;
+  document.getElementById('sqlEditor').value=sql;
+  const exp=document.getElementById('sqlExplanation');
+  if(expl){document.getElementById('explanationText').textContent=expl;exp.style.display='flex';}
+  else exp.style.display='none';
+  document.getElementById('reportTitle').value=title||'';
+  document.getElementById('sqlPanel').classList.add('visible');
+  ['previewPanel','downloadPanel','chartPreviewCard','insightsPanel'].forEach(id=>document.getElementById(id).classList.remove('visible'));
+  document.querySelectorAll('.ctype-btn').forEach(b=>b.classList.toggle('selected',b.dataset.type===chartType));
+}
+
+// ── Step 2: Preview ─────────────────────────────────────────────────────────
+async function previewData(){
+  const sql=document.getElementById('sqlEditor').value.trim();
+  if(!sql){showAlert('previewAlert','error','SQL is empty.');return;}
+  clearAlert('previewAlert');
+  document.getElementById('previewPanel').classList.add('visible');
+  document.getElementById('previewBody').innerHTML=`<tr><td colspan="20" style="text-align:center;padding:40px;color:var(--muted)"><i class="fas fa-spinner fa-spin me-2"></i>Querying database…</td></tr>`;
+  document.getElementById('previewHead').innerHTML='';
+  try{
+    const r=await fetch('/ai-report/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sql})});
+    const d=await r.json();
+    if(!d.success){showAlert('previewAlert','error',d.error);document.getElementById('previewBody').innerHTML='';return;}
+    currentColumns=d.columns; currentRows=d.rows; sortState={col:-1,asc:true};
+    renderTable(d.columns,d.rows,'previewHead','previewBody');
+    document.getElementById('previewMeta').textContent=d.rows.length+' rows shown';
+    document.getElementById('filteredCount').textContent='';
+    buildAxes(d.columns); renderPChart();
+    buildInsights(d.columns,d.rows);
+    showDL(); setStep(3);
+  }catch(e){showAlert('previewAlert','error','Network error.');}
+}
+
+// ── Table ───────────────────────────────────────────────────────────────────
+function renderTable(cols,rows,hId,bId){
+  document.getElementById(hId).innerHTML='<tr>'+cols.map((c,i)=>`
+    <th id="th_${i}" onclick="sortBy(${i})">
+      ${c.replace(/_/g,' ')}
+      <span class="sort-icon"><i class="fas fa-sort"></i></span>
+    </th>`).join('')+'</tr>';
+  renderRows(rows,bId);
+}
+function renderRows(rows,bId){
+  document.getElementById(bId).innerHTML=rows.map(row=>
+    '<tr>'+row.map((v,ci)=>{
+      if(v===null)return'<td><span class="null-val">—</span></td>';
+      const s=String(v);
+      return`<td title="${esc(s)}" class="${isNum(v)&&ci>0?'num-val':''}">${esc(s)}</td>`;
+    }).join('')+'</tr>'
+  ).join('')||`<tr><td colspan="${currentColumns.length}" style="text-align:center;padding:24px;color:var(--muted)">No data</td></tr>`;
+}
+function filterTable(q){
+  const rows=q?currentRows.filter(r=>r.some(v=>v!==null&&String(v).toLowerCase().includes(q.toLowerCase()))):currentRows;
+  renderRows(rows,'previewBody');
+  document.getElementById('filteredCount').textContent=q?`${rows.length} of ${currentRows.length}`:'';
+}
+function sortBy(ci){
+  if(sortState.col===ci)sortState.asc=!sortState.asc;else{sortState.col=ci;sortState.asc=true;}
+  const rows=[...currentRows].sort((a,b)=>{
+    const va=a[ci],vb=b[ci];
+    if(va===null)return 1; if(vb===null)return -1;
+    if(isNum(va)&&isNum(vb))return sortState.asc?+va-+vb:+vb-+va;
+    return sortState.asc?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
+  });
+  document.querySelectorAll('[id^="th_"]').forEach(th=>{th.classList.remove('sort-asc','sort-desc');th.querySelector('.sort-icon').innerHTML='<i class="fas fa-sort"></i>';});
+  const th=document.getElementById('th_'+ci);
+  th.classList.add(sortState.asc?'sort-asc':'sort-desc');
+  th.querySelector('.sort-icon').innerHTML=`<i class="fas fa-sort-${sortState.asc?'up':'down'}"></i>`;
+  renderRows(rows,'previewBody');
+}
+
+// ── Fullscreen ──────────────────────────────────────────────────────────────
+function openFS(){
+  document.getElementById('fsOverlay').classList.add('visible');
+  document.getElementById('fsCount').textContent=currentRows.length+' rows';
+  renderTable(currentColumns,currentRows,'fsHead','fsBody');
+}
+function closeFS(){document.getElementById('fsOverlay').classList.remove('visible');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFS();});
+
+// ── Insights ────────────────────────────────────────────────────────────────
+const CURRENCY_RE=/amount|value|_amt|charges|price|fee|revenue|sales|final|advance|pending|extra|courier|return|cn_amt|karigar/i;
+function isCurrCol(name){return CURRENCY_RE.test(name);}
+function fmtInsight(val,isCurr){
+  if(isCurr) return '₹'+toWords(val);
+  // If it looks like a large integer count use locale, otherwise fixed 2 decimals
+  return Number.isInteger(val)||Math.abs(val)>=1?fmtN(Math.round(val)):val.toFixed(2);
+}
+
+function buildInsights(cols,rows){
+  if(!rows.length)return;
+  document.getElementById('insightsPanel').classList.add('visible');
+
+  // Use up to 100 rows for column type detection
+  const sample=rows.slice(0,Math.min(rows.length,100));
+  const numCols=cols.map((c,i)=>({c,i})).filter(({i})=>
+    sample.filter(r=>isNum(r[i])).length > sample.length*0.5
+  );
+  const txtCols=cols.map((c,i)=>({c,i})).filter(({i})=>!numCols.find(n=>n.i===i));
+
+  // Prefer currency columns; fall back to first numeric col
+  const currCols=numCols.filter(({c})=>isCurrCol(c));
+  const primaryCol=currCols[0]||numCols[0]||null;
+  const isCurr=primaryCol&&isCurrCol(primaryCol.c);
+
+  const chips=[
+    {val:fmtN(rows.length),lbl:'Preview Rows'},
+    {val:cols.length,lbl:'Columns'},
+  ];
+
+  if(primaryCol){
+    const ni=primaryCol.i;
+    const vals=rows.map(r=>+r[ni]).filter(v=>!isNaN(v));
+    if(vals.length){
+      const sum=vals.reduce((a,b)=>a+b,0);
+      const avg=sum/vals.length;
+      const max=Math.max(...vals);
+      chips.push({val:fmtInsight(sum,isCurr),  lbl:primaryCol.c.replace(/_/g,' ')+' Total'});
+      chips.push({val:fmtInsight(avg,isCurr),  lbl:'Average'});
+      chips.push({val:fmtInsight(max,isCurr),  lbl:'Maximum'});
+    }
+  }
+
+  if(txtCols.length){
+    const ti=txtCols[0].i;
+    const unique=new Set(rows.map(r=>r[ti]).filter(v=>v!==null)).size;
+    chips.push({val:fmtN(unique),lbl:'Unique '+txtCols[0].c.replace(/_/g,' ')});
+  }
+
+  document.getElementById('insightGrid').innerHTML=chips.map(c=>`
+    <div class="insight-chip">
+      <div class="ic-val">${c.val}</div>
+      <div class="ic-lbl">${c.lbl}</div>
+    </div>`).join('');
+
+  if(rows.length){
+    const numSumm=primaryCol?(()=>{
+      const ni=primaryCol.i,vals=rows.map(r=>+r[ni]).filter(v=>!isNaN(v));
+      if(!vals.length)return'';
+      const sum=vals.reduce((a,b)=>a+b,0);
+      return`The <strong>${primaryCol.c.replace(/_/g,' ')}</strong> totals <strong>${fmtInsight(sum,isCurrCol(primaryCol.c))}</strong>. `;
+    })():'';
+    const topVal=txtCols.length?(()=>{
+      const ti=txtCols[0].i,freq={};
+      rows.forEach(r=>{const v=r[ti]||'N/A';freq[v]=(freq[v]||0)+1;});
+      const top=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
+      return top?`Top <strong>${txtCols[0].c.replace(/_/g,' ')}</strong>: <strong>${esc(top[0])}</strong> (${fmtN(top[1])} times). `:'';
+    })():'';
+    document.getElementById('narrativeText').innerHTML=`Preview shows <strong>${fmtN(rows.length)} rows</strong> × <strong>${cols.length} columns</strong>. ${numSumm}${topVal}Use the chart preview below to visualise, or export directly.`;
+    document.getElementById('aiNarrative').style.display='block';
+  }
+}
+
+// ── Chart Preview ────────────────────────────────────────────────────────────
+function buildAxes(cols){
+  const opts=cols.map(c=>`<option value="${c}">${c.replace(/_/g,' ')}</option>`).join('');
+  ['xColPreview','yColPreview','xColSelect','yColSelect'].forEach(id=>{document.getElementById(id).innerHTML=opts;});
+  if(aiX){document.getElementById('xColPreview').value=aiX;document.getElementById('xColSelect').value=aiX;}
+  if(aiY){document.getElementById('yColPreview').value=aiY;document.getElementById('yColSelect').value=aiY;}
+  else{
+    const ci=cols.findIndex((c,i)=>currentRows.slice(0,5).some(r=>isNum(r[i]))&&i>0);
+    if(ci>=0){document.getElementById('yColPreview').value=cols[ci];document.getElementById('yColSelect').value=cols[ci];}
+  }
+}
+function switchTab(el){
+  document.querySelectorAll('#previewTabs .chart-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); renderPChart();
+}
+function renderPChart(){
+  document.getElementById('chartPreviewCard').classList.add('visible');
+  if(!currentRows.length)return;
+  if(pChart){pChart.destroy();pChart=null;}
+  const ct=document.querySelector('#previewTabs .chart-tab.active')?.dataset.type||'bar';
+  const xCol=document.getElementById('xColPreview').value;
+  const yCol=document.getElementById('yColPreview').value;
+  const xi=currentColumns.indexOf(xCol),yi=currentColumns.indexOf(yCol);
+  const MAX=40;
+  const labels=currentRows.slice(0,MAX).map(r=>String(r[xi]??''));
+  const values=currentRows.slice(0,MAX).map(r=>isNum(r[yi])?+r[yi]:0);
+  const isPie=ct==='pie'||ct==='doughnut';
+  const ctx=document.getElementById('previewChart').getContext('2d');
+  let bgColor;
+  if(!isPie){
+    const g=ctx.createLinearGradient(0,0,0,320);
+    g.addColorStop(0,'rgba(56,189,248,0.55)');
+    g.addColorStop(1,'rgba(56,189,248,0.05)');
+    bgColor=ct==='line'?g:PALETTE.map(c=>c+'BB');
+  } else bgColor=PALETTE;
+
+  pChart=new Chart(ctx,{
+    type:ct,
+    data:{
+      labels,
+      datasets:[{
+        label:yCol.replace(/_/g,' '),
+        data:values,
+        backgroundColor:bgColor,
+        borderColor:isPie?PALETTE.map(c=>c+'30'):PALETTE[0],
+        borderWidth:isPie?2:2,
+        borderRadius:isPie?0:6,
+        borderSkipped:false,
+        tension:0.4,fill:ct==='line',
+        pointRadius:ct==='line'?4:0,pointHoverRadius:7,
+        pointBackgroundColor:'#38BDF8',
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:isPie?'point':'index',intersect:false},
+      animation:{duration:600,easing:'easeOutQuart'},
+      plugins:{
+        legend:{display:isPie,position:'bottom',labels:{padding:12,font:{size:11},color:'#94A3B8'}},
+        tooltip:{
+          backgroundColor:'rgba(2,8,23,0.92)',
+          borderColor:'rgba(56,189,248,0.2)',borderWidth:1,
+          titleColor:'#E2E8F0',bodyColor:'#94A3B8',padding:12,
+          callbacks:{label:c=>'  '+yCol.replace(/_/g,' ')+': '+Number(c.raw).toLocaleString('en-IN')}
+        }
+      },
+      scales:isPie?{}:{
+        x:{grid:{display:false},ticks:{font:{size:10},color:'#64748B',maxRotation:40}},
+        y:{beginAtZero:true,grid:{color:'rgba(255,255,255,0.04)'},ticks:{font:{size:11},color:'#64748B',
+          callback:v=>v>=1e7?(v/1e7).toFixed(1)+'Cr':v>=1e5?(v/1e5).toFixed(1)+'L':v>=1e3?(v/1e3).toFixed(1)+'K':v}}
+      }
+    }
+  });
+}
+
+// ── Download Panel ──────────────────────────────────────────────────────────
+function showDL(){
+  document.getElementById('downloadPanel').classList.add('visible');
+  document.querySelectorAll('.ctype-btn').forEach(b=>b.classList.toggle('selected',b.dataset.type===aiChart));
+  setTimeout(()=>document.getElementById('downloadPanel').scrollIntoView({behavior:'smooth',block:'start'}),200);
+  setStep(4);
+}
+function scrollDL(){document.getElementById('downloadPanel').classList.add('visible');document.getElementById('downloadPanel').scrollIntoView({behavior:'smooth'});}
+function selFmt(el){
+  document.querySelectorAll('.format-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('chartSettings').classList.toggle('visible',el.dataset.fmt==='png');
+}
+function selCType(el){document.querySelectorAll('.ctype-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');}
+
+async function downloadReport(){
+  const sql=document.getElementById('sqlEditor').value.trim();
+  if(!sql){showAlert('downloadAlert','error','SQL is empty.');return;}
+  const fmt=document.querySelector('.format-card.selected')?.dataset.fmt||'csv';
+  const ct=document.querySelector('.ctype-btn.selected')?.dataset.type||'bar';
+  const title=document.getElementById('reportTitle').value.trim()||'KALKI AI Report';
+  const xCol=document.getElementById('xColSelect').value;
+  const yCol=document.getElementById('yColSelect').value;
+  clearAlert('downloadAlert');
+  document.getElementById('btnDL').disabled=true;
+  document.getElementById('dlText').textContent='Preparing…';
+  try{
+    const res=await fetch('/ai-report/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sql,format:fmt,title,chart_type:ct,x_column:xCol,y_column:yCol})});
+    if(!res.ok){const e=await res.json().catch(()=>({error:'Download failed'}));showAlert('downloadAlert','error',e.error||'Download failed');return;}
+    const ct2=res.headers.get('Content-Type')||'';
+    if(ct2.includes('application/json')){const e=await res.json();showAlert('downloadAlert','error',e.error||'Download failed');return;}
+    const blob=await res.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    const ext={csv:'csv',xlsx:'xlsx',pdf:'pdf',png:'png'}[fmt]||fmt;
+    const ts=new Date().toISOString().slice(0,19).replace(/:/g,'-');
+    a.href=url;a.download=`kalki_report_${ts}.${ext}`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    showAlert('downloadAlert','success',`✓ Report downloaded as ${ext.toUpperCase()} successfully.`);
+  }catch(e){showAlert('downloadAlert','error','Network error.');}
+  finally{document.getElementById('btnDL').disabled=false;document.getElementById('dlText').textContent='Download Report';}
+}
+
+function copySQL(){
+  navigator.clipboard.writeText(document.getElementById('sqlEditor').value)
+    .then(()=>{showAlert('globalAlert','success','SQL copied to clipboard.');setTimeout(()=>clearAlert('globalAlert'),2500);});
+}
+function resetAll(){
+  ['sqlPanel','previewPanel','downloadPanel','chartPreviewCard','insightsPanel'].forEach(id=>document.getElementById(id).classList.remove('visible'));
+  currentSQL='';currentColumns=[];currentRows=[];setStep(1);
+  document.getElementById('queryInput').focus();
+}
+
+document.getElementById('queryInput').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')generateSQL();});
+
+renderHistory(); setStep(1);
+</script>
+</body>
+</html>

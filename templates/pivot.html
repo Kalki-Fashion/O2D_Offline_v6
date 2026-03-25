@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rack Management - KALKI O2D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --nav-gradient: linear-gradient(to right, #cacaca 0%, #1c1c1c 40%);
+            --border-radius: 20px;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            font-size: 13px;
+            padding-top: 60px;
+        }
+
+        /* EXACT NAVIGATION FROM PIVOT */
+        .navbar-custom {
+            background: var(--nav-gradient);
+            box-shadow: var(--shadow);
+            padding: 0.25rem 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-custom .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .navbar-center {
+            display: flex;
+            justify-content: center;
+            flex: 2;
+        }
+
+        .navbar-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex: 1;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1c1c1c !important;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            margin: 0;
+            text-decoration: none;
+        }
+
+        .store-badge {
+            background: var(--primary-gradient);
+            color: white !important;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            padding: 0.3rem 0.8rem !important;
+            margin: 0 0.4rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 0.5rem;
+        }
+
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        /* CENTERED FILTER BAR */
+        .filter-bar {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 6px 12px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 5px;
+            background: rgba(255,255,255,0.9);
+            font-size: 13px;
+        }
+
+        .filter-group select {
+            min-width: 200px;
+        }
+
+        .filter-group input {
+            min-width: 250px;
+        }
+
+        .btn-search,
+        .btn-export {
+            padding: 6px 18px;
+            font-size: 13px;
+            border-radius: 20px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .btn-search {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-export {
+            background: #17a2b8;
+            color: white;
+        }
+
+        /* MAIN CONTAINER */
+        .main-container {
+            padding: 20px 30px 30px;
+        }
+
+        /* RACK SECTION */
+        .rack-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .rack-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rack-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .rack-header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .select-all-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-clear {
+            padding: 6px 18px;
+            font-size: 13px;
+            border-radius: 20px;
+            font-weight: 600;
+            border: none;
+            background: #dc3545;
+            color: white;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: calc(100vh - 280px);
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .orders-table thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .orders-table th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #dee2e6;
+            white-space: nowrap;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .orders-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .orders-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .orders-table tbody tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        .orders-table tbody tr:nth-child(even):hover {
+            background: #f8f9fa;
+        }
+
+        /* IMAGE THUMBNAIL */
+        .img-thumbnail-cell img {
+            max-width: 60px;
+            max-height: 60px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .img-thumbnail-cell img:hover {
+            transform: scale(1.5);
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* CHECKBOX */
+        .select-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* PAGINATION */
+        .pagination-controls {
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pagination-info {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .pagination-buttons button {
+            margin: 0 5px;
+        }
+
+        /* LOADING */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            background: white;
+            padding: 40px 60px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .loading-spinner .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            margin: 20px 30px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Fixed Navigation -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <div class="navbar-left">
+            <a class="navbar-brand" href="/">KALKI</a>
+            <span class="store-badge">
+                <i class="fas fa-map-marker-alt fa-xs me-1"></i>
+                {{ user_store|upper }}
+            </span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-center">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-entry">
+                            <i class="fas fa-plus-circle me-1"></i>Order Entry
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/order-management">
+                            <i class="fas fa-tasks me-1"></i>Order Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/new-pivot">
+                            <i class="fas fa-chart-bar me-1"></i>Pivot
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pivot">
+                            <i class="fas fa-archive me-1"></i>Rack
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('crm_trial.crm_trial') }}">
+                            <i class="fas fa-phone me-1"></i>Trial
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/forecast"><i class="fas fa-chart-line me-1"></i>Forecast</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <ul class="navbar-nav">
+                <li><a class="nav-link" href="/support"><i class="fas fa-headset me-2"></i>Support</a></li>
+                {% if session.role in ['admin', 'manager'] %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/console">
+                        <i class="fas fa-cogs me-1"></i>Console
+                    </a>
+                </li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i><span>{{ user_name }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    <!-- Centered Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label><i class="fas fa-store me-1"></i> Store:</label>
+            <select id="storeSelect" class="form-select">
+                <option value="">Select Store</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fas fa-archive me-1"></i> Rack:</label>
+            <select id="rackSelect" class="form-select" disabled>
+                <option value="">Select Rack</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fas fa-search me-1"></i> Search:</label>
+            <input type="text" id="searchInput" class="form-control" placeholder="Order Invoice / Client Number" disabled>
+        </div>
+
+        <button class="btn btn-search" onclick="performSearch()" id="searchBtn" disabled>
+            <i class="fas fa-search"></i> Search
+        </button>
+
+        <button class="btn btn-export" onclick="exportToCSV()" id="exportBtn" disabled>
+            <i class="fas fa-file-excel"></i> Export All
+        </button>
+    </div>
+
+    <!-- Error Alert -->
+    <div id="errorAlert" class="alert alert-danger hidden"></div>
+    <div id="successAlert" class="alert alert-success hidden"></div>
+
+    <!-- Rack Orders Container -->
+    <div class="main-container">
+        <div class="rack-container">
+            <div class="rack-header">
+                <h2><i class="fas fa-archive me-2"></i>Rack Orders (<span id="orderCount">0</span>)</h2>
+                <div class="rack-header-right">
+                    <div class="select-all-group">
+                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" style="width: 18px; height: 18px; cursor: pointer;">
+                        <label for="selectAll" style="margin: 0; cursor: pointer; font-size: 13px;">Select All</label>
+                    </div>
+                    <button class="btn btn-clear" onclick="clearSelectedRacks()" id="clearBtn" disabled>
+                        <i class="fas fa-trash"></i> Clear Selected Racks
+                    </button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Rack</th>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>EDD</th>
+                            <th>Order Invoice</th>
+                            <th>Invoice Converted</th>
+                            <th>SG Code</th>
+                            <th>Sale Category</th>
+                            <th width="80" style="text-align: center;">Select</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr><td colspan="10" class="text-center">Select a store and rack to view orders</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-controls hidden" id="paginationControls">
+                <div class="pagination-info" id="paginationInfo"></div>
+                <div class="pagination-buttons" id="paginationButtons"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary"></div>
+            <div style="margin-top: 15px; font-weight: 600;">Loading...</div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentStore = '';
+        let currentRack = '';
+        let currentPage = 1;
+        let totalPages = 1;
+        let allOrdersData = []; // Store all orders for export
+        let isSearchMode = false;
+
+        $(document).ready(function() {
+            loadStores();
+            
+            $('#storeSelect').on('change', function() {
+                currentStore = $(this).val();
+                if (currentStore) {
+                    loadRacks();
+                    $('#searchInput').prop('disabled', false);
+                    $('#searchBtn').prop('disabled', false);
+                } else {
+                    $('#rackSelect').prop('disabled', true).html('<option value="">Select Rack</option>');
+                    $('#searchInput').prop('disabled', true);
+                    $('#searchBtn').prop('disabled', true);
+                }
+            });
+
+            $('#rackSelect').on('change', function() {
+                currentRack = $(this).val();
+                if (currentRack) {
+                    isSearchMode = false;
+                    loadRackOrders();
+                }
+            });
+
+            // Search on Enter key
+            $('#searchInput').on('keypress', function(e) {
+                if (e.which === 13) {
+                    performSearch();
+                }
+            });
+        });
+
+        function loadStores() {
+            $.get('/rack/api/stores', function(response) {
+                if (response.success) {
+                    const select = $('#storeSelect');
+                    select.html('<option value="">Select Store</option>');
+                    response.stores.forEach(store => {
+                        select.append(`<option value="${store.value}">${store.label}</option>`);
+                    });
+                }
+            }).fail(function(xhr) {
+                showError('Failed to load stores');
+            });
+        }
+
+        function loadRacks() {
+            showLoading();
+            $.get('/rack/api/racks', { 'stores[]': [currentStore] }, function(response) {
+                if (response.success) {
+                    const select = $('#rackSelect');
+                    select.prop('disabled', false).html('<option value="">Select Rack</option>');
+                    response.racks.forEach(rack => {
+                        select.append(`<option value="${rack}">${rack}</option>`);
+                    });
+                }
+                hideLoading();
+            }).fail(function(xhr) {
+                hideLoading();
+                showError('Failed to load racks');
+            });
+        }
+
+        function loadRackOrders(page = 1) {
+            if (!currentStore || !currentRack) {
+                return;
+            }
+
+            showLoading();
+            currentPage = page;
+
+            $.get('/rack/api/orders', {
+                store: currentStore,
+                rack: currentRack,
+                page: page
+            }, function(response) {
+                if (response.success) {
+                    renderOrders(response.orders);
+                    renderPagination(response.pagination);
+                    $('#orderCount').text(response.pagination.total_count);
+                    $('#clearBtn').prop('disabled', false);
+                    $('#exportBtn').prop('disabled', false);
+                    
+                    // Load all pages for export
+                    loadAllOrdersForExport();
+                }
+                hideLoading();
+            }).fail(function(xhr) {
+                hideLoading();
+                showError('Failed to load orders');
+            });
+        }
+
+        function performSearch() {
+            const searchQuery = $('#searchInput').val().trim();
+            
+            if (!currentStore) {
+                showError('Please select a store first');
+                return;
+            }
+
+            if (!searchQuery) {
+                showError('Please enter a search query');
+                return;
+            }
+
+            isSearchMode = true;
+            showLoading();
+
+            $.get('/rack/api/search', {
+                store: currentStore,
+                q: searchQuery,
+                page: 1
+            }, function(response) {
+                if (response.success) {
+                    renderOrders(response.orders);
+                    renderPagination(response.pagination);
+                    $('#orderCount').text(response.pagination.total_count);
+                    $('#clearBtn').prop('disabled', false);
+                    $('#exportBtn').prop('disabled', false);
+                    
+                    // Load all search results for export
+                    loadAllSearchResultsForExport(searchQuery);
+                }
+                hideLoading();
+            }).fail(function(xhr) {
+                hideLoading();
+                showError('Search failed');
+            });
+        }
+
+        function loadAllOrdersForExport() {
+            // Load all pages to get complete dataset for export
+            const totalCount = parseInt($('#orderCount').text().replace(/,/g, ''));
+            const totalPages = Math.ceil(totalCount / 30);
+            
+            allOrdersData = [];
+            let pagesLoaded = 0;
+
+            for (let page = 1; page <= totalPages; page++) {
+                $.get('/rack/api/orders', {
+                    store: currentStore,
+                    rack: currentRack,
+                    page: page
+                }, function(response) {
+                    if (response.success) {
+                        allOrdersData = allOrdersData.concat(response.orders);
+                    }
+                    pagesLoaded++;
+                });
+            }
+        }
+
+        function loadAllSearchResultsForExport(searchQuery) {
+            const totalCount = parseInt($('#orderCount').text().replace(/,/g, ''));
+            const totalPages = Math.ceil(totalCount / 30);
+            
+            allOrdersData = [];
+            let pagesLoaded = 0;
+
+            for (let page = 1; page <= totalPages; page++) {
+                $.get('/rack/api/search', {
+                    store: currentStore,
+                    q: searchQuery,
+                    page: page
+                }, function(response) {
+                    if (response.success) {
+                        allOrdersData = allOrdersData.concat(response.orders);
+                    }
+                    pagesLoaded++;
+                });
+            }
+        }
+
+        function renderOrders(orders) {
+            const tbody = $('#ordersTableBody');
+            tbody.empty();
+
+            if (orders.length === 0) {
+                tbody.html('<tr><td colspan="10"><div class="empty-state"><i class="fas fa-inbox"></i><h3>No Orders Found</h3></div></td></tr>');
+                return;
+            }
+
+            orders.forEach(order => {
+                let imageHtml = '<span style="color:#ccc;">No Image</span>';
+                if (order.image_thumbnail) {
+                    imageHtml = `<a href="${order.image_full || '#'}" target="_blank">
+                        <img src="${order.image_thumbnail}" alt="Order Image">
+                    </a>`;
+                }
+
+                const row = `<tr>
+                    <td class="img-thumbnail-cell">${imageHtml}</td>
+                    <td><strong>${order.rack || '-'}</strong></td>
+                    <td><strong>${order.id}</strong></td>
+                    <td>${order.date_formatted || '-'}</td>
+                    <td>${order.edd_formatted || '-'}</td>
+                    <td>${order.order_invoice || '-'}</td>
+                    <td>${order.invoice_order_converted || '-'}</td>
+                    <td>${order.sgcode_invoice_details || '-'}</td>
+                    <td>${order.sale_category || '-'}</td>
+                    <td style="text-align: center;"><input type="checkbox" class="select-checkbox" data-order-id="${order.id}"></td>
+                </tr>`;
+                tbody.append(row);
+            });
+        }
+
+        function renderPagination(pagination) {
+            if (!pagination || pagination.total_pages <= 1) {
+                $('#paginationControls').addClass('hidden');
+                return;
+            }
+
+            $('#paginationControls').removeClass('hidden');
+            totalPages = pagination.total_pages;
+
+            $('#paginationInfo').text(`Page ${pagination.current_page} of ${pagination.total_pages} (${pagination.total_count} total orders)`);
+
+            let buttonsHtml = '';
+            if (pagination.has_prev) {
+                const prevPage = pagination.current_page - 1;
+                buttonsHtml += `<button class="btn btn-sm btn-secondary" onclick="${isSearchMode ? 'searchPage(' + prevPage + ')' : 'loadRackOrders(' + prevPage + ')'}">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>`;
+            }
+            if (pagination.has_next) {
+                const nextPage = pagination.current_page + 1;
+                buttonsHtml += `<button class="btn btn-sm btn-secondary" onclick="${isSearchMode ? 'searchPage(' + nextPage + ')' : 'loadRackOrders(' + nextPage + ')'}">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>`;
+            }
+
+            $('#paginationButtons').html(buttonsHtml);
+        }
+
+        function searchPage(page) {
+            const searchQuery = $('#searchInput').val().trim();
+            showLoading();
+
+            $.get('/rack/api/search', {
+                store: currentStore,
+                q: searchQuery,
+                page: page
+            }, function(response) {
+                if (response.success) {
+                    renderOrders(response.orders);
+                    renderPagination(response.pagination);
+                    currentPage = page;
+                }
+                hideLoading();
+            }).fail(function(xhr) {
+                hideLoading();
+                showError('Search failed');
+            });
+        }
+
+        function toggleSelectAll() {
+            const isChecked = $('#selectAll').prop('checked');
+            $('.select-checkbox').prop('checked', isChecked);
+        }
+
+        function clearSelectedRacks() {
+            const selectedIds = [];
+            $('.select-checkbox:checked').each(function() {
+                selectedIds.push($(this).data('order-id'));
+            });
+
+            if (selectedIds.length === 0) {
+                showError('Please select at least one order');
+                return;
+            }
+
+            if (!confirm(`Clear rack for ${selectedIds.length} selected order(s)?`)) {
+                return;
+            }
+
+            showLoading();
+            $.ajax({
+                url: '/rack/api/clear-rack',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    store: currentStore,
+                    order_ids: selectedIds
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        showSuccess(response.message);
+                        if (isSearchMode) {
+                            performSearch();
+                        } else {
+                            loadRackOrders(currentPage);
+                        }
+                        $('#selectAll').prop('checked', false);
+                    }
+                    hideLoading();
+                },
+                error: function(xhr) {
+                    hideLoading();
+                    showError('Failed to clear racks');
+                }
+            });
+        }
+
+        function exportToCSV() {
+            if (allOrdersData.length === 0) {
+                showError('No data to export. Please wait for all data to load.');
+                return;
+            }
+            // Debug: Log first order to check data structure
+            if (allOrdersData.length > 0) {
+                console.log('Rack First order data sample:', allOrdersData[0]);
+                console.log('Rack sgcode_invoice_details value:', allOrdersData[0].sgcode_invoice_details);
+            }
+
+            let csv = 'ID,Date,EDD,Order Invoice,Invoice Converted,SG Code Details,Sale Category,Rack\n';
+            allOrdersData.forEach(o => {
+                csv += `${o.id},"${o.date_formatted}","${o.edd_formatted}","${o.order_invoice||''}","${o.invoice_order_converted||''}",`;
+                csv += `"${o.sgcode_invoice_details||''}","${o.sale_category||''}","${o.rack||''}"\n`;
+            });
+
+            const blob = new Blob([csv], {type: 'text/csv'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const filename = isSearchMode ? 
+                `rack_search_${currentStore}_${new Date().toISOString().slice(0,10)}.csv` :
+                `rack_${currentStore}_${currentRack}_${new Date().toISOString().slice(0,10)}.csv`;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showSuccess(`Exported ${allOrdersData.length} orders to CSV`);
+        }
+
+        function showLoading() { $('#loadingOverlay').removeClass('hidden'); }
+        function hideLoading() { $('#loadingOverlay').addClass('hidden'); }
+        function showError(msg) { 
+            $('#errorAlert').text(msg).removeClass('hidden'); 
+            setTimeout(() => $('#errorAlert').addClass('hidden'), 5000);
+        }
+        function showSuccess(msg) { 
+            $('#successAlert').text(msg).removeClass('hidden'); 
+            setTimeout(() => $('#successAlert').addClass('hidden'), 5000);
+        }
+    </script>
+</body>
+</html>
